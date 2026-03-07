@@ -93,6 +93,17 @@ export async function seedDatabase() {
       qualificationsAr: "شهادة صيدلة مع خبرة واسعة في تسويق الأدوية",
       sortOrder: 3,
     },
+    {
+      nameEn: "Dr. Shareefeh Abu Ali",
+      nameAr: "د. شريفة أبو علي",
+      titleEn: "Technical Director",
+      titleAr: "المديرة الفنية",
+      bioEn: "Dr. Shareefeh has over 24+ years of experience in the pharmaceutical industry. She started her career working at Amman Pharmaceutical Industries, where she provides strategic and operational leadership across technical departments, and drives continuous improvement. She oversees technology transfer with current Good Manufacturing Practice (cGMP) standards, provides guidance and develops individuals within the organization to maintain a strong manufacturing culture, process improvement, and validation capability recognized for its quality, creative accomplishments, speed of action, and technical expertise.",
+      bioAr: "تمتلك الدكتورة شريفة أكثر من 24 عامًا من الخبرة في صناعة الأدوية. بدأت مسيرتها المهنية في شركة عمّان للصناعات الدوائية، حيث تقدم القيادة الاستراتيجية والتشغيلية عبر الأقسام الفنية وتقود التحسين المستمر. تشرف على نقل التكنولوجيا وفقًا لمعايير ممارسات التصنيع الجيدة الحالية (cGMP)، وتقدم التوجيه وتطور الأفراد داخل المؤسسة للحفاظ على ثقافة تصنيع قوية وتحسين العمليات وقدرات التحقق المعترف بها لجودتها وإنجازاتها الإبداعية وسرعة العمل والخبرة الفنية.",
+      qualificationsEn: "Bachelors in Pharmacy, Al-Zaytoonah University, Jordan",
+      qualificationsAr: "بكالوريوس صيدلة، جامعة الزيتونة، الأردن",
+      sortOrder: 4,
+    },
   ]);
 
   await db.insert(newsArticles).values([
