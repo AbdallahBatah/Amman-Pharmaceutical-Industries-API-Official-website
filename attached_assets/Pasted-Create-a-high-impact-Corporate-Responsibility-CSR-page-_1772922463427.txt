@@ -1,0 +1,39 @@
+Create a high-impact "Corporate Responsibility" (CSR) page for API. The page should look professional, inspiring, and utilize modern UI components like cards and icons.
+
+1. Page Hero & Introduction
+Header: Corporate Responsibility / المسؤولية المجتمعية.
+
+Intro Text: Use the provided text about API being "Global Corporate Citizens."
+
+Design: A full-width clean section with a high-quality background image representing sustainability or community.
+
+2. The Five Pillars (Grid Layout)
+Organize the content into 5 interactive cards or sections with custom icons:
+
+⚡ Energy (الطاقة): * Focus: Mention the "Energy Audit" and the "Solar Photovoltaic Project" to fulfill manufacturing operations.
+
+Visual: Use an icon representing solar energy or green tech.
+
+🌱 Environment (البيئة): * Focus: Waste management practices and environmentally responsible construction.
+
+🛡️ Patients Safety (سلامة المرضى): * Focus: Quality management and Pharmacovigilance.
+
+Call-to-Action: Add a button: "Learn more about our Pharmacovigilance system" (Link this to the PV page created earlier).
+
+👩‍نيابة Employees (الموظفون): * Key Highlight: "More than 60% of our workforce are women." (Make this a bold visual stat/counter).
+
+Focus: Empowerment, training, and exceeding labor law requirements.
+
+🤝 Community (المجتمع): * Focus: Free medical events, mobile medical vehicle, and donations to Syrian and Palestinian refugee camps.
+
+3. Content Strategy & SEO
+Bilingual: Ensure all terms like "Photovoltaic," "Pharmacovigilance," and "Empowerment" are translated accurately in the Arabic version.
+
+CMS Integration: All text for these sections must be editable via the Admin Panel created earlier.
+
+SEO Meta: Title: "Corporate Responsibility - Amman Pharmaceutical Industries"; Description: "Our commitment to energy efficiency, environment protection, and community support."
+
+4. Design Aesthetics
+Brand Colors: Use the Deep Maroon/Burgundy for headings and buttons. Use "Forest Green" or "Teal" accents specifically for the Energy/Environment sections to signify sustainability.
+
+Responsiveness: Ensure the grid of 5 pillars collapses into a single column on mobile devices.

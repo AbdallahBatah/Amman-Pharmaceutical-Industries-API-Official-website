@@ -42,7 +42,7 @@ shared/
 Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Personal Care, BeLine, Apisal Line
 
 ## Pages (17 total)
-Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Safety
+Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety)
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)
@@ -53,6 +53,7 @@ Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Qual
 - Contact form with backend persistence and toast notifications
 - Job application form with CV upload (PDF/DOCX, stored in /uploads)
 - AI Chatbot (Gemini-powered, RAG with company knowledge base, floating widget)
+- Pharmacovigilance page with adverse event reporting form (WHO definition, Jordan/KSA emergency contacts, confidentiality notice)
 - Timeline-based company journey
 - SEO meta tags
 
@@ -65,8 +66,9 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/leaders - All leadership team members
 - POST /api/contact - Submit contact form (validated with Zod)
 - POST /api/job-applications - Submit job application with CV upload (multipart/form-data)
+- POST /api/safety-reports - Submit adverse event/pharmacovigilance report
 - POST /api/chat - AI chatbot (SSE streaming, Gemini + RAG knowledge base)
-- GET /api/chat/logs - Admin: view anonymized chat logs
+- GET /api/chat/logs - Admin: view anonymized chat logs (requires SESSION_SECRET)
 
 ## AI Chatbot
 - Powered by Google Gemini via Replit AI Integrations (no API key needed)

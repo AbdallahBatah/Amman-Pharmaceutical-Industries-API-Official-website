@@ -46,6 +46,7 @@ const directLinks = [
   { key: "nav.products", path: "/products" },
   { key: "nav.contact", path: "/contact" },
   { key: "nav.careers", path: "/careers" },
+  { key: "nav.safety", path: "/safety" },
 ];
 
 export default function Header() {

@@ -38,6 +38,17 @@ const cvUpload = multer({
   },
 });
 
+const safetyReportSchema = z.object({
+  firstName: z.string().min(1),
+  country: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().min(1),
+  medicineName: z.string().optional().or(z.literal("")),
+  batchNumber: z.string().optional().or(z.literal("")),
+  sideEffect: z.string().optional().or(z.literal("")),
+  notes: z.string().max(180).optional().or(z.literal("")),
+});
+
 const contactSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
@@ -113,6 +124,20 @@ export async function registerRoutes(
         res.status(500).json({ message: "Failed to submit application" });
       }
     });
+  });
+
+  app.post("/api/safety-reports", async (req, res) => {
+    const parsed = safetyReportSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Invalid form data", errors: parsed.error.flatten() });
+    }
+    try {
+      await storage.createSafetyReport(parsed.data);
+      res.json({ success: true, message: "Safety report submitted successfully" });
+    } catch (error) {
+      console.error("Safety report error:", error);
+      res.status(500).json({ message: "Failed to submit safety report" });
+    }
   });
 
   app.use("/uploads", (req, res, next) => {

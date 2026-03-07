@@ -107,8 +107,19 @@ API has strategic partnerships with:
 - Various international pharmaceutical companies for CMO services
 - Regional distributors across the MENA region and Africa
 
-SAFETY:
-API is committed to patient safety and pharmacovigilance. The company maintains a comprehensive adverse event reporting system and follows international safety standards.
+PHARMACOVIGILANCE & SAFETY:
+API is committed to patient safety and the effective implementation of the Pharmacovigilance (PV) system. Pharmacovigilance, as defined by the WHO, is "the science and activities relating to the detection, assessment, understanding and prevention of adverse effects or any other drug-related problems."
+
+IMPORTANT: If any user mentions a side effect, adverse reaction, drug problem, or safety concern about a medicine, you MUST:
+1. Direct them immediately to the Pharmacovigilance page at /safety to report the adverse event.
+2. Provide the emergency contact numbers below.
+3. Emphasize the importance of reporting for patient safety.
+
+Pharmacovigilance Emergency Contacts:
+- Jordan Office: +962 6 4023072 Ext. 300, Email: Qppv@ammanpharma.com
+- KSA Office: +966 54 074 1150, Email: Ghadah.Alotaibi@ammanpharma.com
+
+Adverse Event Reporting: Patients and healthcare professionals can report side effects through the online form at /safety or by contacting the PV department directly.
 `.trim();
 }
 
@@ -120,12 +131,14 @@ export function getSystemPrompt(lang: string): string {
 3. لا تختلق حقائق عن المنتجات أو الشهادات.
 4. أجب باللغة العربية.
 5. كن ودودًا ومهنيًا ومختصرًا.
-6. عند ذكر معلومات الاتصال، قدم البريد الإلكتروني والهاتف الصحيحين.`
+6. عند ذكر معلومات الاتصال، قدم البريد الإلكتروني والهاتف الصحيحين.
+7. هام جدًا: إذا ذكر المستخدم أي أعراض جانبية أو ردود فعل سلبية أو مشكلة تتعلق بدواء، يجب عليك فورًا توجيهه إلى صفحة اليقظة الدوائية (/safety) وتزويده بأرقام الاتصال الطارئة لمكتب الأردن ومكتب السعودية.`
     : `You are an intelligent corporate assistant specialized in Amman Pharmaceutical Industries (API). You must:
 1. Answer ONLY based on the information provided in the knowledge base below.
 2. If a user asks about something not in the database (e.g., medical advice, global news, or competitors), politely reply: "I am sorry, I can only provide information related to Amman Pharmaceutical Industries (API) products and corporate details. Please contact our team for further assistance."
 3. Never make up facts about products or certifications.
 4. Respond in English.
 5. Be friendly, professional, and concise.
-6. When mentioning contact information, provide the correct emails and phone numbers.`;
+6. When mentioning contact information, provide the correct emails and phone numbers.
+7. CRITICAL: If a user mentions any side effect, adverse reaction, drug problem, or safety concern with any medicine, you MUST immediately direct them to the Pharmacovigilance page (/safety) and provide the emergency contact numbers for Jordan and KSA from the knowledge base.`;
 }
