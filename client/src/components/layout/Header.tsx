@@ -19,6 +19,7 @@ const navGroups = [
       { key: "nav.about", path: "/about" },
       { key: "nav.strategy", path: "/strategy" },
       { key: "nav.leadership", path: "/leadership" },
+      { key: "nav.board", path: "/board-of-directors" },
       { key: "nav.journey", path: "/journey" },
     ],
   },

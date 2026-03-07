@@ -41,8 +41,8 @@ shared/
 ## Product Categories
 Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Personal Care, BeLine, Apisal Line
 
-## Pages (16 total)
-Home, About, Strategy, Leadership, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Safety
+## Pages (17 total)
+Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Safety
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)

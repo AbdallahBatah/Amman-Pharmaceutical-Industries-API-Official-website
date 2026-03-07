@@ -9,6 +9,7 @@ import Home from "@/pages/Home";
 import About from "@/pages/About";
 import Strategy from "@/pages/Strategy";
 import Leadership from "@/pages/Leadership";
+import BoardOfDirectors from "@/pages/BoardOfDirectors";
 import Journey from "@/pages/Journey";
 import Facilities from "@/pages/Facilities";
 import Quality from "@/pages/Quality";
@@ -31,6 +32,7 @@ function Router() {
         <Route path="/about" component={About} />
         <Route path="/strategy" component={Strategy} />
         <Route path="/leadership" component={Leadership} />
+        <Route path="/board-of-directors" component={BoardOfDirectors} />
         <Route path="/journey" component={Journey} />
         <Route path="/facilities" component={Facilities} />
         <Route path="/quality" component={Quality} />

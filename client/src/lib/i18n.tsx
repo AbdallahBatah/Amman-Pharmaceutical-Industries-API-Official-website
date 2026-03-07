@@ -105,6 +105,7 @@ const translations: Record<string, Record<Language, string>> = {
   },
 
   "leadership.title": { en: "Executive Leadership", ar: "القيادة التنفيذية" },
+  "board.title": { en: "Board of Directors", ar: "مجلس الإدارة" },
   "journey.title": { en: "Our Journey", ar: "مسيرتنا" },
   "facilities.title": { en: "Production Facilities", ar: "مرافق الإنتاج" },
   "quality.title": { en: "Quality Certifications", ar: "شهادات الجودة" },
