@@ -1,38 +1,79 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  type User, type InsertUser,
+  type Product, type InsertProduct,
+  type NewsArticle, type InsertNews,
+  type Leader, type InsertLeader,
+  type ContactMessage, type InsertContact,
+  users, products, newsArticles, leaders, contactMessages,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getProducts(): Promise<Product[]>;
+  getProductsByCategory(category: string): Promise<Product[]>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  getNews(): Promise<NewsArticle[]>;
+  createNews(article: InsertNews): Promise<NewsArticle>;
+  getLeaders(): Promise<Leader[]>;
+  createLeader(leader: InsertLeader): Promise<Leader>;
+  createContactMessage(msg: InsertContact): Promise<ContactMessage>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async getProducts(): Promise<Product[]> {
+    return db.select().from(products).orderBy(products.sortOrder);
+  }
+
+  async getProductsByCategory(category: string): Promise<Product[]> {
+    return db.select().from(products).where(eq(products.category, category)).orderBy(products.sortOrder);
+  }
+
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const [p] = await db.insert(products).values(product).returning();
+    return p;
+  }
+
+  async getNews(): Promise<NewsArticle[]> {
+    return db.select().from(newsArticles).orderBy(newsArticles.publishedAt);
+  }
+
+  async createNews(article: InsertNews): Promise<NewsArticle> {
+    const [a] = await db.insert(newsArticles).values(article).returning();
+    return a;
+  }
+
+  async getLeaders(): Promise<Leader[]> {
+    return db.select().from(leaders).orderBy(leaders.sortOrder);
+  }
+
+  async createLeader(leader: InsertLeader): Promise<Leader> {
+    const [l] = await db.insert(leaders).values(leader).returning();
+    return l;
+  }
+
+  async createContactMessage(msg: InsertContact): Promise<ContactMessage> {
+    const [m] = await db.insert(contactMessages).values(msg).returning();
+    return m;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

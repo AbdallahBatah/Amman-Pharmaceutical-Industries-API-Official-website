@@ -1,0 +1,101 @@
+import { Link } from "wouter";
+import { useI18n } from "@/lib/i18n";
+import { Mail, Phone, MapPin } from "lucide-react";
+import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
+
+export default function Footer() {
+  const { t, lang } = useI18n();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="bg-[hsl(348,70%,12%)] text-white" data-testid="footer">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="space-y-4">
+            <img
+              src={logoPath}
+              alt="API"
+              className="h-12 w-auto brightness-0 invert"
+              data-testid="img-footer-logo"
+            />
+            <p className="text-sm text-white/70 leading-relaxed">
+              {t("footer.tagline")}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+              {t("nav.corporate")}
+            </h4>
+            <ul className="space-y-2.5">
+              {[
+                { key: "nav.about", path: "/about" },
+                { key: "nav.strategy", path: "/strategy" },
+                { key: "nav.leadership", path: "/leadership" },
+                { key: "nav.journey", path: "/journey" },
+              ].map((item) => (
+                <li key={item.path}>
+                  <Link href={item.path}>
+                    <span className="text-sm text-white/60 transition-colors cursor-pointer" data-testid={`footer-link-${item.path.slice(1)}`}>
+                      {t(item.key)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+              {t("nav.operations")}
+            </h4>
+            <ul className="space-y-2.5">
+              {[
+                { key: "nav.facilities", path: "/facilities" },
+                { key: "nav.quality", path: "/quality" },
+                { key: "nav.markets", path: "/markets" },
+                { key: "nav.products", path: "/products" },
+              ].map((item) => (
+                <li key={item.path}>
+                  <Link href={item.path}>
+                    <span className="text-sm text-white/60 transition-colors cursor-pointer" data-testid={`footer-link-${item.path.slice(1)}`}>
+                      {t(item.key)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+              {t("contact.title")}
+            </h4>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 mt-0.5 text-white/50 shrink-0" />
+                <span className="text-sm text-white/60">{t("contact.factoryAddr")}</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 text-white/50 shrink-0" />
+                <span className="text-sm text-white/60" dir="ltr">+962 6 4023072</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 text-white/50 shrink-0" />
+                <a href="mailto:BD@ammanpharma.com" className="text-sm text-white/60">
+                  BD@ammanpharma.com
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 pt-8 border-t border-white/10 text-center">
+          <p className="text-xs text-white/40" data-testid="text-copyright">
+            &copy; {year} Amman Pharmaceutical Industries (API). {t("footer.rights")}.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
