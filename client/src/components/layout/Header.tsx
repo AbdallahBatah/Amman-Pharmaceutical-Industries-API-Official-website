@@ -20,6 +20,7 @@ const navGroups = [
       { key: "nav.strategy", path: "/strategy" },
       { key: "nav.leadership", path: "/leadership" },
       { key: "nav.board", path: "/board-of-directors" },
+      { key: "nav.csr", path: "/corporate-responsibility" },
       { key: "nav.journey", path: "/journey" },
     ],
   },

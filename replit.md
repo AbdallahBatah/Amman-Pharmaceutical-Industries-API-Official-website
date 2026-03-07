@@ -42,7 +42,7 @@ shared/
 Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Personal Care, BeLine, Apisal Line
 
 ## Pages (17 total)
-Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety)
+Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety)
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)

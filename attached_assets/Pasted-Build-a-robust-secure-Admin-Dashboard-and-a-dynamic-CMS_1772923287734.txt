@@ -1,0 +1,63 @@
+Build a robust, secure Admin Dashboard and a dynamic CMS to manage the Amman Pharmaceutical Industries (API) platform.
+
+1. Technical Core (The Engine)
+Framework: Next.js (App Router).
+
+Auth & Database: Supabase (PostgreSQL) for User Management, Role-Based Access Control (RBAC), and File Storage.
+
+UI Library: Shadcn UI + Tailwind CSS (using the Deep Maroon #8B1E2B and Slate Grey palette).
+
+Data Handling: Integrate SheetJS (XLSX) or ExcelJS for bulk import/export.
+
+2. Advanced Admin Features
+A. User Management & RBAC
+Create a "Users" section to add/remove staff.
+
+Roles: * Super Admin: Full access to everything.
+
+Editor: Can edit content, products, and news but cannot manage users or settings.
+
+Shop Manager: Can only access Orders, Customers, and Shop Products.
+
+B. Dynamic CMS & Menu Manager
+Page Editor: Ability to edit text, upload/replace images, and update SEO metadata (Title, Description, OG Tags) for every page in the sitemap.
+
+Menu Builder: Drag-and-drop or list-based editor to change the header/footer menu structure (Bilingual: AR/EN).
+
+C. Advanced Product & Inventory Engine
+Dual-Path Display Logic:
+
+Catalog Mode: Products that appear in "Our Products" for browsing only (Category-based: Eye Care, Nasal Care, etc.).
+
+E-commerce Mode: Products that appear in the "Shop" with a price and "Add to Cart" button.
+
+Bulk Operations: * Import button: Upload XLSX/CSV to populate or update the entire product list.
+
+Export button: Download the current inventory as an Excel file.
+
+Individual Entry: A professional form to add a single product with images, descriptions (AR/EN), and categories.
+
+D. Advanced Filtering System
+Implement a sidebar/filter bar using:
+
+Category/Brand (Skin Care, Respiratory, Apisal Line, etc.).
+
+Price Range (For Shop products).
+
+Status (Available/Out of Stock).
+
+Classification (Medical Device, Pharmaceutical, Personal Care).
+
+3. Shop Dashboard (E-commerce Suite)
+Dashboard Overview: Visual charts showing Sales, Top Products, and New Customers.
+
+Order Management: A table to track orders, change status (Pending, Shipped, Delivered), and view customer details.
+
+Customer Database: Manage registered shoppers and their order history.
+
+4. Design Aesthetics
+The Dashboard must be "Clean, Modern, and White-Label" with Maroon accents.
+
+Use high-quality icons (Lucide-React) for the sidebar navigation.
+
+Ensure full responsiveness for tablet and desktop management.

@@ -27,6 +27,7 @@ const translations: Record<string, Record<Language, string>> = {
   "nav.contact": { en: "Contact Us", ar: "اتصل بنا" },
   "nav.careers": { en: "Join API", ar: "انضم إلينا" },
   "nav.safety": { en: "Pharmacovigilance", ar: "اليقظة الدوائية" },
+  "nav.csr": { en: "Corporate Responsibility", ar: "المسؤولية المجتمعية" },
   "nav.corporate": { en: "Corporate", ar: "الشركة" },
   "nav.operations": { en: "Operations", ar: "العمليات" },
   "nav.growth": { en: "Growth", ar: "النمو" },

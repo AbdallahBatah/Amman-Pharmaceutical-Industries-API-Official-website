@@ -33,6 +33,7 @@ export default function Footer() {
                 { key: "nav.strategy", path: "/strategy" },
                 { key: "nav.leadership", path: "/leadership" },
                 { key: "nav.board", path: "/board-of-directors" },
+                { key: "nav.csr", path: "/corporate-responsibility" },
                 { key: "nav.journey", path: "/journey" },
               ].map((item) => (
                 <li key={item.path}>

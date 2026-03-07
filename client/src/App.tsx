@@ -22,6 +22,7 @@ import Products from "@/pages/Products";
 import Contact from "@/pages/Contact";
 import Careers from "@/pages/Careers";
 import Safety from "@/pages/Safety";
+import CorporateResponsibility from "@/pages/CorporateResponsibility";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -45,6 +46,7 @@ function Router() {
         <Route path="/contact" component={Contact} />
         <Route path="/careers" component={Careers} />
         <Route path="/safety" component={Safety} />
+        <Route path="/corporate-responsibility" component={CorporateResponsibility} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
