@@ -70,8 +70,23 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   app.get("/api/products", async (_req, res) => {
-    const products = await storage.getProducts();
-    res.json(products);
+    const { db } = await import("./db");
+    const { products, productCategories } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const allProducts = await db.select().from(products);
+    const activeProducts = allProducts.filter(p => !p.archived);
+    const allPc = await db.select().from(productCategories);
+    const categoryMap = new Map<string, string[]>();
+    for (const pc of allPc) {
+      if (!categoryMap.has(pc.productId)) categoryMap.set(pc.productId, []);
+      categoryMap.get(pc.productId)!.push(pc.categoryId);
+    }
+    const result = activeProducts.map(p => ({
+      ...p,
+      categoryIds: categoryMap.get(p.id) || [],
+    }));
+    res.json(result);
   });
 
   app.get("/api/news", async (_req, res) => {
@@ -210,11 +225,14 @@ export async function registerRoutes(
     for (const item of data.items) {
       const prod = productMap.get(item.productId);
       if (!prod || !prod.price || !prod.forSale) return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
+      const effectivePrice = (prod.discountPercent ?? 0) > 0
+        ? Math.round(prod.price * (100 - prod.discountPercent!) / 100)
+        : prod.price;
       verifiedItems.push({
         productId: prod.id,
         nameEn: prod.nameEn,
         nameAr: prod.nameAr,
-        price: prod.price,
+        price: effectivePrice,
         quantity: item.quantity,
         category: prod.category,
       });

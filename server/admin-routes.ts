@@ -4,9 +4,9 @@ import { storage } from "./storage";
 import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
-  jobApplications, users, orders, customers, coupons, categories,
+  jobApplications, users, orders, customers, coupons, categories, productCategories,
 } from "@shared/schema";
-import { eq, desc, sql, isNull, isNotNull, asc } from "drizzle-orm";
+import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 const productSchema = z.object({
@@ -18,11 +18,20 @@ const productSchema = z.object({
   image: z.string().optional().or(z.literal("")).nullable(),
   price: z.number().int().min(0).optional().default(0),
   forSale: z.boolean().optional().default(false),
+  stock: z.number().int().min(0).optional().default(0),
+  discountPercent: z.number().int().min(0).max(100).optional().default(0),
+  archived: z.boolean().optional().default(false),
   sortOrder: z.number().optional().default(0),
 }).superRefine((data, ctx) => {
   if (data.forSale && (!data.price || data.price <= 0)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when product is for sale", path: ["price"] });
   }
+});
+
+const bulkActionSchema = z.object({
+  action: z.enum(["update_stock", "update_price", "set_discount", "change_category", "delete", "archive", "unarchive"]),
+  productIds: z.array(z.string()).min(1),
+  value: z.union([z.string(), z.number(), z.null()]).optional(),
 });
 
 const newsSchema = z.object({
@@ -131,6 +140,62 @@ export function registerAdminRoutes(app: Express): void {
   app.delete("/api/admin/products/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
     await db.delete(products).where(eq(products.id, req.params.id));
     res.json({ success: true });
+  });
+
+  app.post("/api/admin/products/bulk", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = bulkActionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const { action, productIds, value } = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        switch (action) {
+          case "update_stock": {
+            const stockVal = Number(value);
+            if (isNaN(stockVal) || stockVal < 0) throw new Error("Invalid stock value");
+            const updated = await tx.update(products).set({ stock: stockVal }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "update_price": {
+            const priceVal = Number(value);
+            if (isNaN(priceVal) || priceVal < 0) throw new Error("Invalid price value");
+            if (priceVal === 0) {
+              await tx.update(products).set({ price: 0, forSale: false }).where(inArray(products.id, productIds));
+            }
+            const updated = await tx.update(products).set({ price: priceVal }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "set_discount": {
+            const discountVal = Number(value);
+            if (isNaN(discountVal) || discountVal < 0 || discountVal > 100) throw new Error("Invalid discount value");
+            const updated = await tx.update(products).set({ discountPercent: discountVal }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "change_category": {
+            const categoryVal = String(value);
+            if (!categoryVal) throw new Error("Invalid category value");
+            const updated = await tx.update(products).set({ category: categoryVal }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "delete": {
+            const deleted = await tx.delete(products).where(inArray(products.id, productIds)).returning();
+            return deleted.length;
+          }
+          case "archive": {
+            const updated = await tx.update(products).set({ archived: true }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "unarchive": {
+            const updated = await tx.update(products).set({ archived: false }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          default:
+            throw new Error("Unknown action");
+        }
+      });
+      res.json({ success: true, affected: result });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Bulk operation failed" });
+    }
   });
 
   app.post("/api/admin/products/import", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
@@ -393,5 +458,60 @@ export function registerAdminRoutes(app: Express): void {
   app.delete("/api/admin/categories/:id", requireRole("super_admin", "editor"), async (req, res) => {
     await db.delete(categories).where(eq(categories.id, req.params.id));
     res.json({ success: true });
+  });
+
+  // ── Product Categories (join table) ──
+  app.get("/api/admin/products/:id/categories", requireAuth, async (req, res) => {
+    try {
+      const rows = await db.select().from(productCategories).where(eq(productCategories.productId, req.params.id));
+      res.json(rows.map(r => r.categoryId));
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch product categories" });
+    }
+  });
+
+  app.put("/api/admin/products/:id/categories", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const schema = z.object({ categoryIds: z.array(z.string()) });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const { categoryIds } = parsed.data;
+    const productId = req.params.id;
+    try {
+      await db.transaction(async (tx) => {
+        await tx.delete(productCategories).where(eq(productCategories.productId, productId));
+        if (categoryIds.length > 0) {
+          await tx.insert(productCategories).values(categoryIds.map(categoryId => ({ productId, categoryId })));
+        }
+      });
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update product categories" });
+    }
+  });
+
+  // ── Migrate categories from text field to join table ──
+  app.post("/api/admin/products/migrate-categories", requireRole("super_admin"), async (_req, res) => {
+    try {
+      const allProducts = await db.select().from(products);
+      const allCategories = await db.select().from(categories);
+      const existingLinks = await db.select().from(productCategories);
+      const existingSet = new Set(existingLinks.map(l => `${l.productId}::${l.categoryId}`));
+      let migratedCount = 0;
+      for (const product of allProducts) {
+        if (!product.category) continue;
+        const matchedCategory = allCategories.find(
+          c => c.nameEn.toLowerCase() === product.category.toLowerCase()
+        );
+        if (!matchedCategory) continue;
+        const key = `${product.id}::${matchedCategory.id}`;
+        if (existingSet.has(key)) continue;
+        await db.insert(productCategories).values({ productId: product.id, categoryId: matchedCategory.id });
+        existingSet.add(key);
+        migratedCount++;
+      }
+      res.json({ success: true, migrated: migratedCount });
+    } catch (error) {
+      res.status(500).json({ message: "Migration failed" });
+    }
   });
 }

@@ -39,7 +39,8 @@ shared/
 
 ## Database Tables
 - **users** - Auth (varchar id, username, password, role: super_admin/editor/shop_manager)
-- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, price (cents)
+- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, price (cents), forSale, stock, discountPercent, archived
+- **product_categories** - Many-to-many join table (productId, categoryId) for multi-category assignment
 - **news_articles** - Company news with EN/AR titles, summaries, content
 - **leaders** - Executive leadership team with EN/AR bios and qualifications
 - **contact_messages** - Contact form submissions
@@ -86,6 +87,8 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Categories with hierarchy, thumbnails, SEO
 - Reports dashboard, site settings, system status
 - Bulk product import (JSON) and export
+- Bulk product actions: multi-select, update stock/price/discount, change category, archive/unarchive, delete (with preview modal, progress indicator, transaction safety)
+- Multi-category assignment: M:M product-categories join table, admin multi-select with tag chips, migration endpoint
 - Timeline-based company journey
 - SEO meta tags
 
@@ -125,6 +128,10 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/admin/orders/export - Export orders CSV
 - GET/POST/PUT/DELETE /api/admin/customers - Customer CRUD
 - GET/POST/PUT/DELETE /api/admin/coupons - Coupon CRUD
+- POST /api/admin/products/bulk - Bulk actions (update_stock, update_price, set_discount, change_category, archive, unarchive, delete)
+- GET /api/admin/products/:id/categories - Get product's assigned categories
+- PUT /api/admin/products/:id/categories - Set product's categories (M:M)
+- POST /api/admin/products/migrate-categories - One-time migration of category text to join table
 - GET/POST/PUT/DELETE /api/admin/categories - Category CRUD
 
 ## Admin Dashboard

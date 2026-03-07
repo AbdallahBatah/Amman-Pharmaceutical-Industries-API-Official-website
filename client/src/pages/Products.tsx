@@ -8,10 +8,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Package, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, ShoppingCart, Check } from "lucide-react";
+import { Search, Package, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, ShoppingCart, Check, Percent } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
+
+type ProductWithCategories = Product & { categoryIds?: string[] };
 
 const categoryMeta: Record<string, { icon: typeof Eye; ar: string }> = {
   "Eye Care": { icon: Eye, ar: "العناية بالعيون" },
@@ -32,7 +34,7 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const searchParams = useSearch();
   const [, setLocation] = useLocation();
-  const { addToCart, items } = useCart();
+  const { addToCart } = useCart();
   const { toast } = useToast();
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
@@ -48,7 +50,7 @@ export default function Products() {
     }
   }, [searchParams]);
 
-  const { data: products, isLoading } = useQuery<Product[]>({
+  const { data: products, isLoading } = useQuery<ProductWithCategories[]>({
     queryKey: ["/api/products"],
   });
 
@@ -56,12 +58,16 @@ export default function Products() {
     if (!products) return [];
     return products.filter((p) => {
       const matchesCategory = !selectedCategory || p.category === selectedCategory;
-      const matchesSearch = !search || 
+      const matchesSearch = !search ||
         p.nameEn.toLowerCase().includes(search.toLowerCase()) ||
         p.nameAr.includes(search);
       return matchesCategory && matchesSearch;
     });
   }, [products, selectedCategory, search]);
+
+  function getDiscountedPrice(price: number, discountPercent: number): number {
+    return Math.round(price * (100 - discountPercent) / 100);
+  }
 
   return (
     <div>
@@ -130,15 +136,27 @@ export default function Products() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {filtered.map((product) => {
                 const Icon = categoryMeta[product.category]?.icon || Package;
+                const hasDiscount = (product.discountPercent ?? 0) > 0 && product.price;
+                const discountedPrice = hasDiscount ? getDiscountedPrice(product.price!, product.discountPercent!) : null;
+                const isOutOfStock = product.forSale && (product.stock ?? 0) === 0;
+
                 return (
-                  <Card key={product.id} className="p-4 group flex flex-col" data-testid={`card-product-${product.id}`}>
+                  <Card key={product.id} className="p-4 group flex flex-col relative" data-testid={`card-product-${product.id}`}>
+                    {hasDiscount && (
+                      <div className="absolute top-2 end-2 z-10">
+                        <Badge className="bg-green-600 text-white gap-0.5 text-[10px]" data-testid={`badge-discount-${product.id}`}>
+                          <Percent className="h-2.5 w-2.5" />
+                          {product.discountPercent}% {lang === "en" ? "OFF" : "خصم"}
+                        </Badge>
+                      </div>
+                    )}
                     <div className="aspect-square rounded-md bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center mb-3">
                       <Icon className="h-8 w-8 text-primary/30 group-hover:text-primary/50 transition-colors" />
                     </div>
                     <h3 className="font-semibold text-sm mb-1 line-clamp-1" data-testid={`text-product-name-${product.id}`}>
                       {lang === "ar" ? product.nameAr : product.nameEn}
                     </h3>
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge variant="secondary" className="text-xs w-fit">
                       {lang === "ar" ? categoryMeta[product.category]?.ar || product.category : product.category}
                     </Badge>
                     {product.descriptionEn && (
@@ -148,9 +166,22 @@ export default function Products() {
                     )}
                     <div className="mt-auto pt-3 flex items-center justify-between gap-2">
                       {product.forSale && product.price ? (
-                        <span className="text-sm font-bold text-primary" data-testid={`text-price-${product.id}`}>
-                          {(product.price / 100).toFixed(2)} JOD
-                        </span>
+                        <div data-testid={`text-price-${product.id}`}>
+                          {hasDiscount ? (
+                            <div className="flex flex-col">
+                              <span className="text-[10px] text-muted-foreground line-through">
+                                {(product.price / 100).toFixed(2)} JOD
+                              </span>
+                              <span className="text-sm font-bold text-green-600">
+                                {(discountedPrice! / 100).toFixed(2)} JOD
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-sm font-bold text-primary">
+                              {(product.price / 100).toFixed(2)} JOD
+                            </span>
+                          )}
+                        </div>
                       ) : (
                         <Badge variant="outline" className="text-[10px]">
                           {lang === "en" ? "Info Only" : "للاطلاع فقط"}
@@ -161,13 +192,16 @@ export default function Products() {
                           size="sm"
                           variant={addedIds.has(product.id) ? "secondary" : "default"}
                           className="h-8 text-xs gap-1"
+                          disabled={isOutOfStock}
                           data-testid={`button-add-cart-${product.id}`}
                           onClick={() => {
+                            if (isOutOfStock) return;
+                            const finalPrice = discountedPrice ?? product.price!;
                             addToCart({
                               productId: product.id,
                               nameEn: product.nameEn,
                               nameAr: product.nameAr,
-                              price: product.price!,
+                              price: finalPrice,
                               image: product.image,
                               category: product.category,
                             });
@@ -179,10 +213,13 @@ export default function Products() {
                             });
                           }}
                         >
-                          {addedIds.has(product.id) ? <Check className="h-3 w-3" /> : <ShoppingCart className="h-3 w-3" />}
-                          {addedIds.has(product.id) 
-                            ? (lang === "en" ? "Added" : "تمت") 
-                            : (lang === "en" ? "Add" : "أضف")}
+                          {isOutOfStock ? (
+                            <span>{lang === "en" ? "Out of Stock" : "نفذت الكمية"}</span>
+                          ) : addedIds.has(product.id) ? (
+                            <><Check className="h-3 w-3" /> {lang === "en" ? "Added" : "تمت"}</>
+                          ) : (
+                            <><ShoppingCart className="h-3 w-3" /> {lang === "en" ? "Add" : "أضف"}</>
+                          )}
                         </Button>
                       ) : null}
                     </div>
@@ -201,7 +238,7 @@ export default function Products() {
 
           {filtered.length > 0 && (
             <p className="text-sm text-muted-foreground mt-6 text-center" data-testid="text-product-count">
-              {lang === "en" 
+              {lang === "en"
                 ? `Showing ${filtered.length} of ${products?.length || 0} products`
                 : `عرض ${filtered.length} من ${products?.length || 0} منتج`}
             </p>

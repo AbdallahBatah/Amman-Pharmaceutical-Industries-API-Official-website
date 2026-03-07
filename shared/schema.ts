@@ -20,7 +20,16 @@ export const products = pgTable("products", {
   image: text("image"),
   price: integer("price"),
   forSale: boolean("for_sale").default(false),
+  stock: integer("stock").default(0),
+  discountPercent: integer("discount_percent").default(0),
+  archived: boolean("archived").default(false),
   sortOrder: integer("sort_order").default(0),
+});
+
+export const productCategories = pgTable("product_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull(),
+  categoryId: varchar("category_id").notNull(),
 });
 
 export const newsArticles = pgTable("news_articles", {
@@ -152,6 +161,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 export const insertProductSchema = createInsertSchema(products).omit({ id: true });
+export const insertProductCategorySchema = createInsertSchema(productCategories).omit({ id: true });
 export const insertNewsSchema = createInsertSchema(newsArticles).omit({ id: true });
 export const insertLeaderSchema = createInsertSchema(leaders).omit({ id: true });
 export const insertContactSchema = createInsertSchema(contactMessages).omit({ id: true, createdAt: true });
@@ -161,6 +171,8 @@ export const insertSafetyReportSchema = createInsertSchema(safetyReports).omit({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Product = typeof products.$inferSelect;
+export type ProductCategory = typeof productCategories.$inferSelect;
+export type InsertProductCategory = z.infer<typeof insertProductCategorySchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type NewsArticle = typeof newsArticles.$inferSelect;
 export type InsertNews = z.infer<typeof insertNewsSchema>;
