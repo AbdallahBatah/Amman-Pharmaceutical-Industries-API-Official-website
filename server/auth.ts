@@ -8,6 +8,7 @@ import { storage } from "./storage";
 import type { User } from "@shared/schema";
 import { db } from "./db";
 import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 const scryptAsync = promisify(scrypt);
 
@@ -128,14 +129,24 @@ export function requireRole(...roles: string[]) {
 }
 
 export async function seedAdminUser(): Promise<void> {
-  const existing = await storage.getUserByUsername("admin");
+  const existing = await storage.getUserByUsername("Ammanpharmaadmin");
   if (existing) return;
 
-  const hashedPw = await hashPassword("admin123");
+  const oldAdmin = await storage.getUserByUsername("admin");
+  if (oldAdmin) {
+    const hashedPw = await hashPassword("Amman1990**Api");
+    await db.update(users)
+      .set({ username: "Ammanpharmaadmin", password: hashedPw })
+      .where(eq(users.id, oldAdmin.id));
+    console.log("Admin user credentials updated");
+    return;
+  }
+
+  const hashedPw = await hashPassword("Amman1990**Api");
   await db.insert(users).values({
-    username: "admin",
+    username: "Ammanpharmaadmin",
     password: hashedPw,
     role: "super_admin",
   });
-  console.log("Default admin user created (username: admin, password: admin123)");
+  console.log("Admin user created");
 }

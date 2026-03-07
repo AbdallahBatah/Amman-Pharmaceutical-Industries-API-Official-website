@@ -102,7 +102,7 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET/POST/DELETE /api/admin/users - User management (super_admin only)
 
 ## Admin Dashboard
-- Default credentials: username=admin, password=admin123, role=super_admin
+- Default credentials: username=Ammanpharmaadmin, password=[user-configured], role=super_admin
 - RBAC roles: super_admin (full access), editor (content), shop_manager (products)
 - Auth: passport-local with express-session, SESSION_SECRET env var
 - Admin pages protected by AdminLayout auth guard (redirects to /admin/login)
