@@ -48,7 +48,7 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
+      if (capturedJsonResponse && !path.startsWith("/api/admin")) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
 
@@ -60,8 +60,12 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  const { setupAuth, seedAdminUser } = await import("./auth");
+  setupAuth(app);
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch(console.error);
+  await seedAdminUser().catch(console.error);
 
   await registerRoutes(httpServer, app);
 

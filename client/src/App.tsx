@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -23,6 +23,15 @@ import Contact from "@/pages/Contact";
 import Careers from "@/pages/Careers";
 import Safety from "@/pages/Safety";
 import CorporateResponsibility from "@/pages/CorporateResponsibility";
+import AdminLogin from "@/pages/admin/AdminLogin";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminProducts from "@/pages/admin/AdminProducts";
+import AdminNews from "@/pages/admin/AdminNews";
+import AdminMessages from "@/pages/admin/AdminMessages";
+import AdminSafetyReports from "@/pages/admin/AdminSafetyReports";
+import AdminJobApplications from "@/pages/admin/AdminJobApplications";
+import AdminUsers from "@/pages/admin/AdminUsers";
+import AdminLayout from "@/components/admin/AdminLayout";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -53,13 +62,46 @@ function Router() {
   );
 }
 
+function AdminPage({ component: Component }: { component: React.ComponentType }) {
+  return (
+    <AdminLayout>
+      <Component />
+    </AdminLayout>
+  );
+}
+
+function AdminRouter() {
+  return (
+    <Switch>
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/products">{() => <AdminPage component={AdminProducts} />}</Route>
+      <Route path="/admin/news">{() => <AdminPage component={AdminNews} />}</Route>
+      <Route path="/admin/contact-messages">{() => <AdminPage component={AdminMessages} />}</Route>
+      <Route path="/admin/safety-reports">{() => <AdminPage component={AdminSafetyReports} />}</Route>
+      <Route path="/admin/job-applications">{() => <AdminPage component={AdminJobApplications} />}</Route>
+      <Route path="/admin/users">{() => <AdminPage component={AdminUsers} />}</Route>
+      <Route path="/admin">{() => <AdminPage component={AdminDashboard} />}</Route>
+    </Switch>
+  );
+}
+
+function AppRouter() {
+  const [location] = useLocation();
+
+  if (location.startsWith("/admin")) {
+    return <AdminRouter />;
+  }
+
+  return <Router />;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <I18nProvider>
           <Toaster />
-          <Router />
+          <AppRouter />
         </I18nProvider>
       </TooltipProvider>
     </QueryClientProvider>

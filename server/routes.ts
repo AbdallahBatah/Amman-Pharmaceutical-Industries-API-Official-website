@@ -7,6 +7,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { registerChatbotRoutes } from "./chatbot-routes";
+import { registerAdminRoutes } from "./admin-routes";
 
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
@@ -146,6 +147,7 @@ export async function registerRoutes(
   }, express.static(uploadsDir));
 
   registerChatbotRoutes(app);
+  registerAdminRoutes(app);
 
   return httpServer;
 }
