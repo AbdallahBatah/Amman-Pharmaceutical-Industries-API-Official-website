@@ -21,6 +21,7 @@ const navGroups = [
       { key: "nav.leadership", path: "/leadership" },
       { key: "nav.board", path: "/board-of-directors" },
       { key: "nav.csr", path: "/corporate-responsibility" },
+      { key: "nav.safety", path: "/safety" },
       { key: "nav.journey", path: "/journey" },
     ],
   },
@@ -47,7 +48,6 @@ const directLinks = [
   { key: "nav.products", path: "/products" },
   { key: "nav.contact", path: "/contact" },
   { key: "nav.careers", path: "/careers" },
-  { key: "nav.safety", path: "/safety" },
 ];
 
 export default function Header() {
