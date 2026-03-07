@@ -1,7 +1,15 @@
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { SiInstagram, SiLinkedin, SiX, SiFacebook } from "react-icons/si";
 import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
+
+const socialLinks = [
+  { icon: SiInstagram, href: "https://www.instagram.com/amman_pharma/", label: "Instagram" },
+  { icon: SiLinkedin, href: "https://www.linkedin.com/company/amman-pharmaceutical-industries", label: "LinkedIn" },
+  { icon: SiX, href: "https://x.com/AmmanPharma", label: "X" },
+  { icon: SiFacebook, href: "https://www.facebook.com/ammanpharma", label: "Facebook" },
+];
 
 export default function Footer() {
   const { t, lang } = useI18n();
@@ -21,6 +29,21 @@ export default function Footer() {
             <p className="text-sm text-white/70 leading-relaxed">
               {t("footer.tagline")}
             </p>
+            <div className="flex items-center gap-3 pt-2">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex items-center justify-center h-9 w-9 rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors"
+                  data-testid={`social-link-${label.toLowerCase()}`}
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
 
           <div>
