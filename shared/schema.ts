@@ -19,6 +19,7 @@ export const products = pgTable("products", {
   category: text("category").notNull(),
   image: text("image"),
   price: integer("price"),
+  forSale: boolean("for_sale").default(false),
   sortOrder: integer("sort_order").default(0),
 });
 

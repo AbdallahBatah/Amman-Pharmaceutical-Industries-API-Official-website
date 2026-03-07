@@ -16,7 +16,13 @@ const productSchema = z.object({
   descriptionAr: z.string().optional().or(z.literal("")),
   category: z.string().min(1),
   image: z.string().optional().or(z.literal("")).nullable(),
+  price: z.number().int().min(0).optional().default(0),
+  forSale: z.boolean().optional().default(false),
   sortOrder: z.number().optional().default(0),
+}).superRefine((data, ctx) => {
+  if (data.forSale && (!data.price || data.price <= 0)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when product is for sale", path: ["price"] });
+  }
 });
 
 const newsSchema = z.object({
@@ -140,6 +146,8 @@ export function registerAdminRoutes(app: Express): void {
           descriptionEn: row.descriptionEn || row["Description (EN)"] || "",
           descriptionAr: row.descriptionAr || row["Description (AR)"] || "",
           image: row.image || row["Image"] || null,
+          price: Number(row.price || row["Price"] || 0),
+          forSale: row.forSale === true || row.forSale === "true" || row["For Sale"] === true || row["For Sale"] === "true" || false,
           sortOrder: Number(row.sortOrder || row["Sort Order"] || 0),
         });
         if (parsed.success) {

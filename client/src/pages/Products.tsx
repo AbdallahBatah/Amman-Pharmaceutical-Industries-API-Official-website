@@ -147,16 +147,16 @@ export default function Products() {
                       </p>
                     )}
                     <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-                      {product.price ? (
+                      {product.forSale && product.price ? (
                         <span className="text-sm font-bold text-primary" data-testid={`text-price-${product.id}`}>
                           {(product.price / 100).toFixed(2)} JOD
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">
-                          {lang === "en" ? "Contact for price" : "اتصل للسعر"}
-                        </span>
+                        <Badge variant="outline" className="text-[10px]">
+                          {lang === "en" ? "Info Only" : "للاطلاع فقط"}
+                        </Badge>
                       )}
-                      {product.price ? (
+                      {product.forSale && product.price ? (
                         <Button
                           size="sm"
                           variant={addedIds.has(product.id) ? "secondary" : "default"}

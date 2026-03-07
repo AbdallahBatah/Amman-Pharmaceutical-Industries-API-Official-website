@@ -209,7 +209,7 @@ export async function registerRoutes(
     const verifiedItems: Array<{ productId: string; nameEn: string; nameAr: string; price: number; quantity: number; category: string }> = [];
     for (const item of data.items) {
       const prod = productMap.get(item.productId);
-      if (!prod || !prod.price) return res.status(400).json({ message: `Product ${item.productId} not found or has no price` });
+      if (!prod || !prod.price || !prod.forSale) return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
       verifiedItems.push({
         productId: prod.id,
         nameEn: prod.nameEn,

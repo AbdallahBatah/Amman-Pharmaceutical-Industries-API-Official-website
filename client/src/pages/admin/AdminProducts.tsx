@@ -29,7 +29,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Pencil, Trash2, Plus, Download, Upload, Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Pencil, Trash2, Plus, Download, Upload, Search, ShoppingCart, BookOpen } from "lucide-react";
 
 const CATEGORIES = [
   "Eye Care",
@@ -50,6 +52,8 @@ const emptyForm = {
   descriptionAr: "",
   category: "",
   image: "",
+  price: 0,
+  forSale: false,
   sortOrder: 0,
 };
 
@@ -131,6 +135,8 @@ export default function AdminProducts() {
       descriptionAr: product.descriptionAr ?? "",
       category: product.category,
       image: product.image ?? "",
+      price: product.price ?? 0,
+      forSale: product.forSale ?? false,
       sortOrder: product.sortOrder ?? 0,
     });
     setEditingId(product.id);
@@ -140,6 +146,10 @@ export default function AdminProducts() {
   function handleSubmit() {
     if (!form.nameEn || !form.nameAr || !form.category) {
       toast({ title: "Please fill required fields", variant: "destructive" });
+      return;
+    }
+    if (form.forSale && (!form.price || form.price <= 0)) {
+      toast({ title: "Price must be greater than 0 for products marked as 'For Sale'", variant: "destructive" });
       return;
     }
     if (editingId) {
@@ -236,13 +246,15 @@ export default function AdminProducts() {
                 <TableHead>Name (EN)</TableHead>
                 <TableHead>Name (AR)</TableHead>
                 <TableHead>Category</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Price</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground">
                     No products found
                   </TableCell>
                 </TableRow>
@@ -257,6 +269,22 @@ export default function AdminProducts() {
                     </TableCell>
                     <TableCell data-testid={`text-product-category-${product.id}`}>
                       {product.category}
+                    </TableCell>
+                    <TableCell>
+                      {product.forSale ? (
+                        <Badge className="gap-1" data-testid={`badge-for-sale-${product.id}`}>
+                          <ShoppingCart className="h-3 w-3" /> For Sale
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="gap-1" data-testid={`badge-browse-${product.id}`}>
+                          <BookOpen className="h-3 w-3" /> Browse Only
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {product.forSale && product.price
+                        ? `${(product.price / 100).toFixed(2)} JOD`
+                        : "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex flex-wrap justify-end gap-1">
@@ -358,6 +386,35 @@ export default function AdminProducts() {
                 data-testid="input-product-image"
               />
             </div>
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div className="space-y-0.5">
+                <Label htmlFor="forSale" className="font-medium">Available for Sale</Label>
+                <p className="text-xs text-muted-foreground">
+                  Enable this to show "Add to Cart" on the shop. Otherwise it will appear as browse-only.
+                </p>
+              </div>
+              <Switch
+                id="forSale"
+                checked={form.forSale}
+                onCheckedChange={(checked) => setForm({ ...form, forSale: checked })}
+                data-testid="switch-for-sale"
+              />
+            </div>
+            {form.forSale && (
+              <div className="space-y-2">
+                <Label htmlFor="price">Price (JOD) *</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={form.price ? (form.price / 100).toFixed(2) : ""}
+                  onChange={(e) => setForm({ ...form, price: Math.round(parseFloat(e.target.value || "0") * 100) })}
+                  placeholder="0.00"
+                  data-testid="input-product-price"
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="sortOrder">Sort Order</Label>
               <Input
