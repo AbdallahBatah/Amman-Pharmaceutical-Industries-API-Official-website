@@ -80,6 +80,55 @@ export const safetyReports = pgTable("safety_reports", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const orders = pgTable("orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email"),
+  date: timestamp("date").defaultNow(),
+  total: integer("total").notNull().default(0),
+  status: text("status").notNull().default("pending"),
+  trashedAt: timestamp("trashed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const customers = pgTable("customers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const coupons = pgTable("coupons", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(),
+  discountType: text("discount_type").notNull().default("percentage"),
+  discountValue: integer("discount_value").notNull().default(0),
+  expiresAt: timestamp("expires_at"),
+  usageCount: integer("usage_count").default(0),
+  usageLimit: integer("usage_limit"),
+  active: boolean("active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const categories = pgTable("categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  nameEn: text("name_en").notNull(),
+  nameAr: text("name_ar").notNull(),
+  slug: text("slug").notNull().unique(),
+  parentId: varchar("parent_id"),
+  thumbnail: text("thumbnail"),
+  seoTitle: text("seo_title"),
+  seoDescription: text("seo_description"),
+  sortOrder: integer("sort_order").default(0),
+});
+
+export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true, trashedAt: true });
+export const insertCustomerSchema = createInsertSchema(customers).omit({ id: true, createdAt: true });
+export const insertCouponSchema = createInsertSchema(coupons).omit({ id: true, createdAt: true, usageCount: true });
+export const insertCategorySchema = createInsertSchema(categories).omit({ id: true });
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -105,6 +154,15 @@ export type JobApplication = typeof jobApplications.$inferSelect;
 export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type SafetyReport = typeof safetyReports.$inferSelect;
 export type InsertSafetyReport = z.infer<typeof insertSafetyReportSchema>;
+
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
+export type Coupon = typeof coupons.$inferSelect;
+export type InsertCoupon = z.infer<typeof insertCouponSchema>;
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
 export { conversations, messages } from "./models/chat";
 export type { Conversation, Message } from "./models/chat";

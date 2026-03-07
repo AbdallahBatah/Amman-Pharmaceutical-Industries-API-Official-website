@@ -45,6 +45,10 @@ shared/
 - **contact_messages** - Contact form submissions
 - **safety_reports** - Pharmacovigilance adverse event reports
 - **job_applications** - Career applications with CV file path
+- **orders** - Orders with customer info, total, status (pending/processing/completed/cancelled), soft delete (trashedAt)
+- **customers** - Customer directory (name, email, phone, company)
+- **coupons** - Discount coupons (code, type, value, expiry, usage tracking, active flag)
+- **categories** - Hierarchical product categories with EN/AR names, slug, thumbnails, SEO fields
 - **conversations** / **messages** - AI chatbot conversation logs
 
 ## Product Categories
@@ -55,7 +59,7 @@ Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Per
 Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety)
 
 ### Admin Dashboard (/admin/*)
-Login, Dashboard, Products (CRUD + bulk import/export), News (CRUD), Contact Messages, Safety Reports, Job Applications, Users (super_admin only)
+Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons (CRUD + active toggle), Invoices (PDF generation), Products (CRUD + bulk import/export), Categories (CRUD with hierarchy + SEO), News (CRUD), Contact Messages, Safety Reports, Job Applications, Reports (analytics), Settings, Status (system health), Users (super_admin only)
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)
@@ -68,7 +72,11 @@ Login, Dashboard, Products (CRUD + bulk import/export), News (CRUD), Contact Mes
 - AI Chatbot (Gemini-powered, RAG with company knowledge base, floating widget)
 - Pharmacovigilance page with adverse event reporting form
 - Secure admin dashboard with RBAC (super_admin, editor, shop_manager)
-- Admin CMS: product/news CRUD, submission viewers, user management
+- Admin CMS: full e-commerce + content management
+- Orders management with trash/restore, CSV export
+- Customers directory, coupons with active toggles, invoices PDF
+- Categories with hierarchy, thumbnails, SEO
+- Reports dashboard, site settings, system status
 - Bulk product import (JSON) and export
 - Timeline-based company journey
 - SEO meta tags
@@ -100,6 +108,13 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/admin/safety-reports - View safety reports
 - GET /api/admin/job-applications - View job applications
 - GET/POST/DELETE /api/admin/users - User management (super_admin only)
+- GET/POST/PUT/DELETE /api/admin/orders - Order CRUD (DELETE = soft delete)
+- POST /api/admin/orders/:id/restore - Restore trashed order
+- DELETE /api/admin/orders/:id/permanent - Permanently delete order (super_admin)
+- GET /api/admin/orders/export - Export orders CSV
+- GET/POST/PUT/DELETE /api/admin/customers - Customer CRUD
+- GET/POST/PUT/DELETE /api/admin/coupons - Coupon CRUD
+- GET/POST/PUT/DELETE /api/admin/categories - Category CRUD
 
 ## Admin Dashboard
 - Default credentials: username=Ammanpharmaadmin, password=[user-configured], role=super_admin

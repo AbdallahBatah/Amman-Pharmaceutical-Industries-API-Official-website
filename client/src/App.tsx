@@ -32,6 +32,14 @@ import AdminMessages from "@/pages/admin/AdminMessages";
 import AdminSafetyReports from "@/pages/admin/AdminSafetyReports";
 import AdminJobApplications from "@/pages/admin/AdminJobApplications";
 import AdminUsers from "@/pages/admin/AdminUsers";
+import AdminOrders from "@/pages/admin/AdminOrders";
+import AdminCustomers from "@/pages/admin/AdminCustomers";
+import AdminCoupons from "@/pages/admin/AdminCoupons";
+import AdminCategories from "@/pages/admin/AdminCategories";
+import AdminReports from "@/pages/admin/AdminReports";
+import AdminSettings from "@/pages/admin/AdminSettings";
+import AdminStatus from "@/pages/admin/AdminStatus";
+import AdminInvoices from "@/pages/admin/AdminInvoices";
 import AdminLayout from "@/components/admin/AdminLayout";
 import NotFound from "@/pages/not-found";
 
@@ -75,11 +83,19 @@ function AdminRouter() {
   return (
     <Switch>
       <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/orders">{() => <AdminPage component={AdminOrders} />}</Route>
+      <Route path="/admin/customers">{() => <AdminPage component={AdminCustomers} />}</Route>
+      <Route path="/admin/coupons">{() => <AdminPage component={AdminCoupons} />}</Route>
+      <Route path="/admin/invoices">{() => <AdminPage component={AdminInvoices} />}</Route>
       <Route path="/admin/products">{() => <AdminPage component={AdminProducts} />}</Route>
+      <Route path="/admin/categories">{() => <AdminPage component={AdminCategories} />}</Route>
       <Route path="/admin/news">{() => <AdminPage component={AdminNews} />}</Route>
       <Route path="/admin/contact-messages">{() => <AdminPage component={AdminMessages} />}</Route>
       <Route path="/admin/safety-reports">{() => <AdminPage component={AdminSafetyReports} />}</Route>
       <Route path="/admin/job-applications">{() => <AdminPage component={AdminJobApplications} />}</Route>
+      <Route path="/admin/reports">{() => <AdminPage component={AdminReports} />}</Route>
+      <Route path="/admin/settings">{() => <AdminPage component={AdminSettings} />}</Route>
+      <Route path="/admin/status">{() => <AdminPage component={AdminStatus} />}</Route>
       <Route path="/admin/users">{() => <AdminPage component={AdminUsers} />}</Route>
       <Route path="/admin">{() => <AdminPage component={AdminDashboard} />}</Route>
     </Switch>

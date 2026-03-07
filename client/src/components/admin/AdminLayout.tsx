@@ -18,6 +18,14 @@ import {
   Users,
   LogOut,
   Menu,
+  ShoppingCart,
+  UserCheck,
+  Ticket,
+  BarChart3,
+  Settings,
+  Activity,
+  FileText,
+  FolderTree,
 } from "lucide-react";
 
 interface AdminUser {
@@ -26,14 +34,30 @@ interface AdminUser {
   role: string;
 }
 
-const navItems = [
-  { title: "Dashboard", icon: LayoutDashboard, href: "/admin" },
-  { title: "Products", icon: Package, href: "/admin/products" },
-  { title: "News", icon: Newspaper, href: "/admin/news" },
-  { title: "Messages", icon: Mail, href: "/admin/contact-messages" },
-  { title: "Safety Reports", icon: Shield, href: "/admin/safety-reports" },
-  { title: "Job Applications", icon: Briefcase, href: "/admin/job-applications" },
-  { title: "Users", icon: Users, href: "/admin/users", superAdminOnly: true },
+interface NavItem {
+  title: string;
+  icon: any;
+  href: string;
+  superAdminOnly?: boolean;
+  section?: string;
+}
+
+const navItems: NavItem[] = [
+  { title: "Dashboard", icon: LayoutDashboard, href: "/admin", section: "Main" },
+  { title: "Orders", icon: ShoppingCart, href: "/admin/orders", section: "Commerce" },
+  { title: "Customers", icon: UserCheck, href: "/admin/customers", section: "Commerce" },
+  { title: "Coupons", icon: Ticket, href: "/admin/coupons", section: "Commerce" },
+  { title: "Invoices", icon: FileText, href: "/admin/invoices", section: "Commerce" },
+  { title: "Products", icon: Package, href: "/admin/products", section: "Content" },
+  { title: "Categories", icon: FolderTree, href: "/admin/categories", section: "Content" },
+  { title: "News", icon: Newspaper, href: "/admin/news", section: "Content" },
+  { title: "Messages", icon: Mail, href: "/admin/contact-messages", section: "Submissions" },
+  { title: "Safety Reports", icon: Shield, href: "/admin/safety-reports", section: "Submissions" },
+  { title: "Job Applications", icon: Briefcase, href: "/admin/job-applications", section: "Submissions" },
+  { title: "Reports", icon: BarChart3, href: "/admin/reports", section: "System" },
+  { title: "Settings", icon: Settings, href: "/admin/settings", section: "System" },
+  { title: "Status", icon: Activity, href: "/admin/status", section: "System" },
+  { title: "Users", icon: Users, href: "/admin/users", superAdminOnly: true, section: "System" },
 ];
 
 function isActive(href: string, currentPath: string) {
@@ -43,30 +67,46 @@ function isActive(href: string, currentPath: string) {
 
 function SidebarNav({ user, currentPath, onItemClick }: { user: AdminUser | null; currentPath: string; onItemClick?: () => void }) {
   const items = navItems.filter(
-    (item) => !("superAdminOnly" in item && item.superAdminOnly) || user?.role === "super_admin"
+    (item) => !item.superAdminOnly || user?.role === "super_admin"
   );
 
+  const sections: string[] = [];
+  items.forEach((item) => {
+    if (item.section && !sections.includes(item.section)) sections.push(item.section);
+  });
+
   return (
-    <nav className="flex flex-col gap-1 p-3">
-      {items.map((item) => {
-        const active = isActive(item.href, currentPath);
-        return (
-          <Link key={item.href} href={item.href}>
-            <button
-              onClick={onItemClick}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-              data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-            >
-              <item.icon className="h-4 w-4" />
-              <span>{item.title}</span>
-            </button>
-          </Link>
-        );
-      })}
+    <nav className="flex flex-col gap-0.5 p-3">
+      {sections.map((section) => (
+        <div key={section}>
+          {section !== "Main" && (
+            <div className="mt-4 mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+              {section}
+            </div>
+          )}
+          {items
+            .filter((item) => item.section === section)
+            .map((item) => {
+              const active = isActive(item.href, currentPath);
+              return (
+                <Link key={item.href} href={item.href}>
+                  <button
+                    onClick={onItemClick}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                    data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    <span>{item.title}</span>
+                  </button>
+                </Link>
+              );
+            })}
+        </div>
+      ))}
     </nav>
   );
 }

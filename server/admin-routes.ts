@@ -4,9 +4,9 @@ import { storage } from "./storage";
 import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
-  jobApplications, users,
+  jobApplications, users, orders, customers, coupons, categories,
 } from "@shared/schema";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, isNull, isNotNull, asc } from "drizzle-orm";
 import { z } from "zod";
 
 const productSchema = z.object({
@@ -35,6 +35,41 @@ const userSchema = z.object({
   role: z.enum(["super_admin", "editor", "shop_manager"]),
 });
 
+const orderSchema = z.object({
+  customerName: z.string().min(1),
+  customerEmail: z.string().email().optional().or(z.literal("")).nullable(),
+  date: z.string().optional().nullable(),
+  total: z.number().min(0),
+  status: z.enum(["pending", "processing", "completed", "cancelled"]).default("pending"),
+});
+
+const customerSchema = z.object({
+  name: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().optional().or(z.literal("")).nullable(),
+  company: z.string().optional().or(z.literal("")).nullable(),
+});
+
+const couponSchema = z.object({
+  code: z.string().min(1),
+  discountType: z.enum(["percentage", "fixed"]).default("percentage"),
+  discountValue: z.number().min(0),
+  expiresAt: z.string().optional().nullable(),
+  usageLimit: z.number().optional().nullable(),
+  active: z.boolean().default(true),
+});
+
+const categorySchema = z.object({
+  nameEn: z.string().min(1),
+  nameAr: z.string().min(1),
+  slug: z.string().min(1),
+  parentId: z.string().optional().or(z.literal("")).nullable(),
+  thumbnail: z.string().optional().or(z.literal("")).nullable(),
+  seoTitle: z.string().optional().or(z.literal("")).nullable(),
+  seoDescription: z.string().optional().or(z.literal("")).nullable(),
+  sortOrder: z.number().optional().default(0),
+});
+
 export function registerAdminRoutes(app: Express): void {
   app.get("/api/admin/stats", requireAuth, async (_req, res) => {
     try {
@@ -44,6 +79,11 @@ export function registerAdminRoutes(app: Express): void {
       const [safetyCount] = await db.select({ count: sql<number>`count(*)` }).from(safetyReports);
       const [jobCount] = await db.select({ count: sql<number>`count(*)` }).from(jobApplications);
       const [userCount] = await db.select({ count: sql<number>`count(*)` }).from(users);
+      const [orderCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(isNull(orders.trashedAt));
+      const [orderTrashCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(isNotNull(orders.trashedAt));
+      const [customerCount] = await db.select({ count: sql<number>`count(*)` }).from(customers);
+      const [couponCount] = await db.select({ count: sql<number>`count(*)` }).from(coupons);
+      const [categoryCount] = await db.select({ count: sql<number>`count(*)` }).from(categories);
       res.json({
         products: Number(prodCount.count),
         news: Number(newsCount.count),
@@ -51,6 +91,11 @@ export function registerAdminRoutes(app: Express): void {
         safetyReports: Number(safetyCount.count),
         jobApplications: Number(jobCount.count),
         users: Number(userCount.count),
+        orders: Number(orderCount.count),
+        ordersTrash: Number(orderTrashCount.count),
+        customers: Number(customerCount.count),
+        coupons: Number(couponCount.count),
+        categories: Number(categoryCount.count),
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch stats" });
@@ -181,6 +226,164 @@ export function registerAdminRoutes(app: Express): void {
       return res.status(400).json({ message: "Cannot delete your own account" });
     }
     await db.delete(users).where(eq(users.id, req.params.id));
+    res.json({ success: true });
+  });
+
+  // ── Orders ──
+  app.get("/api/admin/orders", requireAuth, async (req, res) => {
+    const trash = req.query.trash === "true" || req.query.trash === "1";
+    const all = await db.select().from(orders)
+      .where(trash ? isNotNull(orders.trashedAt) : isNull(orders.trashedAt))
+      .orderBy(desc(orders.createdAt));
+    res.json(all);
+  });
+
+  app.post("/api/admin/orders", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = orderSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (data.date) data.date = new Date(data.date);
+    const [o] = await db.insert(orders).values(data).returning();
+    res.json(o);
+  });
+
+  app.put("/api/admin/orders/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = orderSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (data.date) data.date = new Date(data.date);
+    const [o] = await db.update(orders).set(data).where(eq(orders.id, req.params.id)).returning();
+    if (!o) return res.status(404).json({ message: "Order not found" });
+    res.json(o);
+  });
+
+  app.delete("/api/admin/orders/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const [o] = await db.update(orders).set({ trashedAt: new Date() }).where(eq(orders.id, req.params.id)).returning();
+    if (!o) return res.status(404).json({ message: "Order not found" });
+    res.json({ success: true });
+  });
+
+  app.post("/api/admin/orders/:id/restore", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const [o] = await db.update(orders).set({ trashedAt: null }).where(eq(orders.id, req.params.id)).returning();
+    if (!o) return res.status(404).json({ message: "Order not found" });
+    res.json(o);
+  });
+
+  app.delete("/api/admin/orders/:id/permanent", requireRole("super_admin"), async (req, res) => {
+    const [existing] = await db.select({ trashedAt: orders.trashedAt }).from(orders).where(eq(orders.id, req.params.id));
+    if (!existing) return res.status(404).json({ message: "Order not found" });
+    if (!existing.trashedAt) return res.status(400).json({ message: "Order must be in trash before permanent deletion" });
+    await db.delete(orders).where(eq(orders.id, req.params.id));
+    res.json({ success: true });
+  });
+
+  app.get("/api/admin/orders/export", requireAuth, async (_req, res) => {
+    const all = await db.select().from(orders).where(isNull(orders.trashedAt)).orderBy(desc(orders.createdAt));
+    const csvEscape = (val: string) => {
+      const s = val.replace(/"/g, '""');
+      if (/^[=+\-@\t\r]/.test(s)) return `"'${s}"`;
+      return `"${s}"`;
+    };
+    const header = "Order ID,Customer,Email,Date,Total,Status\n";
+    const rows = all.map(o =>
+      `${csvEscape(o.id)},${csvEscape(o.customerName)},${csvEscape(o.customerEmail || "")},${csvEscape(o.date ? new Date(o.date).toLocaleDateString() : "")},${csvEscape(String(o.total))},${csvEscape(o.status)}`
+    ).join("\n");
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", "attachment; filename=orders.csv");
+    res.send(header + rows);
+  });
+
+  // ── Customers ──
+  app.get("/api/admin/customers", requireAuth, async (_req, res) => {
+    const all = await db.select().from(customers).orderBy(desc(customers.createdAt));
+    res.json(all);
+  });
+
+  app.post("/api/admin/customers", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = customerSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const [c] = await db.insert(customers).values(parsed.data).returning();
+    res.json(c);
+  });
+
+  app.put("/api/admin/customers/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = customerSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const [c] = await db.update(customers).set(parsed.data).where(eq(customers.id, req.params.id)).returning();
+    if (!c) return res.status(404).json({ message: "Customer not found" });
+    res.json(c);
+  });
+
+  app.delete("/api/admin/customers/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    await db.delete(customers).where(eq(customers.id, req.params.id));
+    res.json({ success: true });
+  });
+
+  // ── Coupons ──
+  app.get("/api/admin/coupons", requireAuth, async (_req, res) => {
+    const all = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
+    res.json(all);
+  });
+
+  app.post("/api/admin/coupons", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = couponSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (data.expiresAt) data.expiresAt = new Date(data.expiresAt);
+    const [c] = await db.insert(coupons).values(data).returning();
+    res.json(c);
+  });
+
+  app.put("/api/admin/coupons/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const parsed = couponSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (data.expiresAt) data.expiresAt = new Date(data.expiresAt);
+    const [c] = await db.update(coupons).set(data).where(eq(coupons.id, req.params.id)).returning();
+    if (!c) return res.status(404).json({ message: "Coupon not found" });
+    res.json(c);
+  });
+
+  app.patch("/api/admin/coupons/:id/toggle", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    const { active } = req.body;
+    if (typeof active !== "boolean") return res.status(400).json({ message: "Invalid active value" });
+    const [c] = await db.update(coupons).set({ active }).where(eq(coupons.id, req.params.id)).returning();
+    if (!c) return res.status(404).json({ message: "Coupon not found" });
+    res.json(c);
+  });
+
+  app.delete("/api/admin/coupons/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
+    await db.delete(coupons).where(eq(coupons.id, req.params.id));
+    res.json({ success: true });
+  });
+
+  // ── Categories ──
+  app.get("/api/admin/categories", requireAuth, async (_req, res) => {
+    const all = await db.select().from(categories).orderBy(asc(categories.sortOrder));
+    res.json(all);
+  });
+
+  app.post("/api/admin/categories", requireRole("super_admin", "editor"), async (req, res) => {
+    const parsed = categorySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (!data.parentId) data.parentId = null;
+    const [c] = await db.insert(categories).values(data).returning();
+    res.json(c);
+  });
+
+  app.put("/api/admin/categories/:id", requireRole("super_admin", "editor"), async (req, res) => {
+    const parsed = categorySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+    const data: any = { ...parsed.data };
+    if (!data.parentId) data.parentId = null;
+    const [c] = await db.update(categories).set(data).where(eq(categories.id, req.params.id)).returning();
+    if (!c) return res.status(404).json({ message: "Category not found" });
+    res.json(c);
+  });
+
+  app.delete("/api/admin/categories/:id", requireRole("super_admin", "editor"), async (req, res) => {
+    await db.delete(categories).where(eq(categories.id, req.params.id));
     res.json({ success: true });
   });
 }
