@@ -6,6 +6,7 @@ import { z } from "zod";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { registerChatbotRoutes } from "./chatbot-routes";
 
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
@@ -118,6 +119,8 @@ export async function registerRoutes(
     res.setHeader("Content-Disposition", "attachment");
     next();
   }, express.static(uploadsDir));
+
+  registerChatbotRoutes(app);
 
   return httpServer;
 }

@@ -1,0 +1,55 @@
+هذه الصفحة تعتبر من أهم الصفحات في المواقع الطبية والدوائية (Pharmacovigilance - اليقظة الدوائية) لأنها تتعلق بسلامة المرضى والالتزامات القانونية للشركة.
+
+إليك "البرومبت" (Prompt) الجاهز لنسخه ووضعه في Replit Agent ليقوم ببناء هذه الصفحة مع النموذج (Form) الخاص بها وربطه بقاعدة البيانات.
+
+🛡️ Replit Agent Prompt: Pharmacovigilance & Safety Reporting Page
+Task: Create a dedicated "Pharmacovigilance" page for API. This page is critical for drug safety reporting and must be professional, secure, and user-friendly.
+
+1. Page Header & Content
+Title: Pharmacovigilance / اليقظة الدوائية.
+
+Intro Text: Use the provided text about API's establishment (1989) and the WHO definition of Pharmacovigilance.
+
+Safety Commitment: Include the commitment statement regarding quality products and the effective implementation of the PV system.
+
+Emergency Contact Cards: Create two distinct cards for Jordan and KSA with the provided phone numbers, extensions, and specific emails (Qppv@ammanpharma.com and Ghadah.Alotaibi@ammanpharma.com).
+
+2. Adverse Event Reporting Form (High Priority)
+Build a multi-field form with the following specifications:
+
+Confidentiality Notice (Disclaimer): Display a prominent, styled box (Alert style) stating: "Please note that Reporter’s and patient’s identity are held in strict confidence and protected to the fullest extent of the law..."
+
+Form Fields:
+
+First Name (Required): Text Input.
+
+Country (Required): A searchable dropdown menu containing the full list of countries provided (Afghanistan to Zimbabwe).
+
+Email Address (Required): Email Input.
+
+Phone Number (Required): Phone Input.
+
+Name of Medicine: Text Input.
+
+Batch Number: Text Input (Note: ensure spelling is "Batch" not "Bacth").
+
+Side Effect: Textarea.
+
+Additional Notes: Textarea with a 180-character limit counter.
+
+3. Data Handling & Security
+Database Table: Save submissions to a secure table named safety_reports.
+
+Privacy: Ensure this data is encrypted or restricted in the Admin Panel to authorized "Safety Officers" only.
+
+Email Trigger: Set up an automated email notification to the PV department (Qppv@ammanpharma.com) whenever a new safety report is submitted.
+
+4. Design & UI
+Theme: Professional, "Safety-focused" UI. Use the Deep Maroon/Burgundy from the logo for buttons and headings.
+
+Layout: Use a clean, single-column layout for the form to make it easy for patients to fill out on mobile devices.
+
+Success State: After submission, show a message: "Your report has been received. Our safety team will review it immediately. Thank you for helping us ensure patient safety."
+
+5. Gemini AI Integration
+Update the Gemini Chatbot knowledge base to recognize that if a user mentions a "Side Effect" or "Problem with a medicine," it should immediately provide the link to this Pharmacovigilance page and display the emergency contact numbers.

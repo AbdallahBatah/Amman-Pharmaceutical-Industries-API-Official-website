@@ -51,6 +51,8 @@ Home, About, Strategy, Leadership, Board of Directors, Journey, Facilities, Qual
 - Animated stat counters on homepage
 - Product catalog with category filters and search
 - Contact form with backend persistence and toast notifications
+- Job application form with CV upload (PDF/DOCX, stored in /uploads)
+- AI Chatbot (Gemini-powered, RAG with company knowledge base, floating widget)
 - Timeline-based company journey
 - SEO meta tags
 
@@ -62,3 +64,14 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/news - All news articles
 - GET /api/leaders - All leadership team members
 - POST /api/contact - Submit contact form (validated with Zod)
+- POST /api/job-applications - Submit job application with CV upload (multipart/form-data)
+- POST /api/chat - AI chatbot (SSE streaming, Gemini + RAG knowledge base)
+- GET /api/chat/logs - Admin: view anonymized chat logs
+
+## AI Chatbot
+- Powered by Google Gemini via Replit AI Integrations (no API key needed)
+- RAG approach: company knowledge base built from database (products, leaders, news) + static corporate info
+- Strict mode: only answers about API company/products, refuses external queries
+- Bilingual: auto-detects EN/AR language
+- Chat logs saved to conversations/messages tables for admin review
+- Floating widget component at bottom-right of all pages
