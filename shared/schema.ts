@@ -55,6 +55,17 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const jobApplications = pgTable("job_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  firstName: text("first_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  jobRole: text("job_role").notNull(),
+  cvPath: text("cv_path").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -63,6 +74,7 @@ export const insertProductSchema = createInsertSchema(products).omit({ id: true 
 export const insertNewsSchema = createInsertSchema(newsArticles).omit({ id: true });
 export const insertLeaderSchema = createInsertSchema(leaders).omit({ id: true });
 export const insertContactSchema = createInsertSchema(contactMessages).omit({ id: true, createdAt: true });
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, createdAt: true });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -74,3 +86,5 @@ export type Leader = typeof leaders.$inferSelect;
 export type InsertLeader = z.infer<typeof insertLeaderSchema>;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertContact = z.infer<typeof insertContactSchema>;
+export type JobApplication = typeof jobApplications.$inferSelect;
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;

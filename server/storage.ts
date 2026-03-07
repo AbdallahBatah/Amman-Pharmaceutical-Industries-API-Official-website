@@ -4,7 +4,8 @@ import {
   type NewsArticle, type InsertNews,
   type Leader, type InsertLeader,
   type ContactMessage, type InsertContact,
-  users, products, newsArticles, leaders, contactMessages,
+  type JobApplication, type InsertJobApplication,
+  users, products, newsArticles, leaders, contactMessages, jobApplications,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -21,6 +22,7 @@ export interface IStorage {
   getLeaders(): Promise<Leader[]>;
   createLeader(leader: InsertLeader): Promise<Leader>;
   createContactMessage(msg: InsertContact): Promise<ContactMessage>;
+  createJobApplication(app: InsertJobApplication): Promise<JobApplication>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -73,6 +75,11 @@ export class DatabaseStorage implements IStorage {
   async createContactMessage(msg: InsertContact): Promise<ContactMessage> {
     const [m] = await db.insert(contactMessages).values(msg).returning();
     return m;
+  }
+
+  async createJobApplication(app: InsertJobApplication): Promise<JobApplication> {
+    const [a] = await db.insert(jobApplications).values(app).returning();
+    return a;
   }
 }
 

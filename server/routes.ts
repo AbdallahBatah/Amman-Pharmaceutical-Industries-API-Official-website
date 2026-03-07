@@ -1,13 +1,55 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+const uploadsDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+const cvStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadsDir),
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const ext = path.extname(file.originalname);
+    cb(null, `cv-${uniqueSuffix}${ext}`);
+  },
+});
+
+const cvUpload = multer({
+  storage: cvStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF and DOCX files are allowed"));
+    }
+  },
+});
 
 const contactSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
   subject: z.string().min(1),
   message: z.string().min(1),
+});
+
+const jobApplicationSchema = z.object({
+  firstName: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().min(1),
+  jobRole: z.enum(["Marketing", "Sales", "Production", "Encapsulation", "Information Technology"]),
+  notes: z.string().max(180).optional().or(z.literal("")),
 });
 
 export async function registerRoutes(
@@ -37,6 +79,45 @@ export async function registerRoutes(
     await storage.createContactMessage(parsed.data);
     res.json({ success: true, message: "Message received successfully" });
   });
+
+  app.post("/api/job-applications", (req, res) => {
+    cvUpload.single("cv")(req, res, async (err) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return res.status(400).json({ message: "File size must be under 5MB" });
+        }
+        return res.status(400).json({ message: err.message });
+      }
+      if (err) {
+        return res.status(400).json({ message: err.message });
+      }
+      if (!req.file) {
+        return res.status(400).json({ message: "CV file is required" });
+      }
+
+      const parsed = jobApplicationSchema.safeParse(req.body);
+      if (!parsed.success) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Invalid form data", errors: parsed.error.flatten() });
+      }
+
+      try {
+        const application = await storage.createJobApplication({
+          ...parsed.data,
+          cvPath: req.file.filename,
+        });
+        res.json({ success: true, message: "Application submitted successfully", id: application.id });
+      } catch (error) {
+        fs.unlinkSync(req.file.path);
+        res.status(500).json({ message: "Failed to submit application" });
+      }
+    });
+  });
+
+  app.use("/uploads", (req, res, next) => {
+    res.setHeader("Content-Disposition", "attachment");
+    next();
+  }, express.static(uploadsDir));
 
   return httpServer;
 }

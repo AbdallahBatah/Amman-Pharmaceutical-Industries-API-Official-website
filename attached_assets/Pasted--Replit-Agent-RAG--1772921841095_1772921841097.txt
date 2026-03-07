@@ -1,0 +1,47 @@
+لإضافة هذه الخاصية بشكل احترافي لـ Replit Agent، سنقوم بصياغة "برومبت تقني مكثف" يركز على تقنية RAG (Retrieval-Augmented Generation). هذه التقنية هي التي تضمن أن "جميناي" لن يأتي بمعلومات خارجية، بل سيقرأ قاعدة بيانات موقعك فقط.
+
+إليك البرومبت الذي يجب أن تنسخه وتضعه في Replit لتفعيل الشات بوت:
+
+🤖 Replit Agent Prompt: Intelligent Gemini AI Chatbot (RAG System)
+Objective: Integrate a floating AI Chatbot powered by Gemini 1.5 Flash/Pro that acts as a specialized corporate assistant for "Amman Pharmaceutical Industries (API)".
+
+1. Knowledge Base & Constraint (Strict Mode)
+Data Source: The chatbot must use the data scraped from https://ammanpharma.com/, the product database (XLSX/CSV), and the CMS content (About, Strategy, Markets, etc.).
+
+Strict Answer Policy: Use System Instructions to force the AI to:
+
+Answer ONLY based on the provided website information.
+
+If a user asks about something not in the database (e.g., medical advice, global news, or competitors), the bot must politely reply: "I am sorry, I can only provide information related to Amman Pharmaceutical Industries (API) products and corporate details. Please contact our team for further assistance."
+
+No Hallucinations: Never make up facts about products or certifications.
+
+2. Chatbot Capabilities
+The bot should be an expert in:
+
+Products: Technical details, categories (Eye Care, Ear Care, etc.), and brands (BeLine, Apisal).
+
+Markets: Listing the 30+ countries where API operates.
+
+Corporate Info: History since 1989, leadership, and production lines.
+
+Contact & Careers: Providing correct emails for HR and Business Development and guiding users to the "Join API" form.
+
+3. Technical Implementation (RAG Architecture)
+Embeddings: Use Google’s text-embedding-004 (or similar) to vectorize the website's content.
+
+Vector Store: Store these embeddings in Supabase Vector or Pinecone to allow the bot to "search" for the right answer before speaking.
+
+API Route: Create a secure Next.js API route /api/chat to handle the communication between the UI and Gemini.
+
+4. UI/UX Design
+Floating Widget: A modern, expandable chat bubble at the bottom right of the screen.
+
+Branding: Use the Deep Maroon/Burgundy colors from the logo for the chat header and user bubbles.
+
+Bilingual Support: The bot must detect the user's language (Arabic or English) and respond in the same language.
+
+Welcome Message: "Welcome to API! How can I help you today with our products or corporate information?"
+
+5. Admin Control
+Add a section in the Admin Panel to view chat logs (anonymized) to understand what customers are searching for.
