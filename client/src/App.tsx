@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -85,14 +86,30 @@ function AdminRouter() {
   );
 }
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+  }, [location]);
+
+  return null;
+}
+
 function AppRouter() {
   const [location] = useLocation();
 
-  if (location.startsWith("/admin")) {
-    return <AdminRouter />;
-  }
-
-  return <Router />;
+  return (
+    <>
+      <ScrollToTop />
+      {location.startsWith("/admin") ? <AdminRouter /> : <Router />}
+    </>
+  );
 }
 
 function App() {
