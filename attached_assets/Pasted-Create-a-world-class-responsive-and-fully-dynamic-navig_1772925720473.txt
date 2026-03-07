@@ -1,0 +1,37 @@
+Create a world-class, responsive, and fully dynamic navigation system for "Amman Pharmaceutical Industries (API)".
+
+1. UI/UX Design (Global Standards)
+Style: Modern "Glassmorphism" effect (semi-transparent background with a subtle blur) that stays "Sticky" at the top.
+
+Mega Menu: For the "Our Products" section, implement a Mega Menu layout. Instead of a simple list, it should show categories in columns with icons, titles, and brief descriptions.
+
+Animations: Use Framer Motion for smooth fade-in and slide-down transitions when hovering over menu items.
+
+Mobile Design: A sleek "Slide-out" or "Full-screen overlay" mobile menu that feels like a high-end mobile app, supporting RTL (Arabic) and LTR (English).
+
+Visual Elements: Support for Icons (Lucide-React or SVG) next to each menu item or category.
+
+2. Admin Menu Manager (The Backend)
+Build a dedicated "Menu Settings" section in the Admin Panel that allows:
+
+Drag-and-Drop Reordering: Ability to change the order of menu items easily.
+
+CRUD Operations: Add, Edit, or Delete menu links and sub-menus.
+
+Icon Picker: A functional tool to assign an icon to each category (e.g., an "Eye" icon for Eye Care, a "Lungs" icon for Respiratory).
+
+Toggle Visibility: Ability to hide/show specific pages without deleting them.
+
+Multi-language Support: Fields to enter the Menu Title in both Arabic and English simultaneously.
+
+3. Advanced Navigation Features
+Search Integration: A modern search icon in the menu that expands into a full-width search bar with "Live Suggestions" as the user types.
+
+Language Switcher: A clean toggle (EN/AR) that flips the entire layout (RTL/LTR) instantly.
+
+Call to Action (CTA): A highlighted button in the menu for "Contact Us" or "Join API" using the brand's Deep Maroon color.
+
+4. Technical Requirements
+Data Structure: Store the menu hierarchy in a JSON-based column in the database (navigation_schema) for fast fetching and easy updates.
+
+Performance: Use Next.js Server Components for the initial load to ensure the best SEO performance, then hydrate with Client Components for interactivity.

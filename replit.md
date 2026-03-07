@@ -39,13 +39,13 @@ shared/
 
 ## Database Tables
 - **users** - Auth (varchar id, username, password, role: super_admin/editor/shop_manager)
-- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions
+- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, price (cents)
 - **news_articles** - Company news with EN/AR titles, summaries, content
 - **leaders** - Executive leadership team with EN/AR bios and qualifications
 - **contact_messages** - Contact form submissions
 - **safety_reports** - Pharmacovigilance adverse event reports
 - **job_applications** - Career applications with CV file path
-- **orders** - Orders with customer info, total, status (pending/processing/completed/cancelled), soft delete (trashedAt)
+- **orders** - Orders with customer info, address, items (jsonb), subtotal/shipping/tax/discount/total (cents), tracking number, payment method, coupon code, status, soft delete
 - **customers** - Customer directory (name, email, phone, company)
 - **coupons** - Discount coupons (code, type, value, expiry, usage tracking, active flag)
 - **categories** - Hierarchical product categories with EN/AR names, slug, thumbnails, SEO fields
@@ -56,7 +56,7 @@ Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Per
 
 ## Pages (18 public + 8 admin)
 ### Public
-Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety)
+Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety), Cart, Checkout, Thank You
 
 ### Admin Dashboard (/admin/*)
 Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons (CRUD + active toggle), Invoices (PDF generation), Products (CRUD + bulk import/export), Categories (CRUD with hierarchy + SEO), News (CRUD), Contact Messages, Safety Reports, Job Applications, Reports (analytics), Settings, Status (system health), Users (super_admin only)
@@ -66,7 +66,15 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Deep Maroon/Burgundy (#8B1A3A) primary color from API branding
 - Responsive design across all breakpoints
 - Animated stat counters on homepage
-- Product catalog with category filters and search
+- Product catalog with category filters, search, prices, and Add to Cart
+- Shopping cart with localStorage persistence (React context)
+- Full checkout flow: customer info, Jordan address picker (12 governorates + cities), shipping/payment, coupon codes
+- Dynamic shipping fees and delivery estimates based on governorate
+- Payment methods: COD (active), Card + Wallet (placeholders)
+- Order summary with tax (16%), shipping, discounts
+- Thank You page with tracking number and Print Receipt
+- Jordan locations: client/src/lib/jordan-locations.ts
+- Cart state: client/src/lib/cart.tsx (CartProvider context)
 - Contact form with backend persistence and toast notifications
 - Job application form with CV upload (PDF/DOCX, stored in /uploads)
 - AI Chatbot (Gemini-powered, RAG with company knowledge base, floating widget)
@@ -92,6 +100,9 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - POST /api/contact - Submit contact form
 - POST /api/job-applications - Submit job application with CV upload
 - POST /api/safety-reports - Submit adverse event report
+- POST /api/checkout - Create order from cart (validates items, address, coupon)
+- POST /api/coupons/validate - Validate coupon code (returns discount type/value)
+- GET /api/orders/:id - Get order by ID (for thank-you page)
 - POST /api/chat - AI chatbot (SSE streaming)
 - GET /api/chat/logs - Chat logs (requires SESSION_SECRET)
 

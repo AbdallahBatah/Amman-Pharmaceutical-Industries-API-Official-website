@@ -1,0 +1,39 @@
+Create a dedicated Category Management page in the Admin Panel and synchronize it with the Product Management system.
+
+1. Category Management Dashboard (/admin/categories)
+Build a central hub to manage the store's taxonomy:
+
+Tree View Navigation: Display categories in a nested list (Parent > Sub-category).
+
+Quick Actions: Buttons to Add New, Edit, Delete, or Toggle Visibility (Active/Inactive).
+
+Sort Order: Ability to drag-and-drop or set a numerical order to control how categories appear in the main website menu.
+
+2. "Add New Category" Full Features
+The creation form must include:
+
+Basic Info: Name (English/Arabic support) and an auto-generated URL Slug.
+
+Parent Selection: A dropdown to select if this is a top-level category or a sub-category of an existing one.
+
+Icon/Thumbnail: A "Select from Gallery" button that opens the Media Modal to pick an icon.
+
+SEO Metadata: Fields for Meta Title and Meta Description specifically for that category page.
+
+Featured Switch: A toggle to decide if this category should appear in the "Shop by Category" slider on the homepage.
+
+3. Reflection in Product Management
+The categories created must be dynamically reflected in the Products section:
+
+Dynamic Dropdowns: When adding/editing a product, the category selection must pull real-time data from the Categories table.
+
+Multi-Category Support: Allow the admin to check multiple boxes to assign a product to several categories (e.g., a serum appearing in both "Face Care" and "Best Sellers").
+
+Category Tags in Table: In the main Product list table, show a column with "Category" tags so I can see at a glance where each product is assigned.
+
+4. Technical Specifications
+State Management: Use SWR or React Query to ensure that when a category is added, the product form options refresh without a page reload.
+
+Database: Use a recursive relationship in the Categories table (using parent_id).
+
+UI/UX: Use Deep Navy Blue for the navigation sidebar and Golden Mustard for the "Add Category" action buttons. Use a clean, card-based layout for the form.

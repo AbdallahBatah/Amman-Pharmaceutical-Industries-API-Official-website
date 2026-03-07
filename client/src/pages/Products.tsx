@@ -8,7 +8,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Package, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill } from "lucide-react";
+import { Search, Package, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, ShoppingCart, Check } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
 
 const categoryMeta: Record<string, { icon: typeof Eye; ar: string }> = {
@@ -30,6 +32,9 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const searchParams = useSearch();
   const [, setLocation] = useLocation();
+  const { addToCart, items } = useCart();
+  const { toast } = useToast();
+  const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
     const params = new URLSearchParams(searchParams);
     return params.get("category");
@@ -126,7 +131,7 @@ export default function Products() {
               {filtered.map((product) => {
                 const Icon = categoryMeta[product.category]?.icon || Package;
                 return (
-                  <Card key={product.id} className="p-4 group" data-testid={`card-product-${product.id}`}>
+                  <Card key={product.id} className="p-4 group flex flex-col" data-testid={`card-product-${product.id}`}>
                     <div className="aspect-square rounded-md bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center mb-3">
                       <Icon className="h-8 w-8 text-primary/30 group-hover:text-primary/50 transition-colors" />
                     </div>
@@ -141,6 +146,46 @@ export default function Products() {
                         {lang === "ar" ? product.descriptionAr : product.descriptionEn}
                       </p>
                     )}
+                    <div className="mt-auto pt-3 flex items-center justify-between gap-2">
+                      {product.price ? (
+                        <span className="text-sm font-bold text-primary" data-testid={`text-price-${product.id}`}>
+                          {(product.price / 100).toFixed(2)} JOD
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          {lang === "en" ? "Contact for price" : "اتصل للسعر"}
+                        </span>
+                      )}
+                      {product.price ? (
+                        <Button
+                          size="sm"
+                          variant={addedIds.has(product.id) ? "secondary" : "default"}
+                          className="h-8 text-xs gap-1"
+                          data-testid={`button-add-cart-${product.id}`}
+                          onClick={() => {
+                            addToCart({
+                              productId: product.id,
+                              nameEn: product.nameEn,
+                              nameAr: product.nameAr,
+                              price: product.price!,
+                              image: product.image,
+                              category: product.category,
+                            });
+                            setAddedIds((prev) => new Set(prev).add(product.id));
+                            setTimeout(() => setAddedIds((prev) => { const next = new Set(prev); next.delete(product.id); return next; }), 1500);
+                            toast({
+                              title: lang === "en" ? "Added to cart" : "تمت الإضافة للسلة",
+                              description: lang === "ar" ? product.nameAr : product.nameEn,
+                            });
+                          }}
+                        >
+                          {addedIds.has(product.id) ? <Check className="h-3 w-3" /> : <ShoppingCart className="h-3 w-3" />}
+                          {addedIds.has(product.id) 
+                            ? (lang === "en" ? "Added" : "تمت") 
+                            : (lang === "en" ? "Add" : "أضف")}
+                        </Button>
+                      ) : null}
+                    </div>
                   </Card>
                 );
               })}

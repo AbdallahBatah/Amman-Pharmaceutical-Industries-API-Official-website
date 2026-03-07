@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, serial, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, serial, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -18,6 +18,7 @@ export const products = pgTable("products", {
   descriptionAr: text("description_ar"),
   category: text("category").notNull(),
   image: text("image"),
+  price: integer("price"),
   sortOrder: integer("sort_order").default(0),
 });
 
@@ -82,8 +83,24 @@ export const safetyReports = pgTable("safety_reports", {
 
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  trackingNumber: text("tracking_number"),
   customerName: text("customer_name").notNull(),
   customerEmail: text("customer_email"),
+  customerPhone: text("customer_phone"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  governorate: text("governorate"),
+  city: text("city"),
+  street: text("street"),
+  building: text("building"),
+  apartment: text("apartment"),
+  paymentMethod: text("payment_method").default("cod"),
+  items: jsonb("items"),
+  subtotal: integer("subtotal").default(0),
+  shippingFee: integer("shipping_fee").default(0),
+  tax: integer("tax").default(0),
+  discount: integer("discount").default(0),
+  couponCode: text("coupon_code"),
   date: timestamp("date").defaultNow(),
   total: integer("total").notNull().default(0),
   status: text("status").notNull().default("pending"),

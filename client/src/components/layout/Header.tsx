@@ -9,7 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, ChevronDown, Globe } from "lucide-react";
+import { Menu, ChevronDown, Globe, ShoppingCart } from "lucide-react";
+import { useCart } from "@/lib/cart";
 import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
 
 const navGroups = [
@@ -54,6 +55,8 @@ export default function Header() {
   const { t, lang, setLang } = useI18n();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { getItemCount } = useCart();
+  const cartCount = getItemCount();
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b" data-testid="header">
@@ -125,6 +128,16 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Link href="/cart">
+              <Button variant="outline" size="icon" className="relative" data-testid="button-cart">
+                <ShoppingCart className="h-4 w-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -end-1.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center" data-testid="text-cart-count">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
             <Button
               variant="outline"
               size="sm"

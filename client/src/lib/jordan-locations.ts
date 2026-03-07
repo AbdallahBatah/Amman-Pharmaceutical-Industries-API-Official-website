@@ -1,0 +1,177 @@
+export interface Governorate {
+  name: string;
+  nameAr: string;
+  cities: { name: string; nameAr: string }[];
+  shippingFee: number;
+  deliveryTime: string;
+}
+
+export const governorates: Governorate[] = [
+  {
+    name: "Amman",
+    nameAr: "عمّان",
+    shippingFee: 200,
+    deliveryTime: "24-48 Hours",
+    cities: [
+      { name: "Khalda", nameAr: "خلدا" },
+      { name: "Abdoun", nameAr: "عبدون" },
+      { name: "Tla' Al-Ali", nameAr: "تلاع العلي" },
+      { name: "Shmeisani", nameAr: "الشميساني" },
+      { name: "Sweifieh", nameAr: "الصويفية" },
+      { name: "Dabouq", nameAr: "دابوق" },
+      { name: "Jubeiha", nameAr: "الجبيهة" },
+      { name: "Marj Al-Hamam", nameAr: "مرج الحمام" },
+      { name: "Abu Alanda", nameAr: "أبو علندا" },
+      { name: "Tabarbour", nameAr: "طبربور" },
+      { name: "Al-Hashmi", nameAr: "الهاشمي" },
+      { name: "Jabal Amman", nameAr: "جبل عمان" },
+      { name: "Jabal Hussein", nameAr: "جبل الحسين" },
+      { name: "Wadi Saqra", nameAr: "وادي صقرة" },
+      { name: "Marka", nameAr: "ماركا" },
+    ],
+  },
+  {
+    name: "Zarqa",
+    nameAr: "الزرقاء",
+    shippingFee: 300,
+    deliveryTime: "24-48 Hours",
+    cities: [
+      { name: "Zarqa City", nameAr: "مدينة الزرقاء" },
+      { name: "Russeifa", nameAr: "الرصيفة" },
+      { name: "Al-Hashemiyeh", nameAr: "الهاشمية" },
+      { name: "Azraq", nameAr: "الأزرق" },
+      { name: "Duleil", nameAr: "الضليل" },
+      { name: "Sukhna", nameAr: "السخنة" },
+    ],
+  },
+  {
+    name: "Irbid",
+    nameAr: "إربد",
+    shippingFee: 350,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Irbid City", nameAr: "مدينة إربد" },
+      { name: "Al-Ramtha", nameAr: "الرمثا" },
+      { name: "Beit Ras", nameAr: "بيت راس" },
+      { name: "Al-Husn", nameAr: "الحصن" },
+      { name: "Sama Al-Rousan", nameAr: "سما الروسان" },
+      { name: "Koura", nameAr: "الكورة" },
+      { name: "Al-Taybeh", nameAr: "الطيبة" },
+    ],
+  },
+  {
+    name: "Balqa",
+    nameAr: "البلقاء",
+    shippingFee: 300,
+    deliveryTime: "24-48 Hours",
+    cities: [
+      { name: "Salt", nameAr: "السلط" },
+      { name: "Ain Al-Basha", nameAr: "عين الباشا" },
+      { name: "Al-Shouneh", nameAr: "الشونة" },
+      { name: "Deir Alla", nameAr: "دير علا" },
+      { name: "Mahis", nameAr: "ماحص" },
+      { name: "Fuheis", nameAr: "الفحيص" },
+    ],
+  },
+  {
+    name: "Madaba",
+    nameAr: "مادبا",
+    shippingFee: 300,
+    deliveryTime: "24-48 Hours",
+    cities: [
+      { name: "Madaba City", nameAr: "مدينة مادبا" },
+      { name: "Dhiban", nameAr: "ذيبان" },
+      { name: "Ma'in", nameAr: "معين" },
+      { name: "Hanina", nameAr: "حنينا" },
+      { name: "Libb", nameAr: "لب" },
+    ],
+  },
+  {
+    name: "Mafraq",
+    nameAr: "المفرق",
+    shippingFee: 400,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Mafraq City", nameAr: "مدينة المفرق" },
+      { name: "Al-Zaatari", nameAr: "الزعتري" },
+      { name: "Ruwaished", nameAr: "رويشد" },
+      { name: "Sabha", nameAr: "صبحا" },
+      { name: "Bala'ma", nameAr: "بلعما" },
+    ],
+  },
+  {
+    name: "Jerash",
+    nameAr: "جرش",
+    shippingFee: 350,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Jerash City", nameAr: "مدينة جرش" },
+      { name: "Sakib", nameAr: "ساكب" },
+      { name: "Souf", nameAr: "صوف" },
+      { name: "Al-Mastaba", nameAr: "المصطبة" },
+      { name: "Burma", nameAr: "برما" },
+    ],
+  },
+  {
+    name: "Ajloun",
+    nameAr: "عجلون",
+    shippingFee: 350,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Ajloun City", nameAr: "مدينة عجلون" },
+      { name: "Kufranja", nameAr: "كفرنجة" },
+      { name: "Anjara", nameAr: "عنجرة" },
+      { name: "Sakhra", nameAr: "صخرة" },
+      { name: "Orjan", nameAr: "أرجان" },
+    ],
+  },
+  {
+    name: "Karak",
+    nameAr: "الكرك",
+    shippingFee: 400,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Karak City", nameAr: "مدينة الكرك" },
+      { name: "Al-Mazar", nameAr: "المزار" },
+      { name: "Mu'tah", nameAr: "مؤتة" },
+      { name: "Al-Qasr", nameAr: "القصر" },
+      { name: "Ghor Al-Safi", nameAr: "غور الصافي" },
+    ],
+  },
+  {
+    name: "Tafilah",
+    nameAr: "الطفيلة",
+    shippingFee: 450,
+    deliveryTime: "48-72 Hours",
+    cities: [
+      { name: "Tafilah City", nameAr: "مدينة الطفيلة" },
+      { name: "Buseira", nameAr: "بصيرة" },
+      { name: "Dana", nameAr: "ضانا" },
+      { name: "Hasa", nameAr: "الحسا" },
+    ],
+  },
+  {
+    name: "Ma'an",
+    nameAr: "معان",
+    shippingFee: 500,
+    deliveryTime: "72-96 Hours",
+    cities: [
+      { name: "Ma'an City", nameAr: "مدينة معان" },
+      { name: "Petra/Wadi Musa", nameAr: "البتراء/وادي موسى" },
+      { name: "Al-Shoubak", nameAr: "الشوبك" },
+      { name: "Al-Husseiniyeh", nameAr: "الحسينية" },
+    ],
+  },
+  {
+    name: "Aqaba",
+    nameAr: "العقبة",
+    shippingFee: 500,
+    deliveryTime: "72-96 Hours",
+    cities: [
+      { name: "Aqaba City", nameAr: "مدينة العقبة" },
+      { name: "Tala Bay", nameAr: "خليج تالا" },
+      { name: "Al-Quweira", nameAr: "القويرة" },
+      { name: "Wadi Araba", nameAr: "وادي عربة" },
+    ],
+  },
+];

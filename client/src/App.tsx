@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/lib/i18n";
+import { CartProvider } from "@/lib/cart";
 import Layout from "@/components/layout/Layout";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
@@ -41,6 +42,9 @@ import AdminSettings from "@/pages/admin/AdminSettings";
 import AdminStatus from "@/pages/admin/AdminStatus";
 import AdminInvoices from "@/pages/admin/AdminInvoices";
 import AdminLayout from "@/components/admin/AdminLayout";
+import Cart from "@/pages/Cart";
+import Checkout from "@/pages/Checkout";
+import ThankYou from "@/pages/ThankYou";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -65,6 +69,9 @@ function Router() {
         <Route path="/careers" component={Careers} />
         <Route path="/safety" component={Safety} />
         <Route path="/corporate-responsibility" component={CorporateResponsibility} />
+        <Route path="/cart" component={Cart} />
+        <Route path="/checkout" component={Checkout} />
+        <Route path="/thank-you/:orderId" component={ThankYou} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -133,8 +140,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <I18nProvider>
-          <Toaster />
-          <AppRouter />
+          <CartProvider>
+            <Toaster />
+            <AppRouter />
+          </CartProvider>
         </I18nProvider>
       </TooltipProvider>
     </QueryClientProvider>

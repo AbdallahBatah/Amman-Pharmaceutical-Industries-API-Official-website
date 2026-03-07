@@ -146,6 +146,183 @@ export async function registerRoutes(
     next();
   }, express.static(uploadsDir));
 
+  app.post("/api/coupons/validate", async (req, res) => {
+    const { code } = req.body;
+    if (!code || typeof code !== "string") return res.status(400).json({ message: "Coupon code required" });
+
+    const { db } = await import("./db");
+    const { coupons } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const [coupon] = await db.select().from(coupons).where(eq(coupons.code, code.trim().toUpperCase()));
+    if (!coupon) return res.status(404).json({ message: "Invalid coupon code" });
+    if (!coupon.active) return res.status(400).json({ message: "Coupon is no longer active" });
+    if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) return res.status(400).json({ message: "Coupon has expired" });
+    if (coupon.usageLimit && (coupon.usageCount || 0) >= coupon.usageLimit) return res.status(400).json({ message: "Coupon usage limit reached" });
+
+    res.json({
+      code: coupon.code,
+      discountType: coupon.discountType,
+      discountValue: coupon.discountValue,
+    });
+  });
+
+  const SHIPPING_FEES: Record<string, number> = {
+    "Amman": 200, "Zarqa": 300, "Irbid": 350, "Balqa": 300, "Madaba": 300,
+    "Mafraq": 400, "Jerash": 350, "Ajloun": 350, "Karak": 400, "Tafilah": 450,
+    "Ma'an": 500, "Aqaba": 500,
+  };
+  const TAX_RATE = 0.16;
+
+  app.post("/api/checkout", async (req, res) => {
+    const { db } = await import("./db");
+    const { orders, customers, coupons, products } = await import("@shared/schema");
+    const { eq, inArray } = await import("drizzle-orm");
+
+    const checkoutSchema = z.object({
+      firstName: z.string().min(1),
+      lastName: z.string().min(1),
+      email: z.string().email(),
+      phone: z.string().min(5),
+      governorate: z.string().min(1),
+      city: z.string().min(1),
+      street: z.string().min(1),
+      building: z.string().optional().or(z.literal("")),
+      apartment: z.string().optional().or(z.literal("")),
+      paymentMethod: z.enum(["cod"]),
+      couponCode: z.string().optional().or(z.literal("")),
+      items: z.array(z.object({
+        productId: z.string(),
+        quantity: z.number().int().positive().max(100),
+      })).min(1),
+    });
+
+    const parsed = checkoutSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid checkout data", errors: parsed.error.flatten() });
+
+    const data = parsed.data;
+
+    const productIds = data.items.map((i) => i.productId);
+    const dbProducts = await db.select().from(products).where(inArray(products.id, productIds));
+    const productMap = new Map(dbProducts.map((p) => [p.id, p]));
+
+    const verifiedItems: Array<{ productId: string; nameEn: string; nameAr: string; price: number; quantity: number; category: string }> = [];
+    for (const item of data.items) {
+      const prod = productMap.get(item.productId);
+      if (!prod || !prod.price) return res.status(400).json({ message: `Product ${item.productId} not found or has no price` });
+      verifiedItems.push({
+        productId: prod.id,
+        nameEn: prod.nameEn,
+        nameAr: prod.nameAr,
+        price: prod.price,
+        quantity: item.quantity,
+        category: prod.category,
+      });
+    }
+
+    const subtotal = verifiedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const shippingFee = SHIPPING_FEES[data.governorate] || 500;
+    const tax = Math.round(subtotal * TAX_RATE);
+
+    let discount = 0;
+    let appliedCouponCode: string | null = null;
+    if (data.couponCode) {
+      const code = data.couponCode.trim().toUpperCase();
+      const [coupon] = await db.select().from(coupons).where(eq(coupons.code, code));
+      if (coupon && coupon.active) {
+        if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+          return res.status(400).json({ message: "Coupon has expired" });
+        }
+        if (coupon.usageLimit && (coupon.usageCount || 0) >= coupon.usageLimit) {
+          return res.status(400).json({ message: "Coupon usage limit reached" });
+        }
+        if (coupon.discountType === "percentage") {
+          discount = Math.round(subtotal * coupon.discountValue / 100);
+        } else {
+          discount = coupon.discountValue;
+        }
+        appliedCouponCode = coupon.code;
+        await db.update(coupons).set({ usageCount: (coupon.usageCount || 0) + 1 }).where(eq(coupons.id, coupon.id));
+      }
+    }
+
+    const total = Math.max(0, subtotal + shippingFee + tax - discount);
+    const trackingNumber = `API-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const customerName = `${data.firstName} ${data.lastName}`;
+    const accessToken = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+    const [order] = await db.insert(orders).values({
+      trackingNumber,
+      customerName,
+      customerEmail: data.email,
+      customerPhone: data.phone,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      governorate: data.governorate,
+      city: data.city,
+      street: data.street,
+      building: data.building || null,
+      apartment: data.apartment || null,
+      paymentMethod: data.paymentMethod,
+      items: verifiedItems,
+      subtotal,
+      shippingFee,
+      tax,
+      discount,
+      couponCode: appliedCouponCode,
+      total,
+      status: "pending",
+    }).returning();
+
+    const existingCustomers = await db.select().from(customers).where(eq(customers.email, data.email));
+    if (existingCustomers.length === 0) {
+      await db.insert(customers).values({
+        name: customerName,
+        email: data.email,
+        phone: data.phone,
+      });
+    }
+
+    res.json({
+      orderId: order.id,
+      trackingNumber: order.trackingNumber,
+      accessToken,
+    });
+  });
+
+  const orderAccessTokens = new Map<string, string>();
+
+  app.get("/api/orders/:id", async (req, res) => {
+    const { db } = await import("./db");
+    const { orders } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const [order] = await db.select().from(orders).where(eq(orders.id, req.params.id));
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    const safeOrder = {
+      id: order.id,
+      trackingNumber: order.trackingNumber,
+      customerName: order.customerName,
+      governorate: order.governorate,
+      city: order.city,
+      street: order.street,
+      building: order.building,
+      apartment: order.apartment,
+      paymentMethod: order.paymentMethod,
+      items: order.items,
+      subtotal: order.subtotal,
+      shippingFee: order.shippingFee,
+      tax: order.tax,
+      discount: order.discount,
+      couponCode: order.couponCode,
+      total: order.total,
+      status: order.status,
+      date: order.date,
+    };
+    res.json(safeOrder);
+  });
+
   registerChatbotRoutes(app);
   registerAdminRoutes(app);
 
