@@ -1,0 +1,78 @@
+This is a comprehensive, professional prompt designed for Replit Agent or any high-level AI coding assistant. It covers the technical architecture, design aesthetics based on your logo, and the specific functional requirements you mentioned.
+
+Copy and paste the text below into Replit:
+
+Replit Prompt: Professional Bilingual Pharma Enterprise Platform (API)
+Role: Act as a Senior Full-Stack Developer and UI/UX Designer.
+Project: Build a professional, enterprise-grade website for "Amman Pharmaceutical Industries (API)".
+
+1. Design & Branding (Based on Logo)
+Color Palette: Use a primary "Deep Maroon/Burgundy" (extracted from the provided API logo) paired with "Clinical White" and "Light Grey" for a clean, medical, and modern aesthetic.
+
+Typography: Professional sans-serif (e.g., Inter or Montserrat) for English and a clean, modern Arabic font (e.g., IBM Plex Sans Arabic).
+
+Visual Style: High-end, trustworthy, corporate, and spacious. Use high-quality medical imagery and subtle animations.
+
+2. Technical Stack Recommendation
+Framework: Next.js (for SEO optimization and speed).
+
+Styling: Tailwind CSS.
+
+Database/Backend: Supabase or Firebase (to handle the CMS, Admin Panel, and User Auth).
+
+AI: Gemini Pro API integration with a vector database (like Pinecone or Supabase Vector) for RAG (Retrieval-Augmented Generation) to ensure the chatbot only answers from website content.
+
+Language: Full i18n support (English LTR and Arabic RTL).
+
+3. Core Features & Architecture
+A. Advanced CMS & Admin Panel
+Role-Based Access Control (RBAC): Ability to add users (Admin, Editor, Viewer) with specific permissions.
+
+Content Management: A dashboard to edit all text, images, news, and SEO metadata (Title, Description, Keywords) for every page.
+
+Product Management: * Two distinct tracks: Product Catalog (for browsing only) and Shop (for purchase).
+
+Bulk upload/export functionality via XLSX/CSV.
+
+Categories: Skin Care, Respiratory Care, Personal Care, Nasal Care, Medical Device, Eye Care, Ear Care, BeLine, Apisal Line.
+
+B. Product & E-commerce System
+Product Catalog: Professional gallery with advanced filters (Category, Brand, Therapeutic Area). Internal product pages include description, image, and specs.
+
+Shop Section: Separate e-commerce flow with a Shopping Cart and Checkout.
+
+E-com Dashboard: Manage Orders, Customers, Inventory, and Categories.
+
+C. AI Chatbot (Gemini Powered)
+Integrate a floating Chatbot.
+
+Constraint: Use System Instructions to ensure the bot only answers questions based on the provided website content and API corporate data. It must decline to answer medical advice or off-topic queries.
+
+4. Sitemap (Bilingual)
+Create functional routes for:
+
+Corporate: Homepage, About API, Strategy, Executive Leadership, Board Of Directors, Our Journey.
+
+Operations: Production Facilities, Quality Certifications, Our Markets, CMO Services.
+
+Growth: Business Development, Partnerships, News, Articles.
+
+Utility: Contact Us, Join API (Careers), Safety.
+
+5. Specific Content Integration
+Stats to include on Home: 140+ Registered Products, 8 Production Lines, 250+ Employees, 30+ Global Markets.
+
+Contact Info: Jordan Factory (Sahab), Sales Office (7th Circle), and dedicated emails for BD (BD@ammanpharma.com) and HR (hr@ammanpharma.com).
+
+6. Development Instructions
+Initialize a Next.js project with Tailwind and i18n.
+
+Set up the RTL/LTR toggle for Arabic/English.
+
+Build the database schema for Products, News, and Admin Users.
+
+Implement the CSV/Excel upload logic for the product database.
+
+Develop the Gemini API route with a specific "Knowledge Base" context for the chatbot.
+
+Ensure all pages are fully responsive and SEO-ready.
