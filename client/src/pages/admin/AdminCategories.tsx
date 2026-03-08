@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Category } from "@shared/schema";
+import { generateCategoryMetaTitle, generateCategoryMetaDescription } from "@shared/seo-utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -357,8 +358,12 @@ export default function AdminCategories() {
                 id="seoTitle"
                 value={form.seoTitle}
                 onChange={(e) => setForm({ ...form, seoTitle: e.target.value })}
+                placeholder={form.nameEn ? generateCategoryMetaTitle(form.nameEn) : "Auto-generated from category name"}
                 data-testid="input-category-seo-title"
               />
+              {!form.seoTitle && form.nameEn && (
+                <p className="text-[10px] text-muted-foreground">Auto: {generateCategoryMetaTitle(form.nameEn)}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="seoDescription">SEO Description</Label>
@@ -366,8 +371,12 @@ export default function AdminCategories() {
                 id="seoDescription"
                 value={form.seoDescription}
                 onChange={(e) => setForm({ ...form, seoDescription: e.target.value })}
+                placeholder={form.nameEn ? generateCategoryMetaDescription(form.nameEn) : "Auto-generated from category name"}
                 data-testid="input-category-seo-description"
               />
+              {!form.seoDescription && form.nameEn && (
+                <p className="text-[10px] text-muted-foreground">Auto: {generateCategoryMetaDescription(form.nameEn)}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="focusKeyword">Focus Keyword</Label>
@@ -375,6 +384,7 @@ export default function AdminCategories() {
                 id="focusKeyword"
                 value={form.focusKeyword}
                 onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })}
+                placeholder={form.nameEn ? form.nameEn.toLowerCase() : "Primary keyword"}
                 data-testid="input-category-focus-keyword"
               />
             </div>

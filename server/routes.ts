@@ -82,8 +82,12 @@ export async function registerRoutes(
       if (!categoryMap.has(pc.productId)) categoryMap.set(pc.productId, []);
       categoryMap.get(pc.productId)!.push(pc.categoryId);
     }
+    const { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } = await import("@shared/seo-utils");
     const result = activeProducts.map(p => ({
       ...p,
+      seoTitle: generateProductMetaTitle(p.nameEn, p.category, p.seoTitle),
+      seoDescription: generateProductMetaDescription(p.nameEn, p.category, p.descriptionEn, p.seoDescription),
+      imageAlt: generateProductImageAlt(p.nameEn, p.category, p.imageAlt),
       categoryIds: categoryMap.get(p.id) || [],
     }));
     res.json(result);
@@ -417,6 +421,7 @@ export async function registerRoutes(
     const { db } = await import("./db");
     const { products, categories } = await import("@shared/schema");
     const { eq } = await import("drizzle-orm");
+    const { generateProductMetaDescription, generateCategoryMetaDescription } = await import("@shared/seo-utils");
 
     const allCategories = await db.select().from(categories);
     const activeProducts = await db.select().from(products).where(eq(products.status, "active"));
@@ -434,19 +439,15 @@ export async function registerRoutes(
     content += `API serves markets across the Middle East, North Africa, and beyond, delivering pharmaceutical products to patients who need them.\n\n`;
     content += `## Product Categories\n\n`;
     for (const cat of allCategories) {
-      content += `- ${cat.nameEn}\n`;
+      const desc = cat.seoDescription || generateCategoryMetaDescription(cat.nameEn);
+      content += `### ${cat.nameEn}\n${desc}\n\n`;
     }
-    content += `\n## All Active Products\n\n`;
+    content += `## All Active Products\n\n`;
     for (const product of activeProducts) {
       content += `### ${product.nameEn}\n`;
-      if (product.descriptionEn) {
-        content += `${product.descriptionEn}\n`;
-      }
-      content += `- Category: ${product.category}\n`;
-      if (product.status) {
-        content += `- Status: ${product.status}\n`;
-      }
-      content += `\n`;
+      const desc = product.seoDescription || generateProductMetaDescription(product.nameEn, product.category, product.descriptionEn);
+      content += `${desc}\n`;
+      content += `- Category: ${product.category}\n\n`;
     }
 
     res.set("Content-Type", "text/plain");

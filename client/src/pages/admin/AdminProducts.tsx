@@ -4,6 +4,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Product, Category, ProductStatus } from "@shared/schema";
 import { PRODUCT_STATUSES } from "@shared/schema";
+import { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } from "@shared/seo-utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -464,17 +465,24 @@ export default function AdminProducts() {
 
             <div className="border rounded-lg p-4 space-y-3">
               <div className="flex items-center gap-2 mb-2"><Globe className="h-4 w-4 text-primary" /><Label className="font-semibold text-sm">SEO Settings</Label></div>
+              {!form.seoTitle && !form.seoDescription && form.nameEn && form.category && (
+                <div className="bg-muted/50 rounded-md p-3 space-y-1.5" data-testid="seo-auto-preview">
+                  <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Auto-generated preview (leave fields empty to use)</p>
+                  <p className="text-xs font-medium truncate" data-testid="text-auto-seo-title">{generateProductMetaTitle(form.nameEn, form.category)}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2" data-testid="text-auto-seo-description">{generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn)}</p>
+                </div>
+              )}
               <div className="space-y-2">
                 <div className="flex justify-between"><Label className="text-xs">Meta Title</Label><span className="text-xs text-muted-foreground">{form.seoTitle.length}/60</span></div>
-                <Input value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value.slice(0, 60) })} placeholder="Custom page title for search engines" maxLength={60} data-testid="input-product-seo-title" />
+                <Input value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value.slice(0, 60) })} placeholder={form.nameEn && form.category ? generateProductMetaTitle(form.nameEn, form.category) : "Auto-generated from product name"} maxLength={60} data-testid="input-product-seo-title" />
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between"><Label className="text-xs">Meta Description</Label><span className="text-xs text-muted-foreground">{form.seoDescription.length}/160</span></div>
-                <Textarea value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value.slice(0, 160) })} placeholder="Brief description for search results" maxLength={160} rows={2} data-testid="input-product-seo-description" />
+                <Textarea value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value.slice(0, 160) })} placeholder={form.nameEn && form.category ? generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn) : "Auto-generated from product description"} maxLength={160} rows={2} data-testid="input-product-seo-description" />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2"><Label className="text-xs">Focus Keyword</Label><Input value={form.focusKeyword} onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} placeholder="Primary keyword" data-testid="input-product-focus-keyword" /></div>
-                <div className="space-y-2"><Label className="text-xs">Image Alt Text</Label><Input value={form.imageAlt} onChange={(e) => setForm({ ...form, imageAlt: e.target.value })} placeholder="Descriptive alt text" data-testid="input-product-image-alt" /></div>
+                <div className="space-y-2"><Label className="text-xs">Focus Keyword</Label><Input value={form.focusKeyword} onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} placeholder={form.category || "Primary keyword"} data-testid="input-product-focus-keyword" /></div>
+                <div className="space-y-2"><Label className="text-xs">Image Alt Text</Label><Input value={form.imageAlt} onChange={(e) => setForm({ ...form, imageAlt: e.target.value })} placeholder={form.nameEn && form.category ? generateProductImageAlt(form.nameEn, form.category) : "Auto-generated from product name"} data-testid="input-product-image-alt" /></div>
               </div>
             </div>
           </div>
