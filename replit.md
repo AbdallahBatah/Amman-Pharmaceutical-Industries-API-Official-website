@@ -46,7 +46,8 @@ shared/
 - **contact_messages** - Contact form submissions
 - **safety_reports** - Pharmacovigilance adverse event reports
 - **job_applications** - Career applications with CV file path
-- **orders** - Orders with customer info, address, items (jsonb), subtotal/shipping/tax/discount/total (cents), tracking number, payment method, coupon code, status, soft delete
+- **orders** - Orders with customer info, address, items (jsonb), subtotal/shipping/tax/discount/total (cents), tracking number, payment method, delivery method (delivery/pickup), delivery speed (standard/fast/express), shipping notes, coupon code, status, soft delete
+- **shipping_settings** - Single-row JSONB config for dynamic shipping management (zones, pricing, methods, free threshold, blackout)
 - **customers** - Customer directory (name, email, phone, company)
 - **coupons** - Discount coupons (code, type, value, expiry, usage tracking, active flag)
 - **categories** - Hierarchical product categories with EN/AR names, slug, thumbnails, SEO fields
@@ -60,7 +61,7 @@ Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Per
 Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility, Journey, Facilities, Quality, Markets, CMO, Business Development, Partnerships, News, Products, Contact, Careers, Pharmacovigilance (Safety), Cart, Checkout, Thank You
 
 ### Admin Dashboard (/admin/*)
-Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons (CRUD + active toggle), Invoices (PDF generation), Products (CRUD + bulk import/export), Categories (CRUD with hierarchy + SEO), News (CRUD), Contact Messages, Safety Reports, Job Applications, Reports (analytics), Settings, Status (system health), Users (super_admin only)
+Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons (CRUD + active toggle), Invoices (PDF generation), Shipping (zone/method/pricing management), Products (CRUD + bulk import/export), Categories (CRUD with hierarchy + SEO), News (CRUD), Contact Messages, Safety Reports, Job Applications, Reports (analytics), Settings, Status (system health), Users (super_admin only)
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)
@@ -70,7 +71,8 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Product catalog with category filters, search, prices, and Add to Cart
 - Shopping cart with localStorage persistence (React context)
 - Full checkout flow: customer info, Jordan address picker (12 governorates + cities), shipping/payment, coupon codes
-- Dynamic shipping fees and delivery estimates based on governorate
+- Dynamic shipping management: zone-based pricing (Zone 1: Amman, Zone 2: Rest of Jordan), 3 delivery speeds (standard/fast/express), store pickup option, free shipping threshold with cart progress bar, express blackout hours, admin control panel
+- Shipping config: shared/shipping.ts (types, calculations, zone mapping); Admin: /admin/shipping
 - Payment methods: COD (active), Card + Wallet (placeholders)
 - Order summary with tax (16%), shipping, discounts
 - Thank You page with tracking number and Print Receipt
@@ -111,6 +113,7 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - POST /api/job-applications - Submit job application with CV upload
 - POST /api/safety-reports - Submit adverse event report
 - POST /api/checkout - Create order from cart (validates items, address, coupon)
+- GET /api/shipping/config - Public shipping configuration (methods, zones, pricing, free threshold)
 - POST /api/coupons/validate - Validate coupon code (returns discount type/value)
 - GET /api/orders/:id - Get order by ID (for thank-you page)
 - POST /api/chat - AI chatbot (SSE streaming)
@@ -140,6 +143,8 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - PUT /api/admin/products/:id/categories - Set product's categories (M:M)
 - POST /api/admin/products/migrate-categories - One-time migration of category text to join table
 - GET/POST/PUT/DELETE /api/admin/categories - Category CRUD
+- GET /api/admin/shipping - Get shipping configuration
+- PUT /api/admin/shipping - Update shipping configuration
 
 ## Admin Dashboard
 - Default credentials: username=Ammanpharmaadmin, password=[user-configured], role=super_admin

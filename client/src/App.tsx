@@ -42,6 +42,7 @@ import AdminReports from "@/pages/admin/AdminReports";
 import AdminSettings from "@/pages/admin/AdminSettings";
 import AdminStatus from "@/pages/admin/AdminStatus";
 import AdminInvoices from "@/pages/admin/AdminInvoices";
+import AdminShipping from "@/pages/admin/AdminShipping";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -104,6 +105,7 @@ function AdminRouter() {
       <Route path="/admin/reports">{() => <AdminPage component={AdminReports} />}</Route>
       <Route path="/admin/settings">{() => <AdminPage component={AdminSettings} />}</Route>
       <Route path="/admin/status">{() => <AdminPage component={AdminStatus} />}</Route>
+      <Route path="/admin/shipping">{() => <AdminPage component={AdminShipping} />}</Route>
       <Route path="/admin/users">{() => <AdminPage component={AdminUsers} />}</Route>
       <Route path="/admin">{() => <AdminPage component={AdminDashboard} />}</Route>
     </Switch>

@@ -3,8 +3,8 @@ import { useI18n } from "@/lib/i18n";
 import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { governorates } from "@/lib/jordan-locations";
 import PageHero from "@/components/ui/PageHero";
@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -23,8 +24,8 @@ import {
 import {
   ShieldCheck,
   Truck,
-  CreditCard,
   Banknote,
+  CreditCard,
   Wallet,
   Package,
   Tag,
@@ -33,7 +34,19 @@ import {
   Loader2,
   MessageCircle,
   Clock,
+  Zap,
+  Store,
+  MapPin,
+  Gift,
+  AlertCircle,
 } from "lucide-react";
+import type { ShippingConfig, DeliveryMethod, DeliverySpeed, ShippingZone } from "@shared/shipping";
+import {
+  getZoneForGovernorate,
+  getAvailableSpeeds,
+  getShippingFee,
+  formatDeliveryEstimate,
+} from "@shared/shipping";
 
 const TAX_RATE = 0.16;
 
@@ -59,6 +72,9 @@ export default function Checkout() {
   const [building, setBuilding] = useState("");
   const [apartment, setApartment] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("delivery");
+  const [deliverySpeed, setDeliverySpeed] = useState<DeliverySpeed>("standard");
+  const [shippingNotes, setShippingNotes] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState<{ type: string; value: number; code: string } | null>(null);
   const [couponError, setCouponError] = useState("");
@@ -66,9 +82,24 @@ export default function Checkout() {
   const [govSearch, setGovSearch] = useState("");
   const [citySearch, setCitySearch] = useState("");
 
+  const { data: shippingConfig } = useQuery<ShippingConfig>({
+    queryKey: ["/api/shipping/config"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
+
   const subtotal = getSubtotal();
   const selectedGov = governorates.find((g) => g.name === governorate);
-  const shippingFee = selectedGov?.shippingFee || 0;
+
+  const zone: ShippingZone = governorate ? getZoneForGovernorate(governorate) : "zone1";
+
+  const availableSpeeds = shippingConfig ? getAvailableSpeeds(shippingConfig, zone) : [];
+
+  const shippingFee = shippingConfig
+    ? getShippingFee(shippingConfig, deliveryMethod, deliverySpeed, zone, subtotal)
+    : 0;
+
+  const isFreeShipping = shippingConfig?.freeShipping.enabled && subtotal >= shippingConfig.freeShipping.threshold && deliveryMethod === "delivery";
+
   const tax = Math.round(subtotal * TAX_RATE);
 
   const discountAmount = useMemo(() => {
@@ -113,12 +144,15 @@ export default function Checkout() {
         lastName,
         email,
         phone: `+962${phone}`,
-        governorate,
-        city,
-        street,
+        governorate: deliveryMethod === "delivery" ? governorate : "",
+        city: deliveryMethod === "delivery" ? city : "",
+        street: deliveryMethod === "delivery" ? street : "",
         building,
         apartment,
         paymentMethod: "cod",
+        deliveryMethod,
+        deliverySpeed: deliveryMethod === "delivery" ? deliverySpeed : "standard",
+        shippingNotes,
         couponCode: couponDiscount?.code || "",
         items: items.map((i) => ({
           productId: i.productId,
@@ -135,8 +169,10 @@ export default function Checkout() {
     },
   });
 
+  const addressComplete = deliveryMethod === "pickup" || (governorate && city && street);
+  const speedValid = deliveryMethod === "pickup" || availableSpeeds.find(s => s.speed === deliverySpeed)?.available;
   const canSubmit =
-    firstName && lastName && emailValid && phone.length >= 7 && governorate && city && street && !checkoutMutation.isPending;
+    firstName && lastName && emailValid && phone.length >= 7 && addressComplete && speedValid && !checkoutMutation.isPending;
 
   if (items.length === 0) {
     return (
@@ -151,6 +187,8 @@ export default function Checkout() {
       </div>
     );
   }
+
+  const speedIcons = { standard: Truck, fast: Zap, express: Clock };
 
   const orderSummary = (
     <div className="space-y-4">
@@ -177,7 +215,20 @@ export default function Checkout() {
         </div>
         <div className="flex justify-between text-sm">
           <span>{isAr ? "الشحن" : "Shipping"}</span>
-          <span data-testid="text-checkout-shipping">{shippingFee ? `${formatPrice(shippingFee)} JOD` : (isAr ? "اختر المنطقة" : "Select area")}</span>
+          <span data-testid="text-checkout-shipping">
+            {deliveryMethod === "pickup" ? (
+              <span className="text-green-600 font-medium">{isAr ? "مجاناً" : "FREE"}</span>
+            ) : isFreeShipping ? (
+              <span className="text-green-600 font-medium">
+                <span className="line-through text-muted-foreground me-1">{formatPrice(shippingConfig ? shippingConfig.zonePricing[zone][deliverySpeed] : 0)} JOD</span>
+                {isAr ? "مجاناً" : "FREE"}
+              </span>
+            ) : shippingFee > 0 ? (
+              `${formatPrice(shippingFee)} JOD`
+            ) : (
+              isAr ? "اختر المنطقة" : "Select area"
+            )}
+          </span>
         </div>
         <div className="flex justify-between text-sm">
           <span>{isAr ? "الضريبة (16%)" : "Tax (16%)"}</span>
@@ -320,107 +371,267 @@ export default function Checkout() {
                 </div>
               </Card>
 
-              <Card className="p-6">
-                <h2 className="font-bold text-lg mb-4">{isAr ? "عنوان التوصيل" : "Delivery Address"}</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label>{isAr ? "المحافظة" : "Area (Governorate)"} *</Label>
-                    <Select
-                      value={governorate}
-                      onValueChange={(v) => {
-                        setGovernorate(v);
-                        setCity("");
-                        setCitySearch("");
-                      }}
-                    >
-                      <SelectTrigger data-testid="select-governorate">
-                        <SelectValue placeholder={isAr ? "اختر المحافظة" : "Select governorate"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <div className="p-2">
-                          <Input
-                            placeholder={isAr ? "بحث..." : "Search..."}
-                            value={govSearch}
-                            onChange={(e) => setGovSearch(e.target.value)}
-                            className="h-8 text-sm"
-                            data-testid="input-gov-search"
-                          />
-                        </div>
-                        {filteredGovs.map((g) => (
-                          <SelectItem key={g.name} value={g.name} data-testid={`option-gov-${g.name}`}>
-                            {isAr ? g.nameAr : g.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>{isAr ? "المدينة / الحي" : "City / Neighborhood"} *</Label>
-                    <Select value={city} onValueChange={setCity} disabled={!governorate}>
-                      <SelectTrigger data-testid="select-city">
-                        <SelectValue placeholder={isAr ? "اختر المدينة" : "Select city"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <div className="p-2">
-                          <Input
-                            placeholder={isAr ? "بحث..." : "Search..."}
-                            value={citySearch}
-                            onChange={(e) => setCitySearch(e.target.value)}
-                            className="h-8 text-sm"
-                            data-testid="input-city-search"
-                          />
-                        </div>
-                        {filteredCities.map((c) => (
-                          <SelectItem key={c.name} value={c.name} data-testid={`option-city-${c.name}`}>
-                            {isAr ? c.nameAr : c.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <Label htmlFor="street">{isAr ? "اسم/رقم الشارع" : "Street Name/Number"} *</Label>
-                    <Input
-                      id="street"
-                      value={street}
-                      onChange={(e) => setStreet(e.target.value)}
-                      placeholder={isAr ? "اسم أو رقم الشارع" : "Street name or number"}
-                      data-testid="input-street"
+              <Card className="p-6" data-testid="card-delivery-method">
+                <h2 className="font-bold text-lg mb-4">{isAr ? "طريقة التوصيل" : "Delivery Method"}</h2>
+                <div className="space-y-3">
+                  <label
+                    className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                      deliveryMethod === "delivery" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                    }`}
+                    data-testid="radio-delivery-method"
+                  >
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="delivery"
+                      checked={deliveryMethod === "delivery"}
+                      onChange={() => setDeliveryMethod("delivery")}
+                      className="sr-only"
                     />
-                  </div>
-                  <div>
-                    <Label htmlFor="building">{isAr ? "اسم/رقم المبنى" : "Building Name/Number"}</Label>
-                    <Input
-                      id="building"
-                      value={building}
-                      onChange={(e) => setBuilding(e.target.value)}
-                      placeholder={isAr ? "اسم أو رقم المبنى" : "Building name or number"}
-                      data-testid="input-building"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="apartment">{isAr ? "شقة / طابق" : "Apartment / Floor"}</Label>
-                    <Input
-                      id="apartment"
-                      value={apartment}
-                      onChange={(e) => setApartment(e.target.value)}
-                      placeholder={isAr ? "اختياري" : "Optional"}
-                      data-testid="input-apartment"
-                    />
-                  </div>
-                </div>
-
-                {selectedGov && (
-                  <div className="mt-4 p-3 bg-muted/50 rounded-md flex items-center gap-3" data-testid="text-delivery-estimate">
-                    <Clock className="h-5 w-5 text-primary flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-medium">
-                        {isAr ? "وقت التوصيل المقدر" : "Estimated Delivery"}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{selectedGov.deliveryTime}</p>
+                    <Truck className="h-5 w-5 text-primary flex-shrink-0" />
+                    <div className="flex-1">
+                      <p className="font-medium text-sm">{isAr ? "توصيل للعنوان" : "Home Delivery"}</p>
+                      <p className="text-xs text-muted-foreground">{isAr ? "يصلك لباب بيتك" : "Delivered to your doorstep"}</p>
                     </div>
+                  </label>
+
+                  {shippingConfig?.methods.pickup.enabled && (
+                    <label
+                      className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                        deliveryMethod === "pickup" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                      }`}
+                      data-testid="radio-pickup-method"
+                    >
+                      <input
+                        type="radio"
+                        name="deliveryMethod"
+                        value="pickup"
+                        checked={deliveryMethod === "pickup"}
+                        onChange={() => setDeliveryMethod("pickup")}
+                        className="sr-only"
+                      />
+                      <Store className="h-5 w-5 text-green-600 flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="font-medium text-sm">{isAr ? "استلام من الصيدلية" : "Store Pickup"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {isAr ? shippingConfig.pickupLocation.nameAr : shippingConfig.pickupLocation.nameEn}
+                          {" — "}
+                          <span className="text-green-600 font-medium">{isAr ? "مجاناً" : "FREE"}</span>
+                        </p>
+                      </div>
+                    </label>
+                  )}
+                </div>
+              </Card>
+
+              {deliveryMethod === "delivery" && (
+                <>
+                  <Card className="p-6">
+                    <h2 className="font-bold text-lg mb-4">{isAr ? "عنوان التوصيل" : "Delivery Address"}</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label>{isAr ? "المحافظة" : "Area (Governorate)"} *</Label>
+                        <Select
+                          value={governorate}
+                          onValueChange={(v) => {
+                            setGovernorate(v);
+                            setCity("");
+                            setCitySearch("");
+                            const newZone = getZoneForGovernorate(v);
+                            if (newZone === "zone2" && (deliverySpeed === "fast" || deliverySpeed === "express")) {
+                              setDeliverySpeed("standard");
+                            }
+                          }}
+                        >
+                          <SelectTrigger data-testid="select-governorate">
+                            <SelectValue placeholder={isAr ? "اختر المحافظة" : "Select governorate"} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <div className="p-2">
+                              <Input
+                                placeholder={isAr ? "بحث..." : "Search..."}
+                                value={govSearch}
+                                onChange={(e) => setGovSearch(e.target.value)}
+                                className="h-8 text-sm"
+                                data-testid="input-gov-search"
+                              />
+                            </div>
+                            {filteredGovs.map((g) => (
+                              <SelectItem key={g.name} value={g.name} data-testid={`option-gov-${g.name}`}>
+                                {isAr ? g.nameAr : g.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>{isAr ? "المدينة / الحي" : "City / Neighborhood"} *</Label>
+                        <Select value={city} onValueChange={setCity} disabled={!governorate}>
+                          <SelectTrigger data-testid="select-city">
+                            <SelectValue placeholder={isAr ? "اختر المدينة" : "Select city"} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <div className="p-2">
+                              <Input
+                                placeholder={isAr ? "بحث..." : "Search..."}
+                                value={citySearch}
+                                onChange={(e) => setCitySearch(e.target.value)}
+                                className="h-8 text-sm"
+                                data-testid="input-city-search"
+                              />
+                            </div>
+                            {filteredCities.map((c) => (
+                              <SelectItem key={c.name} value={c.name} data-testid={`option-city-${c.name}`}>
+                                {isAr ? c.nameAr : c.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Label htmlFor="street">{isAr ? "اسم/رقم الشارع" : "Street Name/Number"} *</Label>
+                        <Input
+                          id="street"
+                          value={street}
+                          onChange={(e) => setStreet(e.target.value)}
+                          placeholder={isAr ? "اسم أو رقم الشارع" : "Street name or number"}
+                          data-testid="input-street"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="building">{isAr ? "اسم/رقم المبنى" : "Building Name/Number"}</Label>
+                        <Input
+                          id="building"
+                          value={building}
+                          onChange={(e) => setBuilding(e.target.value)}
+                          placeholder={isAr ? "اسم أو رقم المبنى" : "Building name or number"}
+                          data-testid="input-building"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="apartment">{isAr ? "شقة / طابق" : "Apartment / Floor"}</Label>
+                        <Input
+                          id="apartment"
+                          value={apartment}
+                          onChange={(e) => setApartment(e.target.value)}
+                          placeholder={isAr ? "اختياري" : "Optional"}
+                          data-testid="input-apartment"
+                        />
+                      </div>
+                    </div>
+                  </Card>
+
+                  {governorate && shippingConfig && (
+                    <Card className="p-6" data-testid="card-delivery-speed">
+                      <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        <Zap className="h-5 w-5" />
+                        {isAr ? "سرعة التوصيل" : "Delivery Speed"}
+                      </h2>
+
+                      {isFreeShipping && (
+                        <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg flex items-center gap-2" data-testid="text-free-shipping-applied">
+                          <Gift className="h-5 w-5 text-green-600 flex-shrink-0" />
+                          <p className="text-sm text-green-700 dark:text-green-400 font-medium">
+                            {isAr ? "🎉 شحن مجاني! طلبك يتجاوز الحد الأدنى" : "🎉 Free shipping! Your order qualifies"}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="space-y-3">
+                        {availableSpeeds.map(({ speed, available, reason, reasonAr }) => {
+                          const Icon = speedIcons[speed];
+                          const price = shippingConfig.zonePricing[zone][speed];
+                          const methodConfig = shippingConfig.methods[speed];
+                          const isSelected = deliverySpeed === speed;
+
+                          return (
+                            <label
+                              key={speed}
+                              className={`flex items-start gap-3 p-4 rounded-lg border-2 transition-colors ${
+                                !available
+                                  ? "border-muted opacity-60 cursor-not-allowed"
+                                  : isSelected
+                                  ? "border-primary bg-primary/5 cursor-pointer"
+                                  : "border-muted hover:border-muted-foreground/30 cursor-pointer"
+                              }`}
+                              data-testid={`radio-speed-${speed}`}
+                            >
+                              <input
+                                type="radio"
+                                name="deliverySpeed"
+                                value={speed}
+                                checked={isSelected}
+                                onChange={() => available && setDeliverySpeed(speed)}
+                                disabled={!available}
+                                className="sr-only"
+                              />
+                              <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2">
+                                  <p className="font-medium text-sm">{isAr ? methodConfig.labelAr : methodConfig.label}</p>
+                                  {speed === "express" && <Badge className="bg-orange-500 text-xs">{isAr ? "أسرع" : "Fastest"}</Badge>}
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  {isAr ? methodConfig.descriptionAr : methodConfig.description}
+                                </p>
+                                {available && (
+                                  <p className="text-xs text-primary/80 mt-1 flex items-center gap-1">
+                                    <Clock className="h-3 w-3" />
+                                    {formatDeliveryEstimate(speed, zone, lang)}
+                                  </p>
+                                )}
+                                {!available && (
+                                  <p className="text-xs text-destructive mt-1 flex items-center gap-1">
+                                    <AlertCircle className="h-3 w-3" />
+                                    {isAr ? reasonAr : reason}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="text-end flex-shrink-0">
+                                {available ? (
+                                  isFreeShipping ? (
+                                    <div>
+                                      <span className="text-xs line-through text-muted-foreground">{formatPrice(price)} JOD</span>
+                                      <p className="text-sm font-bold text-green-600">{isAr ? "مجاناً" : "FREE"}</p>
+                                    </div>
+                                  ) : (
+                                    <span className="text-sm font-bold">{formatPrice(price)} JOD</span>
+                                  )
+                                ) : (
+                                  <Badge variant="secondary" className="text-xs">{isAr ? "غير متوفر" : "N/A"}</Badge>
+                                )}
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </Card>
+                  )}
+                </>
+              )}
+
+              {deliveryMethod === "pickup" && shippingConfig && (
+                <Card className="p-6" data-testid="card-pickup-info">
+                  <h2 className="font-bold text-lg mb-3 flex items-center gap-2">
+                    <MapPin className="h-5 w-5" />
+                    {isAr ? "موقع الاستلام" : "Pickup Location"}
+                  </h2>
+                  <div className="p-4 bg-muted/50 rounded-lg">
+                    <p className="font-medium text-sm">{isAr ? shippingConfig.pickupLocation.nameAr : shippingConfig.pickupLocation.nameEn}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{isAr ? shippingConfig.pickupLocation.addressAr : shippingConfig.pickupLocation.addressEn}</p>
                   </div>
-                )}
+                </Card>
+              )}
+
+              <Card className="p-6" data-testid="card-shipping-notes">
+                <h2 className="font-bold text-lg mb-4">{isAr ? "ملاحظات التوصيل" : "Delivery Notes"}</h2>
+                <Textarea
+                  placeholder={isAr ? "أي ملاحظات إضافية للمندوب (اختياري)" : "Any special instructions for the delivery driver (optional)"}
+                  value={shippingNotes}
+                  onChange={(e) => setShippingNotes(e.target.value)}
+                  rows={3}
+                  data-testid="textarea-shipping-notes"
+                />
               </Card>
 
               <Card className="p-6">

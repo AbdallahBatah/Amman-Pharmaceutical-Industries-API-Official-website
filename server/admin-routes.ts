@@ -5,6 +5,7 @@ import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
   jobApplications, users, orders, customers, coupons, categories, productCategories,
+  shippingSettings,
   PRODUCT_STATUSES,
 } from "@shared/schema";
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
@@ -519,5 +520,79 @@ export function registerAdminRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ message: "Migration failed" });
     }
+  });
+
+  app.get("/api/admin/shipping", requireAuth, async (_req, res) => {
+    const { DEFAULT_SHIPPING_CONFIG } = await import("@shared/shipping");
+    const rows = await db.select().from(shippingSettings);
+    if (rows.length > 0) {
+      res.json(rows[0].config);
+    } else {
+      res.json(DEFAULT_SHIPPING_CONFIG);
+    }
+  });
+
+  app.put("/api/admin/shipping", requireAuth, requireRole("super_admin", "shop_manager"), async (req, res) => {
+    const config = req.body;
+    if (!config || typeof config !== "object") {
+      return res.status(400).json({ message: "Invalid config" });
+    }
+
+    const methodSchema = z.object({
+      enabled: z.boolean(),
+      label: z.string().min(1),
+      labelAr: z.string().min(1),
+      description: z.string().min(1),
+      descriptionAr: z.string().min(1),
+    });
+    const pricingSchema = z.object({
+      standard: z.number().int().min(0),
+      fast: z.number().int().min(0),
+      express: z.number().int().min(0),
+    });
+    const configSchema = z.object({
+      methods: z.object({
+        standard: methodSchema,
+        fast: methodSchema,
+        express: methodSchema,
+        pickup: methodSchema,
+      }),
+      zonePricing: z.object({
+        zone1: pricingSchema,
+        zone2: pricingSchema,
+      }),
+      freeShipping: z.object({
+        enabled: z.boolean(),
+        threshold: z.number().int().min(0),
+      }),
+      expressBlackout: z.object({
+        enabled: z.boolean(),
+        startHour: z.number().int().min(0).max(23),
+        endHour: z.number().int().min(0).max(23),
+      }),
+      pickupLocation: z.object({
+        nameEn: z.string().min(1),
+        nameAr: z.string().min(1),
+        addressEn: z.string().min(1),
+        addressAr: z.string().min(1),
+      }),
+      estimatedDelivery: z.object({
+        standard: z.object({ zone1: z.string(), zone1Ar: z.string(), zone2: z.string(), zone2Ar: z.string() }),
+        fast: z.object({ zone1: z.string(), zone1Ar: z.string(), zone2: z.string(), zone2Ar: z.string() }),
+        express: z.object({ zone1: z.string(), zone1Ar: z.string(), zone2: z.string(), zone2Ar: z.string() }),
+      }),
+    });
+
+    const parsed = configSchema.safeParse(config);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Invalid shipping config", errors: parsed.error.flatten() });
+    }
+    const rows = await db.select().from(shippingSettings);
+    if (rows.length > 0) {
+      await db.update(shippingSettings).set({ config, updatedAt: new Date() }).where(eq(shippingSettings.id, rows[0].id));
+    } else {
+      await db.insert(shippingSettings).values({ config });
+    }
+    res.json({ success: true });
   });
 }

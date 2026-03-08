@@ -186,29 +186,43 @@ export async function registerRoutes(
     });
   });
 
-  const SHIPPING_FEES: Record<string, number> = {
-    "Amman": 200, "Zarqa": 300, "Irbid": 350, "Balqa": 300, "Madaba": 300,
-    "Mafraq": 400, "Jerash": 350, "Ajloun": 350, "Karak": 400, "Tafilah": 450,
-    "Ma'an": 500, "Aqaba": 500,
-  };
   const TAX_RATE = 0.16;
+
+  async function getShippingConfig() {
+    const { db } = await import("./db");
+    const { shippingSettings } = await import("@shared/schema");
+    const { DEFAULT_SHIPPING_CONFIG } = await import("@shared/shipping");
+    const rows = await db.select().from(shippingSettings);
+    if (rows.length > 0) return rows[0].config as typeof DEFAULT_SHIPPING_CONFIG;
+    return DEFAULT_SHIPPING_CONFIG;
+  }
+
+  app.get("/api/shipping/config", async (_req, res) => {
+    const config = await getShippingConfig();
+    res.json(config);
+  });
 
   app.post("/api/checkout", async (req, res) => {
     const { db } = await import("./db");
     const { orders, customers, coupons, products } = await import("@shared/schema");
     const { eq, inArray } = await import("drizzle-orm");
+    const { getZoneForGovernorate, getShippingFee, getAvailableSpeeds, isInBlackoutWindow } = await import("@shared/shipping");
+    const config = await getShippingConfig();
 
     const checkoutSchema = z.object({
       firstName: z.string().min(1),
       lastName: z.string().min(1),
       email: z.string().email(),
       phone: z.string().min(5),
-      governorate: z.string().min(1),
-      city: z.string().min(1),
-      street: z.string().min(1),
+      governorate: z.string().optional().or(z.literal("")),
+      city: z.string().optional().or(z.literal("")),
+      street: z.string().optional().or(z.literal("")),
       building: z.string().optional().or(z.literal("")),
       apartment: z.string().optional().or(z.literal("")),
       paymentMethod: z.enum(["cod"]),
+      deliveryMethod: z.enum(["delivery", "pickup"]).default("delivery"),
+      deliverySpeed: z.enum(["standard", "fast", "express"]).default("standard"),
+      shippingNotes: z.string().optional().or(z.literal("")),
       couponCode: z.string().optional().or(z.literal("")),
       items: z.array(z.object({
         productId: z.string(),
@@ -220,6 +234,23 @@ export async function registerRoutes(
     if (!parsed.success) return res.status(400).json({ message: "Invalid checkout data", errors: parsed.error.flatten() });
 
     const data = parsed.data;
+
+    if (data.deliveryMethod === "delivery" && (!data.governorate || !data.city || !data.street)) {
+      return res.status(400).json({ message: "Address is required for delivery orders" });
+    }
+
+    if (data.deliveryMethod === "delivery") {
+      const zone = getZoneForGovernorate(data.governorate!);
+      const speeds = getAvailableSpeeds(config, zone);
+      const selectedSpeed = speeds.find(s => s.speed === data.deliverySpeed);
+      if (!selectedSpeed || !selectedSpeed.available) {
+        return res.status(400).json({ message: `${data.deliverySpeed} delivery is not available for your area` });
+      }
+    }
+
+    if (data.deliveryMethod === "pickup" && !config.methods.pickup.enabled) {
+      return res.status(400).json({ message: "Store pickup is currently not available" });
+    }
 
     const productIds = data.items.map((i) => i.productId);
     const dbProducts = await db.select().from(products).where(inArray(products.id, productIds));
@@ -243,7 +274,8 @@ export async function registerRoutes(
     }
 
     const subtotal = verifiedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const shippingFee = SHIPPING_FEES[data.governorate] || 500;
+    const zone = data.deliveryMethod === "delivery" ? getZoneForGovernorate(data.governorate!) : "zone1";
+    const shippingFee = getShippingFee(config, data.deliveryMethod, data.deliverySpeed, zone, subtotal);
     const tax = Math.round(subtotal * TAX_RATE);
 
     let discount = 0;
@@ -280,12 +312,15 @@ export async function registerRoutes(
       customerPhone: data.phone,
       firstName: data.firstName,
       lastName: data.lastName,
-      governorate: data.governorate,
-      city: data.city,
-      street: data.street,
+      governorate: data.deliveryMethod === "delivery" ? data.governorate! : "Pickup",
+      city: data.deliveryMethod === "delivery" ? data.city! : "Store",
+      street: data.deliveryMethod === "delivery" ? data.street! : "",
       building: data.building || null,
       apartment: data.apartment || null,
       paymentMethod: data.paymentMethod,
+      deliveryMethod: data.deliveryMethod,
+      deliverySpeed: data.deliverySpeed,
+      shippingNotes: data.shippingNotes || null,
       items: verifiedItems,
       subtotal,
       shippingFee,

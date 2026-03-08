@@ -26,6 +26,7 @@ import {
   Activity,
   FileText,
   FolderTree,
+  Truck,
 } from "lucide-react";
 
 interface AdminUser {
@@ -48,6 +49,7 @@ const navItems: NavItem[] = [
   { title: "Customers", icon: UserCheck, href: "/admin/customers", section: "Commerce" },
   { title: "Coupons", icon: Ticket, href: "/admin/coupons", section: "Commerce" },
   { title: "Invoices", icon: FileText, href: "/admin/invoices", section: "Commerce" },
+  { title: "Shipping", icon: Truck, href: "/admin/shipping", section: "Commerce" },
   { title: "Products", icon: Package, href: "/admin/products", section: "Content" },
   { title: "Categories", icon: FolderTree, href: "/admin/categories", section: "Content" },
   { title: "News", icon: Newspaper, href: "/admin/news", section: "Content" },

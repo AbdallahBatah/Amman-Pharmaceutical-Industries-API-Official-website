@@ -2,16 +2,28 @@ import { useI18n } from "@/lib/i18n";
 import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { getQueryFn } from "@/lib/queryClient";
 import PageHero from "@/components/ui/PageHero";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package, Gift, Truck } from "lucide-react";
+import type { ShippingConfig } from "@shared/shipping";
+
+function formatPrice(cents: number) {
+  return (cents / 100).toFixed(2);
+}
 
 export default function Cart() {
   const { lang } = useI18n();
   const { items, removeFromCart, updateQuantity, getSubtotal, clearCart } = useCart();
   const subtotal = getSubtotal();
   const isAr = lang === "ar";
+
+  const { data: shippingConfig } = useQuery<ShippingConfig>({
+    queryKey: ["/api/shipping/config"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
 
   if (items.length === 0) {
     return (
@@ -39,6 +51,12 @@ export default function Cart() {
     );
   }
 
+  const freeEnabled = shippingConfig?.freeShipping.enabled;
+  const threshold = shippingConfig?.freeShipping.threshold || 0;
+  const remaining = Math.max(0, threshold - subtotal);
+  const progress = freeEnabled && threshold > 0 ? Math.min(100, (subtotal / threshold) * 100) : 0;
+  const qualifies = freeEnabled && subtotal >= threshold;
+
   return (
     <div>
       <SEOHead title={isAr ? "سلة التسوق" : "Shopping Cart"} description="Review your cart items." noIndex />
@@ -49,6 +67,43 @@ export default function Cart() {
 
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
+
+          {freeEnabled && (
+            <Card className="p-4 mb-6" data-testid="card-free-shipping-progress">
+              <div className="flex items-center gap-3 mb-2">
+                {qualifies ? (
+                  <Gift className="h-5 w-5 text-green-600 flex-shrink-0" />
+                ) : (
+                  <Truck className="h-5 w-5 text-primary flex-shrink-0" />
+                )}
+                <p className="text-sm font-medium">
+                  {qualifies ? (
+                    <span className="text-green-600" data-testid="text-free-shipping-qualified">
+                      {isAr ? "🎉 تهانينا! طلبك مؤهل للشحن المجاني!" : "🎉 Congratulations! You qualify for FREE shipping!"}
+                    </span>
+                  ) : (
+                    <span data-testid="text-free-shipping-remaining">
+                      {isAr
+                        ? `أضف ${formatPrice(remaining)} دينار للحصول على شحن مجاني!`
+                        : `Add ${formatPrice(remaining)} JOD more for FREE shipping!`}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden" data-testid="progress-free-shipping">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${qualifies ? "bg-green-500" : "bg-primary"}`}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                {isAr
+                  ? `${formatPrice(subtotal)} / ${formatPrice(threshold)} دينار`
+                  : `${formatPrice(subtotal)} / ${formatPrice(threshold)} JOD`}
+              </p>
+            </Card>
+          )}
+
           <div className="space-y-4 mb-8">
             {items.map((item) => (
               <Card key={item.productId} className="p-4" data-testid={`cart-item-${item.productId}`}>

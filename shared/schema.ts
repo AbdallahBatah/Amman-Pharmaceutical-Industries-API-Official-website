@@ -111,6 +111,9 @@ export const orders = pgTable("orders", {
   building: text("building"),
   apartment: text("apartment"),
   paymentMethod: text("payment_method").default("cod"),
+  deliveryMethod: text("delivery_method").default("delivery"),
+  deliverySpeed: text("delivery_speed").default("standard"),
+  shippingNotes: text("shipping_notes"),
   items: jsonb("items"),
   subtotal: integer("subtotal").default(0),
   shippingFee: integer("shipping_fee").default(0),
@@ -122,6 +125,12 @@ export const orders = pgTable("orders", {
   status: text("status").notNull().default("pending"),
   trashedAt: timestamp("trashed_at"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const shippingSettings = pgTable("shipping_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  config: jsonb("config").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const customers = pgTable("customers", {
