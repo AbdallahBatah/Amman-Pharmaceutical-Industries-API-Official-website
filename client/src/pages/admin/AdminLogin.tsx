@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,9 @@ export default function AdminLogin() {
       const res = await apiRequest("POST", "/api/admin/login", { username, password });
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: async (data) => {
+      queryClient.setQueryData(["/api/admin/me"], data);
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
       setLocation("/admin");
     },
     onError: (error: Error) => {

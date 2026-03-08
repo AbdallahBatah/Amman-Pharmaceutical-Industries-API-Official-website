@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, Redirect } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { getQueryFn } from "@/lib/queryClient";
+import { getQueryFn, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -137,6 +137,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+    queryClient.setQueryData(["/api/admin/me"], null);
+    queryClient.removeQueries({ queryKey: ["/api/admin/me"] });
     setLocation("/admin/login");
   };
 
