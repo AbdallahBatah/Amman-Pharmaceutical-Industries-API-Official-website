@@ -90,7 +90,7 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Customers directory, coupons with active toggles, invoices PDF
 - Categories with hierarchy, thumbnails, SEO
 - Reports dashboard, site settings, system status
-- Bulk product import (JSON) and export
+- Bulk product import (CSV, XLSX, JSON) and export (CSV, XLSX) with downloadable templates
 - Bulk product actions: multi-select, update stock/price/discount, change category, set status, delete (with preview modal, progress indicator, transaction safety)
 - Multi-category assignment: M:M product-categories join table, admin multi-select with tag chips, migration endpoint
 - Timeline-based company journey
@@ -128,8 +128,9 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/admin/me - Current admin user
 - GET /api/admin/stats - Dashboard statistics
 - GET/POST/PUT/DELETE /api/admin/products - Product CRUD
-- POST /api/admin/products/import - Bulk product import (JSON)
-- GET /api/admin/products/export - Bulk product export (JSON)
+- POST /api/admin/products/import - Bulk product import (accepts JSON rows parsed from CSV/XLSX/JSON on client)
+- GET /api/admin/products/export?format=csv|xlsx - Export products as CSV or Excel
+- GET /api/admin/products/template?format=csv|xlsx - Download import template with sample rows
 - GET/POST/PUT/DELETE /api/admin/news - News article CRUD
 - GET /api/admin/contact-messages - View contact messages
 - GET /api/admin/safety-reports - View safety reports

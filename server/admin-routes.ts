@@ -10,6 +10,59 @@ import {
 } from "@shared/schema";
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
+import * as XLSX from "xlsx";
+
+const PRODUCT_EXPORT_COLUMNS = [
+  "Name (EN)", "Name (AR)", "Category", "Description (EN)", "Description (AR)",
+  "For Sale", "Price", "Stock", "Discount %", "Button Text", "Status",
+  "Sort Order", "Image", "SEO Title", "SEO Description", "Focus Keyword", "Image Alt"
+];
+
+function productToRow(p: any) {
+  return {
+    "Name (EN)": p.nameEn || "",
+    "Name (AR)": p.nameAr || "",
+    "Category": p.category || "",
+    "Description (EN)": p.descriptionEn || "",
+    "Description (AR)": p.descriptionAr || "",
+    "For Sale": p.isForSale ? "yes" : "no",
+    "Price": p.price || 0,
+    "Stock": p.stock || 0,
+    "Discount %": p.discountPercent || 0,
+    "Button Text": p.buttonTextOverride || "",
+    "Status": p.status || "draft",
+    "Sort Order": p.sortOrder || 0,
+    "Image": p.image || "",
+    "SEO Title": p.seoTitle || "",
+    "SEO Description": p.seoDescription || "",
+    "Focus Keyword": p.focusKeyword || "",
+    "Image Alt": p.imageAlt || "",
+  };
+}
+
+function parseImportRow(row: any) {
+  const rawForSale = row.isForSale ?? row["For Sale"] ?? row["is_for_sale"] ?? false;
+  const isForSale = rawForSale === true || rawForSale === "true" || rawForSale === 1 || rawForSale === "1" || rawForSale === "yes";
+  return {
+    nameEn: row.nameEn || row["Name (EN)"] || "",
+    nameAr: row.nameAr || row["Name (AR)"] || "",
+    category: row.category || row["Category"] || "Uncategorized",
+    descriptionEn: row.descriptionEn || row["Description (EN)"] || "",
+    descriptionAr: row.descriptionAr || row["Description (AR)"] || "",
+    image: row.image || row["Image"] || null,
+    isForSale,
+    price: Number(row.price || row["Price"] || 0),
+    stock: Number(row.stock || row["Stock"] || 0),
+    discountPercent: Number(row.discountPercent || row["Discount %"] || 0),
+    buttonTextOverride: row.buttonTextOverride || row["Button Text"] || row["button_text_override"] || null,
+    status: row.status || row["Status"] || "draft",
+    sortOrder: Number(row.sortOrder || row["Sort Order"] || 0),
+    seoTitle: row.seoTitle || row["SEO Title"] || null,
+    seoDescription: row.seoDescription || row["SEO Description"] || null,
+    focusKeyword: row.focusKeyword || row["Focus Keyword"] || null,
+    imageAlt: row.imageAlt || row["Image Alt"] || null,
+  };
+}
 
 const productSchema = z.object({
   nameEn: z.string().min(1),
@@ -210,40 +263,83 @@ export function registerAdminRoutes(app: Express): void {
       const rows = req.body.products as any[];
       if (!Array.isArray(rows) || rows.length === 0) return res.status(400).json({ message: "No products provided" });
       let imported = 0;
-      for (const row of rows) {
-        const rawForSale = row.isForSale ?? row["For Sale"] ?? row["is_for_sale"] ?? false;
-        const isForSale = rawForSale === true || rawForSale === "true" || rawForSale === 1 || rawForSale === "1" || rawForSale === "yes";
-        const parsed = productSchema.safeParse({
-          nameEn: row.nameEn || row["Name (EN)"] || "",
-          nameAr: row.nameAr || row["Name (AR)"] || "",
-          category: row.category || row["Category"] || "Uncategorized",
-          descriptionEn: row.descriptionEn || row["Description (EN)"] || "",
-          descriptionAr: row.descriptionAr || row["Description (AR)"] || "",
-          image: row.image || row["Image"] || null,
-          isForSale,
-          price: Number(row.price || row["Price"] || 0),
-          buttonTextOverride: row.buttonTextOverride || row["Button Text"] || row["button_text_override"] || null,
-          status: row.status || row["Status"] || "draft",
-          sortOrder: Number(row.sortOrder || row["Sort Order"] || 0),
-          seoTitle: row.seoTitle || row["SEO Title"] || null,
-          seoDescription: row.seoDescription || row["SEO Description"] || null,
-          focusKeyword: row.focusKeyword || row["Focus Keyword"] || null,
-          imageAlt: row.imageAlt || row["Image Alt"] || null,
-        });
+      const errors: string[] = [];
+      for (let i = 0; i < rows.length; i++) {
+        const mapped = parseImportRow(rows[i]);
+        const parsed = productSchema.safeParse(mapped);
         if (parsed.success) {
           await db.insert(products).values(parsed.data);
           imported++;
+        } else {
+          errors.push(`Row ${i + 1}: ${parsed.error.issues.map(e => e.message).join(", ")}`);
         }
       }
-      res.json({ success: true, imported, total: rows.length });
+      res.json({ success: true, imported, total: rows.length, errors: errors.length > 0 ? errors : undefined });
     } catch (error) {
       res.status(500).json({ message: "Import failed" });
     }
   });
 
-  app.get("/api/admin/products/export", requireAuth, async (_req, res) => {
+  app.get("/api/admin/products/export", requireAuth, async (req, res) => {
+    const format = (req.query.format as string) || "xlsx";
     const all = await db.select().from(products).orderBy(products.sortOrder);
-    res.json(all);
+    const rows = all.map(productToRow);
+
+    if (format === "csv") {
+      const ws = XLSX.utils.json_to_sheet(rows, { header: PRODUCT_EXPORT_COLUMNS });
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=products.csv");
+      return res.send(csv);
+    }
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows, { header: PRODUCT_EXPORT_COLUMNS });
+    const colWidths = PRODUCT_EXPORT_COLUMNS.map(h => ({ wch: Math.max(h.length + 2, 15) }));
+    ws["!cols"] = colWidths;
+    XLSX.utils.book_append_sheet(wb, ws, "Products");
+    const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", "attachment; filename=products.xlsx");
+    return res.send(buf);
+  });
+
+  app.get("/api/admin/products/template", requireAuth, async (req, res) => {
+    const format = (req.query.format as string) || "xlsx";
+    const sampleRows = [
+      {
+        "Name (EN)": "Sample Product", "Name (AR)": "منتج تجريبي", "Category": "General",
+        "Description (EN)": "Product description here", "Description (AR)": "وصف المنتج هنا",
+        "For Sale": "no", "Price": 0, "Stock": 0, "Discount %": 0, "Button Text": "",
+        "Status": "draft", "Sort Order": 0, "Image": "", "SEO Title": "",
+        "SEO Description": "", "Focus Keyword": "", "Image Alt": "",
+      },
+      {
+        "Name (EN)": "Shop Item Example", "Name (AR)": "مثال منتج متجر", "Category": "General",
+        "Description (EN)": "A product for sale", "Description (AR)": "منتج للبيع",
+        "For Sale": "yes", "Price": 1500, "Stock": 100, "Discount %": 10, "Button Text": "",
+        "Status": "active", "Sort Order": 1, "Image": "", "SEO Title": "",
+        "SEO Description": "", "Focus Keyword": "", "Image Alt": "",
+      },
+    ];
+
+    if (format === "csv") {
+      const ws = XLSX.utils.json_to_sheet(sampleRows, { header: PRODUCT_EXPORT_COLUMNS });
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=products_template.csv");
+      return res.send(csv);
+    }
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(sampleRows, { header: PRODUCT_EXPORT_COLUMNS });
+    const colWidths = PRODUCT_EXPORT_COLUMNS.map(h => ({ wch: Math.max(h.length + 2, 15) }));
+    ws["!cols"] = colWidths;
+    XLSX.utils.book_append_sheet(wb, ws, "Template");
+    const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", "attachment; filename=products_template.xlsx");
+    return res.send(buf);
   });
 
   app.get("/api/admin/news", requireAuth, async (_req, res) => {

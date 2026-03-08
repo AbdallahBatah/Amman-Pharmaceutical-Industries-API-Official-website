@@ -29,8 +29,9 @@ import { Badge } from "@/components/ui/badge";
 import {
   Pencil, Trash2, Plus, Download, Upload, Search, ShoppingCart, BookOpen,
   ChevronDown, Package, Percent, Tag, DollarSign,
-  X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe, ToggleLeft, ToggleRight,
+  X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe, ToggleLeft, ToggleRight, FileSpreadsheet,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 
 const CATEGORIES = [
   "Eye Care", "Skin Care", "Respiratory Care", "Nasal Care",
@@ -133,8 +134,15 @@ export default function AdminProducts() {
   });
 
   const importMutation = useMutation({
-    mutationFn: (products: unknown[]) => apiRequest("POST", "/api/admin/products/import", { products }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] }); toast({ title: "Products imported" }); },
+    mutationFn: async (products: unknown[]) => {
+      const res = await apiRequest("POST", "/api/admin/products/import", { products });
+      return res.json() as Promise<{ success: boolean; imported: number; total: number; errors?: string[] }>;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
+      const desc = data.errors?.length ? `${data.errors.length} row(s) had errors:\n${data.errors.slice(0, 5).join("\n")}` : undefined;
+      toast({ title: `Imported ${data.imported} of ${data.total} products`, description: desc, variant: data.errors?.length ? "destructive" : "default" });
+    },
     onError: (err: Error) => toast({ title: "Import Error", description: err.message, variant: "destructive" }),
   });
 
@@ -189,13 +197,33 @@ export default function AdminProducts() {
     else createMutation.mutate(form);
   }
 
-  function handleExport() { window.open("/api/admin/products/export", "_blank"); }
+  function handleExport(format: "csv" | "xlsx") { window.open(`/api/admin/products/export?format=${format}`, "_blank"); }
+  function handleTemplateDownload(format: "csv" | "xlsx") { window.open(`/api/admin/products/template?format=${format}`, "_blank"); }
   function handleImportClick() { fileInputRef.current?.click(); }
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => { try { const json = JSON.parse(ev.target?.result as string); const arr = Array.isArray(json) ? json : json.products; if (!Array.isArray(arr)) throw new Error("Invalid"); importMutation.mutate(arr); } catch { toast({ title: "Invalid JSON", variant: "destructive" }); } };
-    reader.readAsText(file); e.target.value = "";
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (ext === "json") {
+      const reader = new FileReader();
+      reader.onload = (ev) => { try { const json = JSON.parse(ev.target?.result as string); const arr = Array.isArray(json) ? json : json.products; if (!Array.isArray(arr)) throw new Error("Invalid"); importMutation.mutate(arr); } catch { toast({ title: "Invalid JSON file", variant: "destructive" }); } };
+      reader.readAsText(file);
+    } else if (ext === "csv" || ext === "xlsx" || ext === "xls") {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = new Uint8Array(ev.target?.result as ArrayBuffer);
+          const wb = XLSX.read(data, { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          if (!Array.isArray(rows) || rows.length === 0) { toast({ title: "File is empty or invalid", variant: "destructive" }); return; }
+          importMutation.mutate(rows);
+        } catch { toast({ title: "Failed to parse file", variant: "destructive" }); }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      toast({ title: "Unsupported file format", description: "Please use CSV, XLSX, or JSON files", variant: "destructive" });
+    }
+    e.target.value = "";
   }
 
   function toggleSelect(id: string) {
@@ -251,9 +279,26 @@ export default function AdminProducts() {
         <h1 className="text-2xl font-bold" data-testid="text-admin-products-title">Products Management</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={openAdd} data-testid="button-add-product"><Plus className="mr-2 h-4 w-4" />Add Product</Button>
-          <Button variant="outline" onClick={handleExport} data-testid="button-export-products"><Download className="mr-2 h-4 w-4" />Export</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" data-testid="button-export-products"><Download className="mr-2 h-4 w-4" />Export<ChevronDown className="ml-1 h-3 w-3" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => handleExport("xlsx")} data-testid="button-export-xlsx"><FileSpreadsheet className="mr-2 h-4 w-4" />Export as Excel (.xlsx)</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleExport("csv")} data-testid="button-export-csv"><FileText className="mr-2 h-4 w-4" />Export as CSV (.csv)</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="outline" onClick={handleImportClick} data-testid="button-import-products"><Upload className="mr-2 h-4 w-4" />Import</Button>
-          <input ref={fileInputRef} type="file" accept=".json" className="hidden" onChange={handleFileChange} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" data-testid="button-download-template"><FileSpreadsheet className="mr-2 h-4 w-4" />Template<ChevronDown className="ml-1 h-3 w-3" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => handleTemplateDownload("xlsx")} data-testid="button-template-xlsx"><FileSpreadsheet className="mr-2 h-4 w-4" />Download Excel Template</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleTemplateDownload("csv")} data-testid="button-template-csv"><FileText className="mr-2 h-4 w-4" />Download CSV Template</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <input ref={fileInputRef} type="file" accept=".csv,.xlsx,.xls,.json" className="hidden" onChange={handleFileChange} />
         </div>
       </div>
 
