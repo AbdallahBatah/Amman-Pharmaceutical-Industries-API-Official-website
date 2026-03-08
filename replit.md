@@ -39,7 +39,7 @@ shared/
 
 ## Database Tables
 - **users** - Auth (varchar id, username, password, role: super_admin/editor/shop_manager)
-- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields (seoTitle, seoDescription, focusKeyword, imageAlt)
+- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, detailsEn/detailsAr (rich HTML), price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields (seoTitle, seoDescription, focusKeyword, imageAlt)
 - **product_categories** - Many-to-many join table (productId, categoryId) for multi-category assignment
 - **news_articles** - Company news with EN/AR titles, summaries, content
 - **leaders** - Executive leadership team with EN/AR bios and qualifications
@@ -68,7 +68,8 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Deep Maroon/Burgundy (#8B1A3A) primary color from API branding
 - Responsive design across all breakpoints
 - Animated stat counters on homepage
-- Product catalog with category filters, search, prices, and Add to Cart
+- Product catalog with category pill filters, search, prices, Add to Cart, product detail modal with rich HTML descriptions (DOMPurify-sanitized), and Gemini AI Product Assistant chat
+- Rich Text Editor (react-quill-new) in admin for product details (detailsEn/detailsAr HTML fields); React aliased in vite.config.ts to prevent duplicate React
 - Shopping cart with localStorage persistence (React context)
 - Full checkout flow: customer info, Jordan address picker (12 governorates + cities), shipping/payment, coupon codes
 - Dynamic shipping management: zone-based pricing (Zone 1: Amman, Zone 2: Rest of Jordan), 3 delivery speeds (standard/fast/express), store pickup option, free shipping threshold with cart progress bar, express blackout hours, admin control panel

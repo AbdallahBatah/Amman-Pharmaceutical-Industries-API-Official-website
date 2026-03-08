@@ -16,6 +16,8 @@ const productSchema = z.object({
   nameAr: z.string().min(1),
   descriptionEn: z.string().optional().or(z.literal("")),
   descriptionAr: z.string().optional().or(z.literal("")),
+  detailsEn: z.string().optional().or(z.literal("")).nullable(),
+  detailsAr: z.string().optional().or(z.literal("")).nullable(),
   category: z.string().min(1),
   image: z.string().optional().or(z.literal("")).nullable(),
   price: z.number().int().min(0).optional().default(0),

@@ -19,6 +19,8 @@ export const products = pgTable("products", {
   nameAr: text("name_ar").notNull(),
   descriptionEn: text("description_en"),
   descriptionAr: text("description_ar"),
+  detailsEn: text("details_en"),
+  detailsAr: text("details_ar"),
   category: text("category").notNull(),
   image: text("image"),
   price: integer("price"),

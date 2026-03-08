@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, lazy, Suspense } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import RichTextEditor from "@/components/RichTextEditor";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
@@ -57,6 +58,7 @@ const STATUS_CONFIG: Record<ProductStatus, { label: string; color: string; icon:
 
 const emptyForm = {
   nameEn: "", nameAr: "", descriptionEn: "", descriptionAr: "",
+  detailsEn: "", detailsAr: "",
   category: "", image: "", price: 0, status: "draft" as ProductStatus,
   stock: 0, discountPercent: 0, sortOrder: 0,
   seoTitle: "", seoDescription: "", focusKeyword: "", imageAlt: "",
@@ -157,6 +159,7 @@ export default function AdminProducts() {
     setForm({
       nameEn: product.nameEn, nameAr: product.nameAr,
       descriptionEn: product.descriptionEn ?? "", descriptionAr: product.descriptionAr ?? "",
+      detailsEn: (product as any).detailsEn ?? "", detailsAr: (product as any).detailsAr ?? "",
       category: product.category, image: product.image ?? "",
       price: product.price ?? 0, status: (product.status as ProductStatus) ?? "draft",
       stock: product.stock ?? 0, discountPercent: product.discountPercent ?? 0,
@@ -396,8 +399,20 @@ export default function AdminProducts() {
               <div className="space-y-2"><Label htmlFor="nameAr">Name (AR) *</Label><Input id="nameAr" value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} dir="rtl" data-testid="input-product-name-ar" /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2"><Label>Description (EN)</Label><Input value={form.descriptionEn} onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })} data-testid="input-product-description-en" /></div>
-              <div className="space-y-2"><Label>Description (AR)</Label><Input value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} dir="rtl" data-testid="input-product-description-ar" /></div>
+              <div className="space-y-2"><Label>Short Description (EN)</Label><Input value={form.descriptionEn} onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })} data-testid="input-product-description-en" /></div>
+              <div className="space-y-2"><Label>Short Description (AR)</Label><Input value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} dir="rtl" data-testid="input-product-description-ar" /></div>
+            </div>
+
+            <div className="border rounded-lg p-4 space-y-3">
+              <Label className="font-semibold text-sm">Product Details (Rich Text)</Label>
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Details (EN)</Label>
+                <RichTextEditor value={form.detailsEn} onChange={(val) => setForm({ ...form, detailsEn: val })} testId="editor-details-en" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Details (AR)</Label>
+                <RichTextEditor value={form.detailsAr} onChange={(val) => setForm({ ...form, detailsAr: val })} testId="editor-details-ar" dir="rtl" />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
