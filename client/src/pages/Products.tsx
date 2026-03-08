@@ -106,7 +106,20 @@ function ProductAIChat({ product, lang }: { product: ProductWithDetails; lang: s
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history, lang }),
+        body: JSON.stringify({
+          message: text,
+          history,
+          lang,
+          productContext: {
+            nameEn: product.nameEn,
+            nameAr: product.nameAr,
+            category: product.category,
+            descriptionEn: product.descriptionEn || "",
+            descriptionAr: product.descriptionAr || "",
+            detailsEn: product.detailsEn || "",
+            detailsAr: product.detailsAr || "",
+          },
+        }),
       });
 
       if (!res.ok || !res.body) {
