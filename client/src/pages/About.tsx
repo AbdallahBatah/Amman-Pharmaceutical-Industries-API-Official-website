@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import StatCounter from "@/components/ui/StatCounter";
 import { Card } from "@/components/ui/card";
@@ -54,6 +55,7 @@ export default function About() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "من نحن" : "About Us"} description="Learn about Amman Pharmaceutical Industries, a leading Jordanian pharmaceutical company established in 1989, serving the MENA region." />
       <PageHero
         title={t("about.title")}
         subtitle={

@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 
 const timeline = [
@@ -65,6 +66,7 @@ export default function Journey() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "مسيرتنا" : "Our Journey"} description="Explore the milestones and growth story of Amman Pharmaceutical Industries since 1989." />
       <PageHero
         title={t("journey.title")}
         subtitle={

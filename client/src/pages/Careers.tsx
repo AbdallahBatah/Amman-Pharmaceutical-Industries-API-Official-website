@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -146,6 +147,7 @@ export default function Careers() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "الوظائف" : "Careers"} description="Join Amman Pharmaceutical Industries. Explore career opportunities in pharmaceutical manufacturing and innovation." />
       <PageHero
         title={t("careers.title")}
         subtitle={

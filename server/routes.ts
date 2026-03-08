@@ -75,7 +75,7 @@ export async function registerRoutes(
     const { eq } = await import("drizzle-orm");
 
     const allProducts = await db.select().from(products);
-    const activeProducts = allProducts.filter(p => !p.archived);
+    const activeProducts = allProducts.filter(p => p.status === "active" || p.status === "out_of_stock");
     const allPc = await db.select().from(productCategories);
     const categoryMap = new Map<string, string[]>();
     for (const pc of allPc) {
@@ -224,7 +224,7 @@ export async function registerRoutes(
     const verifiedItems: Array<{ productId: string; nameEn: string; nameAr: string; price: number; quantity: number; category: string }> = [];
     for (const item of data.items) {
       const prod = productMap.get(item.productId);
-      if (!prod || !prod.price || !prod.forSale) return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
+      if (!prod || !prod.price || prod.status !== "active") return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
       const effectivePrice = (prod.discountPercent ?? 0) > 0
         ? Math.round(prod.price * (100 - prod.discountPercent!) / 100)
         : prod.price;
@@ -343,6 +343,115 @@ export async function registerRoutes(
 
   registerChatbotRoutes(app);
   registerAdminRoutes(app);
+
+  app.get("/sitemap.xml", async (req, res) => {
+    const { db } = await import("./db");
+    const { products, categories } = await import("@shared/schema");
+    const { inArray } = await import("drizzle-orm");
+
+    const baseUrl = req.protocol + "://" + req.get("host");
+
+    const activeProducts = await db.select().from(products).where(inArray(products.status, ["active", "out_of_stock"]));
+    const allCategories = await db.select().from(categories);
+
+    const staticPages = [
+      "/", "/about", "/strategy", "/leadership", "/board-of-directors",
+      "/journey", "/facilities", "/quality", "/markets", "/cmo",
+      "/business-development", "/partnerships", "/news", "/products",
+      "/contact", "/careers", "/safety", "/corporate-responsibility",
+    ];
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+
+    for (const page of staticPages) {
+      xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${page === "/" ? "1.0" : "0.8"}</priority>\n  </url>\n`;
+    }
+
+    for (const product of activeProducts) {
+      xml += `  <url>\n    <loc>${baseUrl}/products/${product.id}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    }
+
+    for (const category of allCategories) {
+      xml += `  <url>\n    <loc>${baseUrl}/products?category=${category.slug}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+    }
+
+    xml += `</urlset>`;
+
+    res.set("Content-Type", "application/xml");
+    res.send(xml);
+  });
+
+  app.get("/robots.txt", (req, res) => {
+    const baseUrl = req.protocol + "://" + req.get("host");
+    const content = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cart\nDisallow: /checkout\n\nSitemap: ${baseUrl}/sitemap.xml\n`;
+    res.set("Content-Type", "text/plain");
+    res.send(content);
+  });
+
+  app.get("/llms.txt", async (req, res) => {
+    const { db } = await import("./db");
+    const { products, categories } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const allCategories = await db.select().from(categories);
+    const activeProducts = await db.select().from(products).where(eq(products.status, "active"));
+    const topProducts = activeProducts.slice(0, 20);
+
+    let content = `# Amman Pharmaceutical Industries (API)\n\n`;
+    content += `Amman Pharmaceutical Industries (API) is a leading pharmaceutical manufacturing company based in Amman, Jordan. API specializes in the development, manufacturing, and marketing of high-quality pharmaceutical products including generics, branded generics, and contract manufacturing services.\n\n`;
+    content += `## Product Categories\n\n`;
+    for (const cat of allCategories) {
+      content += `- ${cat.nameEn}\n`;
+    }
+    content += `\n## Top Products\n\n`;
+    for (const product of topProducts) {
+      content += `- ${product.nameEn}\n`;
+    }
+
+    res.set("Content-Type", "text/plain");
+    res.send(content);
+  });
+
+  app.get("/.well-known/llms-full.txt", async (_req, res) => {
+    const { db } = await import("./db");
+    const { products, categories } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const allCategories = await db.select().from(categories);
+    const activeProducts = await db.select().from(products).where(eq(products.status, "active"));
+
+    let content = `# Amman Pharmaceutical Industries (API) - Full Information\n\n`;
+    content += `## About the Company\n\n`;
+    content += `Amman Pharmaceutical Industries (API) is a leading pharmaceutical manufacturing company based in Amman, Jordan. Established with a vision to provide affordable, high-quality medicines, API has grown to become one of the most trusted pharmaceutical companies in the Middle East and North Africa region.\n\n`;
+    content += `API specializes in the development, manufacturing, and marketing of pharmaceutical products across multiple therapeutic areas. The company operates state-of-the-art manufacturing facilities that comply with international quality standards including GMP (Good Manufacturing Practice).\n\n`;
+    content += `## Services\n\n`;
+    content += `- Contract Manufacturing (CMO)\n`;
+    content += `- Business Development & Partnerships\n`;
+    content += `- Research & Development\n`;
+    content += `- Quality Assurance & Control\n\n`;
+    content += `## Markets\n\n`;
+    content += `API serves markets across the Middle East, North Africa, and beyond, delivering pharmaceutical products to patients who need them.\n\n`;
+    content += `## Product Categories\n\n`;
+    for (const cat of allCategories) {
+      content += `- ${cat.nameEn}\n`;
+    }
+    content += `\n## All Active Products\n\n`;
+    for (const product of activeProducts) {
+      content += `### ${product.nameEn}\n`;
+      if (product.descriptionEn) {
+        content += `${product.descriptionEn}\n`;
+      }
+      content += `- Category: ${product.category}\n`;
+      if (product.status) {
+        content += `- Status: ${product.status}\n`;
+      }
+      content += `\n`;
+    }
+
+    res.set("Content-Type", "text/plain");
+    res.send(content);
+  });
 
   return httpServer;
 }

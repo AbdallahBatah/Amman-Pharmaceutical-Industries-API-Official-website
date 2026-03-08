@@ -10,6 +10,9 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("editor"),
 });
 
+export const PRODUCT_STATUSES = ["active", "draft", "out_of_stock", "not_available", "archived"] as const;
+export type ProductStatus = typeof PRODUCT_STATUSES[number];
+
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   nameEn: text("name_en").notNull(),
@@ -19,10 +22,13 @@ export const products = pgTable("products", {
   category: text("category").notNull(),
   image: text("image"),
   price: integer("price"),
-  forSale: boolean("for_sale").default(false),
+  status: text("status").notNull().default("draft"),
   stock: integer("stock").default(0),
   discountPercent: integer("discount_percent").default(0),
-  archived: boolean("archived").default(false),
+  seoTitle: text("seo_title"),
+  seoDescription: text("seo_description"),
+  focusKeyword: text("focus_keyword"),
+  imageAlt: text("image_alt"),
   sortOrder: integer("sort_order").default(0),
 });
 
@@ -148,6 +154,7 @@ export const categories = pgTable("categories", {
   thumbnail: text("thumbnail"),
   seoTitle: text("seo_title"),
   seoDescription: text("seo_description"),
+  focusKeyword: text("focus_keyword"),
   sortOrder: integer("sort_order").default(0),
 });
 

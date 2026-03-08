@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
@@ -14,6 +15,7 @@ export default function Leadership() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "القيادة" : "Leadership"} description="Meet the experienced leadership team driving Amman Pharmaceutical Industries' growth and innovation." />
       <PageHero
         title={t("leadership.title")}
         subtitle={

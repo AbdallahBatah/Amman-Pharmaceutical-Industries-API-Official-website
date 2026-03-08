@@ -40,6 +40,7 @@ const emptyForm = {
   thumbnail: "",
   seoTitle: "",
   seoDescription: "",
+  focusKeyword: "",
   sortOrder: 0,
 };
 
@@ -132,6 +133,7 @@ export default function AdminCategories() {
       thumbnail: cat.thumbnail ?? "",
       seoTitle: cat.seoTitle ?? "",
       seoDescription: cat.seoDescription ?? "",
+      focusKeyword: cat.focusKeyword ?? "",
       sortOrder: cat.sortOrder ?? 0,
     });
     setEditingId(cat.id);
@@ -365,6 +367,15 @@ export default function AdminCategories() {
                 value={form.seoDescription}
                 onChange={(e) => setForm({ ...form, seoDescription: e.target.value })}
                 data-testid="input-category-seo-description"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="focusKeyword">Focus Keyword</Label>
+              <Input
+                id="focusKeyword"
+                value={form.focusKeyword}
+                onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })}
+                data-testid="input-category-focus-keyword"
               />
             </div>
             <div className="space-y-2">

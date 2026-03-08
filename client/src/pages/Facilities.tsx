@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { FlaskConical, Building2, Microscope, Package, Beaker, Settings } from "lucide-react";
@@ -27,6 +28,7 @@ export default function Facilities() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "المرافق" : "Manufacturing Facilities"} description="Tour API's state-of-the-art GMP-certified pharmaceutical manufacturing facilities in Amman, Jordan." />
       <PageHero
         title={t("facilities.title")}
         subtitle={

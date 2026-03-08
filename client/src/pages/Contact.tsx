@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ export default function Contact() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "اتصل بنا" : "Contact Us"} description="Get in touch with Amman Pharmaceutical Industries. Visit us in Amman, Jordan or reach out online." />
       <PageHero
         title={t("contact.title")}
         subtitle={

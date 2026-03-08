@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
@@ -14,6 +15,7 @@ export default function News() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "الأخبار" : "News & Updates"} description="Latest news, events, and updates from Amman Pharmaceutical Industries." />
       <PageHero
         title={t("news.title")}
         subtitle={

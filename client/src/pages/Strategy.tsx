@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Eye, Target, Lightbulb, TrendingUp, Users, Handshake, Settings, Globe } from "lucide-react";
@@ -54,6 +55,7 @@ export default function Strategy() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "استراتيجيتنا" : "Our Strategy"} description="Discover API's strategic vision for pharmaceutical excellence, innovation, and expanding healthcare access across the MENA region." />
       <PageHero title={t("strategy.title")} />
 
       <section className="py-20">

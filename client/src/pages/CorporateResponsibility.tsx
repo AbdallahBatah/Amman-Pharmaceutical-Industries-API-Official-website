@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -75,6 +76,7 @@ export default function CorporateResponsibility() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "المسؤولية المؤسسية" : "Corporate Responsibility"} description="Discover API's commitment to corporate social responsibility, sustainability, and community impact." />
       <PageHero
         title={lang === "en" ? "Corporate Responsibility" : "المسؤولية المجتمعية"}
         subtitle={

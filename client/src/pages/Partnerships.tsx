@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Link } from "wouter";
@@ -30,6 +31,7 @@ export default function Partnerships() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "الشراكات" : "Partnerships"} description="Learn about API's strategic partnerships with global pharmaceutical companies." />
       <PageHero
         title={t("partnerships.title")}
         subtitle={

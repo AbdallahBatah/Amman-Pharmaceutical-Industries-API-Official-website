@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Factory, CheckCircle, Clock, Shield, Globe, Package, Beaker } from "lucide-react";
@@ -29,6 +30,7 @@ export default function CMO() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "التصنيع التعاقدي" : "Contract Manufacturing"} description="Partner with API for contract pharmaceutical manufacturing services with GMP-certified facilities." />
       <PageHero
         title={t("cmo.title")}
         subtitle={

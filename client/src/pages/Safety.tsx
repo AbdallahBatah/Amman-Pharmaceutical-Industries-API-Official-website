@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,7 @@ export default function Safety() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "اليقظة الدوائية" : "Pharmacovigilance & Safety"} description="Report adverse drug reactions and learn about API's pharmacovigilance and drug safety commitment." />
       <PageHero
         title={lang === "en" ? "Pharmacovigilance" : "اليقظة الدوائية"}
         subtitle={

@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Globe, MapPin, TrendingUp } from "lucide-react";
@@ -41,6 +42,7 @@ export default function Markets() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "أسواقنا" : "Our Markets"} description="Explore the markets served by Amman Pharmaceutical Industries across the MENA region and beyond." />
       <PageHero
         title={t("markets.title")}
         subtitle={

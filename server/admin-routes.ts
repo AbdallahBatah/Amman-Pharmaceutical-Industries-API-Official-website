@@ -5,6 +5,7 @@ import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
   jobApplications, users, orders, customers, coupons, categories, productCategories,
+  PRODUCT_STATUSES,
 } from "@shared/schema";
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -17,19 +18,22 @@ const productSchema = z.object({
   category: z.string().min(1),
   image: z.string().optional().or(z.literal("")).nullable(),
   price: z.number().int().min(0).optional().default(0),
-  forSale: z.boolean().optional().default(false),
+  status: z.enum(["active", "draft", "out_of_stock", "not_available", "archived"]).default("draft"),
   stock: z.number().int().min(0).optional().default(0),
   discountPercent: z.number().int().min(0).max(100).optional().default(0),
-  archived: z.boolean().optional().default(false),
   sortOrder: z.number().optional().default(0),
+  seoTitle: z.string().optional().nullable(),
+  seoDescription: z.string().optional().nullable(),
+  focusKeyword: z.string().optional().nullable(),
+  imageAlt: z.string().optional().nullable(),
 }).superRefine((data, ctx) => {
-  if (data.forSale && (!data.price || data.price <= 0)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when product is for sale", path: ["price"] });
+  if (data.status === "active" && (!data.price || data.price <= 0)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when product is active", path: ["price"] });
   }
 });
 
 const bulkActionSchema = z.object({
-  action: z.enum(["update_stock", "update_price", "set_discount", "change_category", "delete", "archive", "unarchive"]),
+  action: z.enum(["update_stock", "update_price", "set_discount", "change_category", "delete", "set_status"]),
   productIds: z.array(z.string()).min(1),
   value: z.union([z.string(), z.number(), z.null()]).optional(),
 });
@@ -159,7 +163,7 @@ export function registerAdminRoutes(app: Express): void {
             const priceVal = Number(value);
             if (isNaN(priceVal) || priceVal < 0) throw new Error("Invalid price value");
             if (priceVal === 0) {
-              await tx.update(products).set({ price: 0, forSale: false }).where(inArray(products.id, productIds));
+              await tx.update(products).set({ price: 0 }).where(inArray(products.id, productIds));
             }
             const updated = await tx.update(products).set({ price: priceVal }).where(inArray(products.id, productIds)).returning();
             return updated.length;
@@ -180,12 +184,10 @@ export function registerAdminRoutes(app: Express): void {
             const deleted = await tx.delete(products).where(inArray(products.id, productIds)).returning();
             return deleted.length;
           }
-          case "archive": {
-            const updated = await tx.update(products).set({ archived: true }).where(inArray(products.id, productIds)).returning();
-            return updated.length;
-          }
-          case "unarchive": {
-            const updated = await tx.update(products).set({ archived: false }).where(inArray(products.id, productIds)).returning();
+          case "set_status": {
+            const statusVal = String(value);
+            if (!(PRODUCT_STATUSES as readonly string[]).includes(statusVal)) throw new Error("Invalid status value");
+            const updated = await tx.update(products).set({ status: statusVal }).where(inArray(products.id, productIds)).returning();
             return updated.length;
           }
           default:
@@ -212,8 +214,12 @@ export function registerAdminRoutes(app: Express): void {
           descriptionAr: row.descriptionAr || row["Description (AR)"] || "",
           image: row.image || row["Image"] || null,
           price: Number(row.price || row["Price"] || 0),
-          forSale: row.forSale === true || row.forSale === "true" || row["For Sale"] === true || row["For Sale"] === "true" || false,
+          status: row.status || row["Status"] || "draft",
           sortOrder: Number(row.sortOrder || row["Sort Order"] || 0),
+          seoTitle: row.seoTitle || row["SEO Title"] || null,
+          seoDescription: row.seoDescription || row["SEO Description"] || null,
+          focusKeyword: row.focusKeyword || row["Focus Keyword"] || null,
+          imageAlt: row.imageAlt || row["Image Alt"] || null,
         });
         if (parsed.success) {
           await db.insert(products).values(parsed.data);

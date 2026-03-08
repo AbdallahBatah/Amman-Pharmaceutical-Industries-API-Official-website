@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -62,6 +63,7 @@ export default function BoardOfDirectors() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "مجلس الإدارة" : "Board of Directors"} description="Meet the distinguished Board of Directors guiding Amman Pharmaceutical Industries' strategic direction." />
       <PageHero
         title={t("board.title")}
         subtitle={

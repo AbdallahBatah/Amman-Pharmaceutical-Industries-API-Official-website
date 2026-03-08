@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -30,6 +31,7 @@ export default function Home() {
 
   return (
     <div>
+      <SEOHead description="Amman Pharmaceutical Industries (API) — Leading MENA pharmaceutical manufacturer since 1989. Ophthalmic, dermatological, respiratory, and personal care products." />
       <section className="relative min-h-[85vh] flex items-center bg-gradient-to-br from-[hsl(348,70%,12%)] via-[hsl(348,60%,18%)] to-[hsl(348,40%,25%)] overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl" />

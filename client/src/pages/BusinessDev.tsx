@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Link } from "wouter";
@@ -35,6 +36,7 @@ export default function BusinessDev() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "تطوير الأعمال" : "Business Development"} description="Explore business development and partnership opportunities with Amman Pharmaceutical Industries." />
       <PageHero
         title={t("bd.title")}
         subtitle={

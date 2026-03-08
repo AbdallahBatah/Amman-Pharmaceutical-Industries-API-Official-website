@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -140,6 +141,7 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <div>
+        <SEOHead title={isAr ? "الدفع" : "Checkout"} description="Complete your order." noIndex />
         <PageHero title={isAr ? "الدفع" : "Checkout"} subtitle={isAr ? "سلتك فارغة" : "Your cart is empty"} />
         <section className="py-20 text-center">
           <Button onClick={() => setLocation("/products")} data-testid="button-back-products">
@@ -231,6 +233,7 @@ export default function Checkout() {
 
   return (
     <div>
+      <SEOHead title={isAr ? "الدفع" : "Checkout"} description="Complete your order." noIndex />
       <PageHero
         title={isAr ? "الدفع" : "Checkout"}
         subtitle={isAr ? "أكمل طلبك" : "Complete your order"}

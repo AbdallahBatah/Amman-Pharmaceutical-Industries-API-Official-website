@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { Link } from "wouter";
 import PageHero from "@/components/ui/PageHero";
@@ -15,6 +16,7 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <div>
+        <SEOHead title={isAr ? "سلة التسوق" : "Shopping Cart"} description="Review your cart items." noIndex />
         <PageHero
           title={isAr ? "سلة التسوق" : "Shopping Cart"}
           subtitle={isAr ? "سلتك فارغة" : "Your cart is empty"}
@@ -39,6 +41,7 @@ export default function Cart() {
 
   return (
     <div>
+      <SEOHead title={isAr ? "سلة التسوق" : "Shopping Cart"} description="Review your cart items." noIndex />
       <PageHero
         title={isAr ? "سلة التسوق" : "Shopping Cart"}
         subtitle={isAr ? `${items.length} منتج في سلتك` : `${items.length} item${items.length !== 1 ? "s" : ""} in your cart`}

@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Shield, CheckCircle } from "lucide-react";
@@ -21,6 +22,7 @@ export default function Quality() {
 
   return (
     <div>
+      <SEOHead title={lang === "ar" ? "ضمان الجودة" : "Quality Assurance"} description="Learn about API's commitment to pharmaceutical quality, GMP compliance, and international certifications." />
       <PageHero
         title={t("quality.title")}
         subtitle={
