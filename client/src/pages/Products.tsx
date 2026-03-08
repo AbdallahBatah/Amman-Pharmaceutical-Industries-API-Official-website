@@ -374,6 +374,13 @@ function ProductDetailModal({
   );
 }
 
+interface SmartSearchResult {
+  translatedQuery: string;
+  keywords: string[];
+  categories: string[];
+  matchedProductNames: string[];
+}
+
 export default function Products() {
   const { t, lang } = useI18n();
   const [search, setSearch] = useState("");
@@ -387,6 +394,10 @@ export default function Products() {
     const params = new URLSearchParams(searchParams);
     return params.get("category");
   });
+  const [smartResult, setSmartResult] = useState<SmartSearchResult | null>(null);
+  const [isSmartSearching, setIsSmartSearching] = useState(false);
+  const [smartSearchUsed, setSmartSearchUsed] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isAr = lang === "ar";
 
@@ -400,14 +411,96 @@ export default function Products() {
     queryKey: ["/api/products"],
   });
 
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (abortRef.current) { abortRef.current.abort(); abortRef.current = null; }
+
+    if (!search || search.trim().length < 2) {
+      setSmartResult(null);
+      setSmartSearchUsed(false);
+      setIsSmartSearching(false);
+      return;
+    }
+
+    const basicResults = products?.filter((p) => {
+      const matchesCategory = !selectedCategory || p.category === selectedCategory;
+      if (!matchesCategory) return false;
+      const q = search.toLowerCase();
+      return p.nameEn.toLowerCase().includes(q) || p.nameAr.includes(search) ||
+        (p.descriptionEn || "").toLowerCase().includes(q) || (p.descriptionAr || "").includes(search) ||
+        p.category.toLowerCase().includes(q);
+    }) || [];
+
+    if (basicResults.length > 0) {
+      setSmartResult(null);
+      setSmartSearchUsed(false);
+      setIsSmartSearching(false);
+      return;
+    }
+
+    setIsSmartSearching(true);
+    const currentQuery = search;
+    debounceRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        const res = await fetch("/api/search/smart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: currentQuery, lang }),
+          signal: controller.signal,
+        });
+        if (res.ok && !controller.signal.aborted) {
+          const data: SmartSearchResult = await res.json();
+          setSmartResult(data);
+          setSmartSearchUsed(true);
+        }
+      } catch (e: any) {
+        if (e?.name !== "AbortError") {
+          setSmartResult(null);
+          setSmartSearchUsed(false);
+        }
+      }
+      if (!controller.signal.aborted) setIsSmartSearching(false);
+    }, 600);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (abortRef.current) { abortRef.current.abort(); abortRef.current = null; }
+    };
+  }, [search, products, lang, selectedCategory]);
+
   const filtered = useMemo(() => {
     if (!products) return [];
     return products.filter((p) => {
       const matchesCategory = !selectedCategory || p.category === selectedCategory;
-      const matchesSearch = !search || p.nameEn.toLowerCase().includes(search.toLowerCase()) || p.nameAr.includes(search);
-      return matchesCategory && matchesSearch;
+      if (!matchesCategory) return false;
+      if (!search) return true;
+
+      const q = search.toLowerCase();
+      const basicMatch =
+        p.nameEn.toLowerCase().includes(q) || p.nameAr.includes(search) ||
+        (p.descriptionEn || "").toLowerCase().includes(q) || (p.descriptionAr || "").includes(search) ||
+        p.category.toLowerCase().includes(q);
+
+      if (basicMatch) return true;
+
+      if (smartResult) {
+        const pNameLower = p.nameEn.toLowerCase();
+        const pCatLower = p.category.toLowerCase();
+        const pDescLower = (p.descriptionEn || "").toLowerCase();
+        if (smartResult.matchedProductNames.some(name => name.toLowerCase() === pNameLower)) return true;
+        if (smartResult.categories.some(cat => cat.toLowerCase() === pCatLower)) return true;
+        if (smartResult.keywords.some(kw => {
+          const kwLower = kw.toLowerCase();
+          return pNameLower.includes(kwLower) || pDescLower.includes(kwLower) || pCatLower.includes(kwLower);
+        })) return true;
+      }
+      return false;
     });
-  }, [products, selectedCategory, search]);
+  }, [products, selectedCategory, search, smartResult]);
 
   function getDiscountedPrice(price: number, discountPercent: number): number {
     return Math.round(price * (100 - discountPercent) / 100);
@@ -468,23 +561,41 @@ export default function Products() {
 
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row gap-4 mb-8 items-center">
+          <div className="flex flex-col sm:flex-row gap-4 mb-4 items-center">
             <div className="relative flex-1 max-w-lg w-full">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder={isAr ? "البحث عن المنتجات..." : "Search products..."}
+                placeholder={isAr ? "ابحث بالعربية أو الإنجليزية..." : "Search in Arabic or English..."}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="ps-9 h-11"
+                className="ps-9 pe-10 h-11"
                 data-testid="input-product-search"
               />
+              {isSmartSearching && (
+                <div className="absolute end-3 top-1/2 -translate-y-1/2">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                </div>
+              )}
             </div>
-            {filtered.length > 0 && (
-              <p className="text-sm text-muted-foreground" data-testid="text-product-count">
-                {isAr ? `${filtered.length} منتج` : `${filtered.length} product${filtered.length !== 1 ? "s" : ""}`}
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground" data-testid="text-product-count">
+              {filtered.length > 0
+                ? (isAr ? `${filtered.length} منتج` : `${filtered.length} product${filtered.length !== 1 ? "s" : ""}`)
+                : (search && !isSmartSearching ? (isAr ? "لا توجد نتائج" : "No results") : "\u00A0")}
+            </p>
           </div>
+
+          {smartSearchUsed && smartResult && filtered.length > 0 && (
+            <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-primary/5 rounded-lg px-3 py-2" data-testid="text-smart-search-info">
+              <Sparkles className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+              <span>
+                {isAr ? (
+                  <>بحث ذكي: ترجمة "<strong className="text-foreground">{search}</strong>" إلى "<strong className="text-foreground">{smartResult.translatedQuery}</strong>" — {smartResult.categories.length > 0 ? `الفئات: ${smartResult.categories.join("، ")}` : ""}</>
+                ) : (
+                  <>AI search: translated "<strong className="text-foreground">{search}</strong>" to "<strong className="text-foreground">{smartResult.translatedQuery}</strong>"{smartResult.categories.length > 0 ? ` — Categories: ${smartResult.categories.join(", ")}` : ""}</>
+                )}
+              </span>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2 mb-10">
             <Button

@@ -143,6 +143,73 @@ Instructions:
     }
   });
 
+  app.post("/api/search/smart", async (req: Request, res: Response) => {
+    try {
+      const { query, lang } = req.body as { query: string; lang?: string };
+      if (!query || typeof query !== "string" || query.trim().length < 2) {
+        return res.json({ translatedQuery: "", keywords: [], categories: [], matchedProductNames: [] });
+      }
+
+      const { db: searchDb } = await import("./db");
+      const { products: productsTable } = await import("@shared/schema");
+      const allProducts = await searchDb.select({
+        id: productsTable.id,
+        nameEn: productsTable.nameEn,
+        nameAr: productsTable.nameAr,
+        category: productsTable.category,
+        descriptionEn: productsTable.descriptionEn,
+        descriptionAr: productsTable.descriptionAr,
+      }).from(productsTable);
+
+      const productList = allProducts.map(p => `${p.nameEn} | ${p.nameAr} | ${p.category}`).join("\n");
+
+      const prompt = `You are a pharmaceutical product search assistant for Amman Pharmaceutical Industries.
+
+The user searched for: "${query.trim()}"
+
+Here is the full product catalog:
+${productList}
+
+Available categories: Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Personal Care, BeLine, Apisal Line
+
+Your task:
+1. If the query is in Arabic, translate it to English.
+2. Understand the semantic intent (e.g. "قطرة عين" = "eye drops" = Eye Care products; "حب شباب" = "acne" = Skin Care).
+3. Return a JSON object with:
+   - "translatedQuery": the English translation of the query (or the original if already English)
+   - "keywords": array of English search terms that match the intent (product names or partial names from the catalog above)
+   - "categories": array of matching category names from the available categories
+   - "matchedProductNames": array of specific product nameEn values from the catalog that match the query
+
+IMPORTANT: Only return the raw JSON object, no markdown, no code fences, no explanation.
+Example: {"translatedQuery":"eye drops","keywords":["eye","drops","ophthalmic"],"categories":["Eye Care"],"matchedProductNames":["Apidrop","Apiflox Eye Drops"]}`;
+
+      const result = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: { maxOutputTokens: 512 },
+      });
+
+      const text = (result.text || "").trim();
+      const jsonMatch = text.replace(/^```json?\s*/i, "").replace(/```\s*$/, "").trim();
+
+      try {
+        const parsed = JSON.parse(jsonMatch);
+        return res.json({
+          translatedQuery: parsed.translatedQuery || "",
+          keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
+          categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+          matchedProductNames: Array.isArray(parsed.matchedProductNames) ? parsed.matchedProductNames : [],
+        });
+      } catch {
+        return res.json({ translatedQuery: query, keywords: [query], categories: [], matchedProductNames: [] });
+      }
+    } catch (error) {
+      console.error("Smart search error:", error);
+      return res.json({ translatedQuery: "", keywords: [], categories: [], matchedProductNames: [] });
+    }
+  });
+
   app.get("/api/chat/logs", async (req: Request, res: Response) => {
     const adminKey = req.headers["x-admin-key"];
     if (!adminKey || adminKey !== process.env.SESSION_SECRET) {

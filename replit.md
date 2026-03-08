@@ -69,6 +69,7 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Responsive design across all breakpoints
 - Animated stat counters on homepage
 - Product catalog with category pill filters, search, prices, Add to Cart, product detail modal with rich HTML descriptions (DOMPurify-sanitized), and Gemini AI Product Assistant chat
+- AI-powered smart search: Gemini translates Arabic queries and maps semantic intent to products/categories (POST /api/search/smart); debounced with AbortController; bilingual info banner; falls back to AI only when basic text match finds no results
 - Rich Text Editor (react-quill-new) in admin for product details (detailsEn/detailsAr HTML fields); React aliased in vite.config.ts to prevent duplicate React
 - Shopping cart with localStorage persistence (React context)
 - Full checkout flow: customer info, Jordan address picker (12 governorates + cities), shipping/payment, coupon codes
@@ -117,7 +118,8 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - GET /api/shipping/config - Public shipping configuration (methods, zones, pricing, free threshold)
 - POST /api/coupons/validate - Validate coupon code (returns discount type/value)
 - GET /api/orders/:id - Get order by ID (for thank-you page)
-- POST /api/chat - AI chatbot (SSE streaming)
+- POST /api/chat - AI chatbot (SSE streaming, accepts optional productContext for product-specific prompts)
+- POST /api/search/smart - AI-powered search (Gemini translates Arabic, maps semantic intent to products/categories)
 - GET /api/chat/logs - Chat logs (requires SESSION_SECRET)
 
 ### Admin (all require auth)
