@@ -29,7 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Pencil, Trash2, Plus, Download, Upload, Search, ShoppingCart, BookOpen,
   ChevronDown, Package, Percent, Tag, DollarSign,
-  X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe,
+  X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe, ToggleLeft, ToggleRight,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -59,7 +59,8 @@ const STATUS_CONFIG: Record<ProductStatus, { label: string; color: string; icon:
 const emptyForm = {
   nameEn: "", nameAr: "", descriptionEn: "", descriptionAr: "",
   detailsEn: "", detailsAr: "",
-  category: "", image: "", price: 0, status: "draft" as ProductStatus,
+  category: "", image: "", isForSale: false, price: 0, buttonTextOverride: "",
+  status: "draft" as ProductStatus,
   stock: 0, discountPercent: 0, sortOrder: 0,
   seoTitle: "", seoDescription: "", focusKeyword: "", imageAlt: "",
 };
@@ -161,7 +162,9 @@ export default function AdminProducts() {
       descriptionEn: product.descriptionEn ?? "", descriptionAr: product.descriptionAr ?? "",
       detailsEn: (product as any).detailsEn ?? "", detailsAr: (product as any).detailsAr ?? "",
       category: product.category, image: product.image ?? "",
-      price: product.price ?? 0, status: (product.status as ProductStatus) ?? "draft",
+      isForSale: product.isForSale ?? false,
+      price: product.price ?? 0, buttonTextOverride: product.buttonTextOverride ?? "",
+      status: (product.status as ProductStatus) ?? "draft",
       stock: product.stock ?? 0, discountPercent: product.discountPercent ?? 0,
       sortOrder: product.sortOrder ?? 0,
       seoTitle: product.seoTitle ?? "", seoDescription: product.seoDescription ?? "",
@@ -179,8 +182,8 @@ export default function AdminProducts() {
     if (!form.nameEn || !form.nameAr || !form.category) {
       toast({ title: "Please fill required fields", variant: "destructive" }); return;
     }
-    if (form.status === "active" && (!form.price || form.price <= 0)) {
-      toast({ title: "Price must be greater than 0 for Active products", variant: "destructive" }); return;
+    if (form.isForSale && form.status === "active" && (!form.price || form.price <= 0)) {
+      toast({ title: "Price must be greater than 0 for active for-sale products", variant: "destructive" }); return;
     }
     if (editingId) updateMutation.mutate({ id: editingId, data: form });
     else createMutation.mutate(form);
@@ -240,7 +243,7 @@ export default function AdminProducts() {
 
   const selectedProducts = useMemo(() => products.filter((p) => selectedIds.has(p.id)), [products, selectedIds]);
   const isMutating = createMutation.isPending || updateMutation.isPending;
-  const showPriceFields = form.status === "active" || form.status === "out_of_stock";
+  const showPriceFields = form.isForSale;
 
   return (
     <div className="p-6 space-y-6 pb-24">
@@ -310,6 +313,7 @@ export default function AdminProducts() {
                   </TableHead>
                   <TableHead>Product</TableHead>
                   <TableHead>Category</TableHead>
+                  <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
@@ -319,7 +323,7 @@ export default function AdminProducts() {
               </TableHeader>
               <TableBody>
                 {filtered.length === 0 ? (
-                  <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground">No products found</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground">No products found</TableCell></TableRow>
                 ) : filtered.map((product) => {
                   const sc = STATUS_CONFIG[(product.status as ProductStatus) || "draft"];
                   const StatusIcon = sc.icon;
@@ -330,6 +334,11 @@ export default function AdminProducts() {
                         <div><span className="font-medium">{product.nameEn}</span><span className="block text-xs text-muted-foreground" dir="rtl">{product.nameAr}</span></div>
                       </TableCell>
                       <TableCell data-testid={`text-product-category-${product.id}`}>{product.category}</TableCell>
+                      <TableCell>
+                        <Badge variant={product.isForSale ? "default" : "secondary"} className="gap-1 text-[10px]" data-testid={`badge-type-${product.id}`}>
+                          {product.isForSale ? <><ShoppingCart className="h-3 w-3" />Shop</> : <><BookOpen className="h-3 w-3" />Catalog</>}
+                        </Badge>
+                      </TableCell>
                       <TableCell>
                         <Badge variant="outline" className={`gap-1 ${sc.color}`} data-testid={`badge-status-${product.id}`}>
                           <StatusIcon className="h-3 w-3" />{sc.label}
@@ -469,6 +478,35 @@ export default function AdminProducts() {
             )}
 
             <div className="space-y-2"><Label>Image URL</Label><Input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} data-testid="input-product-image" /></div>
+
+            <div className="border rounded-lg p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {form.isForSale ? <ShoppingCart className="h-4 w-4 text-primary" /> : <BookOpen className="h-4 w-4 text-muted-foreground" />}
+                  <Label className="font-semibold text-sm">{form.isForSale ? "E-commerce Item (For Sale)" : "Catalog Item (Read Only)"}</Label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, isForSale: !form.isForSale })}
+                  className="flex items-center gap-2 cursor-pointer"
+                  data-testid="toggle-for-sale"
+                >
+                  <span className="text-xs text-muted-foreground">{form.isForSale ? "ON" : "OFF"}</span>
+                  {form.isForSale ? <ToggleRight className="h-6 w-6 text-primary" /> : <ToggleLeft className="h-6 w-6 text-muted-foreground" />}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {form.isForSale
+                  ? "This product will appear in the Shop with pricing, stock, and Add to Cart functionality."
+                  : "This product will appear in the Products catalog as an informational listing with a Read More button."}
+              </p>
+              {!form.isForSale && (
+                <div className="space-y-2">
+                  <Label className="text-xs">Custom Button Text (optional)</Label>
+                  <Input value={form.buttonTextOverride} onChange={(e) => setForm({ ...form, buttonTextOverride: e.target.value })} placeholder='Default: "Read More" / "عرض التفاصيل"' data-testid="input-button-text-override" />
+                </div>
+              )}
+            </div>
 
             {showPriceFields && (
               <div className="grid grid-cols-3 gap-3">

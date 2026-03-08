@@ -80,6 +80,7 @@ export default function Footer() {
                 { key: "nav.quality", path: "/quality" },
                 { key: "nav.markets", path: "/markets" },
                 { key: "nav.products", path: "/products" },
+                { key: "nav.shop", path: "/shop" },
                 { key: "nav.safety", path: "/safety" },
               ].map((item) => (
                 <li key={item.path}>

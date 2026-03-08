@@ -47,6 +47,7 @@ const navGroups = [
 
 const directLinks = [
   { key: "nav.products", path: "/products" },
+  { key: "nav.shop", path: "/shop" },
   { key: "nav.contact", path: "/contact" },
   { key: "nav.careers", path: "/careers" },
 ];

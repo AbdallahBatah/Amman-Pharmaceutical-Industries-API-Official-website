@@ -259,7 +259,7 @@ export async function registerRoutes(
     const verifiedItems: Array<{ productId: string; nameEn: string; nameAr: string; price: number; quantity: number; category: string }> = [];
     for (const item of data.items) {
       const prod = productMap.get(item.productId);
-      if (!prod || !prod.price || prod.status !== "active") return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
+      if (!prod || !prod.price || prod.status !== "active" || !prod.isForSale) return res.status(400).json({ message: `Product "${prod?.nameEn || item.productId}" is not available for sale` });
       const effectivePrice = (prod.discountPercent ?? 0) > 0
         ? Math.round(prod.price * (100 - prod.discountPercent!) / 100)
         : prod.price;

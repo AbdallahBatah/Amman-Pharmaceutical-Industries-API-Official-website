@@ -67,6 +67,7 @@ function Router() {
         <Route path="/partnerships" component={Partnerships} />
         <Route path="/news" component={News} />
         <Route path="/products" component={Products} />
+        <Route path="/shop">{() => <Products mode="shop" />}</Route>
         <Route path="/contact" component={Contact} />
         <Route path="/careers" component={Careers} />
         <Route path="/safety" component={Safety} />

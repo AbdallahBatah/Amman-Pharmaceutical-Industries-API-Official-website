@@ -20,7 +20,9 @@ const productSchema = z.object({
   detailsAr: z.string().optional().or(z.literal("")).nullable(),
   category: z.string().min(1),
   image: z.string().optional().or(z.literal("")).nullable(),
+  isForSale: z.boolean().optional().default(false),
   price: z.number().int().min(0).optional().default(0),
+  buttonTextOverride: z.string().optional().or(z.literal("")).nullable(),
   status: z.enum(["active", "draft", "out_of_stock", "not_available", "archived"]).default("draft"),
   stock: z.number().int().min(0).optional().default(0),
   discountPercent: z.number().int().min(0).max(100).optional().default(0),
@@ -30,8 +32,8 @@ const productSchema = z.object({
   focusKeyword: z.string().optional().nullable(),
   imageAlt: z.string().optional().nullable(),
 }).superRefine((data, ctx) => {
-  if (data.status === "active" && (!data.price || data.price <= 0)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when product is active", path: ["price"] });
+  if (data.isForSale && data.status === "active" && (!data.price || data.price <= 0)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Price must be greater than 0 when a for-sale product is active", path: ["price"] });
   }
 });
 
@@ -209,6 +211,8 @@ export function registerAdminRoutes(app: Express): void {
       if (!Array.isArray(rows) || rows.length === 0) return res.status(400).json({ message: "No products provided" });
       let imported = 0;
       for (const row of rows) {
+        const rawForSale = row.isForSale ?? row["For Sale"] ?? row["is_for_sale"] ?? false;
+        const isForSale = rawForSale === true || rawForSale === "true" || rawForSale === 1 || rawForSale === "1" || rawForSale === "yes";
         const parsed = productSchema.safeParse({
           nameEn: row.nameEn || row["Name (EN)"] || "",
           nameAr: row.nameAr || row["Name (AR)"] || "",
@@ -216,7 +220,9 @@ export function registerAdminRoutes(app: Express): void {
           descriptionEn: row.descriptionEn || row["Description (EN)"] || "",
           descriptionAr: row.descriptionAr || row["Description (AR)"] || "",
           image: row.image || row["Image"] || null,
+          isForSale,
           price: Number(row.price || row["Price"] || 0),
+          buttonTextOverride: row.buttonTextOverride || row["Button Text"] || row["button_text_override"] || null,
           status: row.status || row["Status"] || "draft",
           sortOrder: Number(row.sortOrder || row["Sort Order"] || 0),
           seoTitle: row.seoTitle || row["SEO Title"] || null,

@@ -241,6 +241,7 @@ function ProductDetailModal({
   lang,
   onAddToCart,
   isAdded,
+  isShopMode,
 }: {
   product: ProductWithDetails;
   open: boolean;
@@ -248,6 +249,7 @@ function ProductDetailModal({
   lang: string;
   onAddToCart: () => void;
   isAdded: boolean;
+  isShopMode: boolean;
 }) {
   const isAr = lang === "ar";
   const [showAI, setShowAI] = useState(false);
@@ -296,51 +298,63 @@ function ProductDetailModal({
               )}
 
               <div className="mt-auto space-y-3">
-                {isActive && product.price ? (
-                  <div className="flex items-baseline gap-2" data-testid="text-detail-price">
-                    {hasDiscount ? (
-                      <>
-                        <span className="text-2xl font-bold text-green-600">{(discountedPrice! / 100).toFixed(2)} JOD</span>
-                        <span className="text-base text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
-                      </>
-                    ) : (
-                      <span className="text-2xl font-bold text-primary">{(product.price / 100).toFixed(2)} JOD</span>
-                    )}
-                  </div>
-                ) : isOutOfStock && product.price ? (
-                  <span className="text-lg text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
+                {isShopMode ? (
+                  <>
+                    {isActive && product.price ? (
+                      <div className="flex items-baseline gap-2" data-testid="text-detail-price">
+                        {hasDiscount ? (
+                          <>
+                            <span className="text-2xl font-bold text-green-600">{(discountedPrice! / 100).toFixed(2)} JOD</span>
+                            <span className="text-base text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
+                          </>
+                        ) : (
+                          <span className="text-2xl font-bold text-primary">{(product.price / 100).toFixed(2)} JOD</span>
+                        )}
+                      </div>
+                    ) : isOutOfStock && product.price ? (
+                      <span className="text-lg text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
+                    ) : null}
+                    <div className="flex gap-2">
+                      {isActive && product.price ? (
+                        <Button
+                          className="flex-1 bg-[hsl(348,70%,35%)] hover:bg-[hsl(348,70%,30%)] text-white"
+                          onClick={onAddToCart}
+                          variant={isAdded ? "secondary" : "default"}
+                          data-testid="button-detail-add-cart"
+                        >
+                          {isAdded ? (
+                            <><Check className="h-4 w-4 me-2" />{isAr ? "تمت الإضافة" : "Added"}</>
+                          ) : (
+                            <><ShoppingCart className="h-4 w-4 me-2" />{isAr ? "أضف للسلة" : "Add to Cart"}</>
+                          )}
+                        </Button>
+                      ) : isOutOfStock ? (
+                        <Button variant="outline" disabled className="flex-1">
+                          <BellRing className="h-4 w-4 me-2" />{isAr ? "أبلغني" : "Notify Me"}
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant={showAI ? "default" : "outline"}
+                        onClick={() => setShowAI(!showAI)}
+                        data-testid="button-ask-ai"
+                      >
+                        <Bot className="h-4 w-4 me-2" />
+                        {isAr ? "اسأل الذكاء" : "Ask AI"}
+                      </Button>
+                    </div>
+                  </>
                 ) : (
-                  <Badge variant="outline">{isAr ? "للاطلاع فقط" : "Info Only"}</Badge>
-                )}
-
-                <div className="flex gap-2">
-                  {isActive && product.price ? (
+                  <div className="flex gap-2">
                     <Button
-                      className="flex-1"
-                      onClick={onAddToCart}
-                      variant={isAdded ? "secondary" : "default"}
-                      data-testid="button-detail-add-cart"
+                      variant={showAI ? "default" : "outline"}
+                      onClick={() => setShowAI(!showAI)}
+                      data-testid="button-ask-ai"
                     >
-                      {isAdded ? (
-                        <><Check className="h-4 w-4 me-2" />{isAr ? "تمت الإضافة" : "Added"}</>
-                      ) : (
-                        <><ShoppingCart className="h-4 w-4 me-2" />{isAr ? "أضف للسلة" : "Add to Cart"}</>
-                      )}
+                      <Bot className="h-4 w-4 me-2" />
+                      {isAr ? "اسأل الذكاء" : "Ask AI"}
                     </Button>
-                  ) : isOutOfStock ? (
-                    <Button variant="outline" disabled className="flex-1">
-                      <BellRing className="h-4 w-4 me-2" />{isAr ? "أبلغني" : "Notify Me"}
-                    </Button>
-                  ) : null}
-                  <Button
-                    variant={showAI ? "default" : "outline"}
-                    onClick={() => setShowAI(!showAI)}
-                    data-testid="button-ask-ai"
-                  >
-                    <Bot className="h-4 w-4 me-2" />
-                    {isAr ? "اسأل الذكاء" : "Ask AI"}
-                  </Button>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -383,7 +397,7 @@ interface SmartSearchResult {
   matchedProductNames: string[];
 }
 
-export default function Products() {
+export default function Products({ mode = "catalog" }: { mode?: "catalog" | "shop" }) {
   const { t, lang } = useI18n();
   const [search, setSearch] = useState("");
   const searchParams = useSearch();
@@ -478,9 +492,13 @@ export default function Products() {
     };
   }, [search, products, lang, selectedCategory]);
 
+  const isShopMode = mode === "shop";
+
   const filtered = useMemo(() => {
     if (!products) return [];
     return products.filter((p) => {
+      if (isShopMode && !p.isForSale) return false;
+      if (!isShopMode && p.isForSale) return false;
       const matchesCategory = !selectedCategory || p.category === selectedCategory;
       if (!matchesCategory) return false;
       if (!search) return true;
@@ -571,15 +589,24 @@ export default function Products() {
     })),
   };
 
+  const pageTitle = isShopMode
+    ? (isAr ? "المتجر" : "Shop")
+    : (isAr ? "منتجاتنا" : "Our Products");
+  const pageSubtitle = isShopMode
+    ? (isAr ? "تسوق منتجاتنا الصيدلانية عالية الجودة" : "Shop our high-quality pharmaceutical products")
+    : t("products.subtitle");
+
   return (
     <div>
       <SEOHead
-        title={isAr ? "منتجاتنا" : "Our Products"}
-        description="Explore the complete pharmaceutical product range from Amman Pharmaceutical Industries (API) — ophthalmic, dermatological, respiratory, and personal care products."
+        title={pageTitle}
+        description={isShopMode
+          ? "Shop pharmaceutical products from Amman Pharmaceutical Industries (API) — order ophthalmic, dermatological, respiratory, and personal care products online."
+          : "Explore the complete pharmaceutical product range from Amman Pharmaceutical Industries (API) — ophthalmic, dermatological, respiratory, and personal care products."}
         keywords="pharmaceutical products, eye care, skin care, respiratory, API Jordan"
         jsonLd={productJsonLd}
       />
-      <PageHero title={t("products.title")} subtitle={t("products.subtitle")} />
+      <PageHero title={pageTitle} subtitle={pageSubtitle} />
 
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -628,7 +655,7 @@ export default function Products() {
               variant={selectedCategory === null ? "default" : "outline"}
               size="sm"
               className="rounded-full"
-              onClick={() => { setSelectedCategory(null); setLocation("/products"); }}
+              onClick={() => { setSelectedCategory(null); setLocation(isShopMode ? "/shop" : "/products"); }}
               data-testid="button-filter-all"
             >
               {t("products.all")} ({products?.length || 0})
@@ -647,7 +674,8 @@ export default function Products() {
                   onClick={() => {
                     const newCat = cat === selectedCategory ? null : cat;
                     setSelectedCategory(newCat);
-                    setLocation(newCat ? `/products?category=${encodeURIComponent(newCat)}` : "/products");
+                    const basePath = isShopMode ? "/shop" : "/products";
+                    setLocation(newCat ? `${basePath}?category=${encodeURIComponent(newCat)}` : basePath);
                   }}
                   data-testid={`button-filter-${cat.toLowerCase().replace(/\s/g, "-")}`}
                 >
@@ -717,56 +745,72 @@ export default function Products() {
                       )}
 
                       <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t">
-                        {isActive && product.price ? (
-                          <div data-testid={`text-price-${product.id}`}>
-                            {hasDiscount ? (
-                              <div className="flex flex-col">
-                                <span className="text-[10px] text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
-                                <span className="text-sm font-bold text-green-600">{(discountedPrice! / 100).toFixed(2)} JOD</span>
+                        {isShopMode ? (
+                          <>
+                            {isActive && product.price ? (
+                              <div data-testid={`text-price-${product.id}`}>
+                                {hasDiscount ? (
+                                  <div className="flex flex-col">
+                                    <span className="text-[10px] text-muted-foreground line-through">{(product.price / 100).toFixed(2)} JOD</span>
+                                    <span className="text-sm font-bold text-green-600">{(discountedPrice! / 100).toFixed(2)} JOD</span>
+                                  </div>
+                                ) : (
+                                  <span className="text-sm font-bold text-primary">{(product.price / 100).toFixed(2)} JOD</span>
+                                )}
                               </div>
+                            ) : isOutOfStock && product.price ? (
+                              <span className="text-sm text-muted-foreground line-through" data-testid={`text-price-${product.id}`}>{(product.price / 100).toFixed(2)} JOD</span>
                             ) : (
-                              <span className="text-sm font-bold text-primary">{(product.price / 100).toFixed(2)} JOD</span>
+                              <span className="text-sm text-muted-foreground">{isAr ? "السعر غير متوفر" : "Price TBD"}</span>
                             )}
-                          </div>
-                        ) : isOutOfStock && product.price ? (
-                          <span className="text-sm text-muted-foreground line-through" data-testid={`text-price-${product.id}`}>{(product.price / 100).toFixed(2)} JOD</span>
+                            <div className="flex gap-1.5">
+                              {isActive && product.price && (
+                                <Button
+                                  size="sm"
+                                  variant={addedIds.has(product.id) ? "secondary" : "default"}
+                                  className="h-8 text-xs gap-1 bg-[hsl(348,70%,35%)] hover:bg-[hsl(348,70%,30%)] text-white"
+                                  data-testid={`button-add-cart-${product.id}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleAddToCart(product);
+                                  }}
+                                >
+                                  {addedIds.has(product.id) ? <><Check className="h-3 w-3" />{isAr ? "تمت" : "Added"}</> : <><ShoppingCart className="h-3 w-3" />{isAr ? "أضف للسلة" : "Add to Cart"}</>}
+                                </Button>
+                              )}
+                              {isOutOfStock && (
+                                <Button size="sm" variant="outline" className="h-8 text-xs gap-1 opacity-70" disabled data-testid={`button-notify-${product.id}`}>
+                                  <BellRing className="h-3 w-3" />{isAr ? "أبلغني" : "Notify"}
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 w-8 p-0"
+                                onClick={(e) => { e.stopPropagation(); setSelectedProduct(product); }}
+                                data-testid={`button-view-${product.id}`}
+                              >
+                                <Bot className="h-3.5 w-3.5 text-primary" />
+                              </Button>
+                            </div>
+                          </>
                         ) : (
-                          <Badge variant="outline" className="text-[10px]">{isAr ? "للاطلاع فقط" : "Info Only"}</Badge>
-                        )}
-
-                        <div className="flex gap-1.5">
-                          {isActive && product.price && (
+                          <>
+                            <Badge variant="outline" className="text-[10px]">
+                              {isAr ? categoryMeta[product.category]?.ar || product.category : product.category}
+                            </Badge>
                             <Button
                               size="sm"
-                              variant={addedIds.has(product.id) ? "secondary" : "default"}
+                              variant="outline"
                               className="h-8 text-xs gap-1"
-                              data-testid={`button-add-cart-${product.id}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAddToCart(product);
-                              }}
+                              data-testid={`button-read-more-${product.id}`}
+                              onClick={(e) => { e.stopPropagation(); setSelectedProduct(product); }}
                             >
-                              {addedIds.has(product.id) ? <><Check className="h-3 w-3" />{isAr ? "تمت" : "Added"}</> : <><ShoppingCart className="h-3 w-3" />{isAr ? "أضف" : "Add"}</>}
+                              <Eye className="h-3 w-3" />
+                              {product.buttonTextOverride || (isAr ? "عرض التفاصيل" : "Read More")}
                             </Button>
-                          )}
-                          {isOutOfStock && (
-                            <Button size="sm" variant="outline" className="h-8 text-xs gap-1 opacity-70" disabled data-testid={`button-notify-${product.id}`}>
-                              <BellRing className="h-3 w-3" />{isAr ? "أبلغني" : "Notify"}
-                            </Button>
-                          )}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-8 w-8 p-0"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedProduct(product);
-                            }}
-                            data-testid={`button-view-${product.id}`}
-                          >
-                            <Bot className="h-3.5 w-3.5 text-primary" />
-                          </Button>
-                        </div>
+                          </>
+                        )}
                       </div>
                     </div>
                   </Card>
@@ -855,6 +899,7 @@ export default function Products() {
           lang={lang}
           onAddToCart={() => handleAddToCart(selectedProduct)}
           isAdded={addedIds.has(selectedProduct.id)}
+          isShopMode={isShopMode}
         />
       )}
     </div>
