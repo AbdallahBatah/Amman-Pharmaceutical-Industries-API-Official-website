@@ -1,6 +1,7 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import type { Express, Request, Response, NextFunction } from "express";
@@ -9,6 +10,7 @@ import type { User } from "@shared/schema";
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import { pool } from "./db";
 
 const scryptAsync = promisify(scrypt);
 
@@ -36,8 +38,17 @@ declare global {
 }
 
 export function setupAuth(app: Express): void {
+  const PgStore = connectPgSimple(session);
+
+  app.set("trust proxy", 1);
+
   app.use(
     session({
+      store: new PgStore({
+        pool: pool,
+        createTableIfMissing: true,
+        tableName: "session",
+      }),
       secret: process.env.SESSION_SECRET!,
       resave: false,
       saveUninitialized: false,
