@@ -405,6 +405,11 @@ export default function AdminProducts() {
 
             <div className="border rounded-lg p-4 space-y-3">
               <Label className="font-semibold text-sm">Product Details (Rich Text)</Label>
+              <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded" style={{background:"#1B3A5C"}} /> Navy Blue (titles)</span>
+                <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded" style={{background:"#C5A136"}} /> Golden Mustard (highlights)</span>
+                <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded" style={{background:"#8B1A3A"}} /> Brand Maroon</span>
+              </div>
               <div className="space-y-2">
                 <Label className="text-xs text-muted-foreground">Details (EN)</Label>
                 <RichTextEditor value={form.detailsEn} onChange={(val) => setForm({ ...form, detailsEn: val })} testId="editor-details-en" />
