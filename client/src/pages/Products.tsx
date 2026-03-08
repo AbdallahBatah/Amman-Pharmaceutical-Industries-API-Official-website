@@ -37,6 +37,8 @@ import {
   Loader2,
   Clock,
   Info,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/hooks/use-toast";
@@ -397,7 +399,11 @@ export default function Products() {
   const [smartResult, setSmartResult] = useState<SmartSearchResult | null>(null);
   const [isSmartSearching, setIsSmartSearching] = useState(false);
   const [smartSearchUsed, setSmartSearchUsed] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  const ITEMS_PER_PAGE = 60;
 
   const isAr = lang === "ar";
 
@@ -502,6 +508,22 @@ export default function Products() {
     });
   }, [products, selectedCategory, search, smartResult]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedCategory, smartResult]);
+
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filtered.slice(start, start + ITEMS_PER_PAGE);
+  }, [filtered, currentPage]);
+
+  function handlePageChange(page: number) {
+    const clamped = Math.min(Math.max(page, 1), totalPages || 1);
+    setCurrentPage(clamped);
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function getDiscountedPrice(price: number, discountPercent: number): number {
     return Math.round(price * (100 - discountPercent) / 100);
   }
@@ -579,7 +601,11 @@ export default function Products() {
             </div>
             <p className="text-sm text-muted-foreground" data-testid="text-product-count">
               {filtered.length > 0
-                ? (isAr ? `${filtered.length} منتج` : `${filtered.length} product${filtered.length !== 1 ? "s" : ""}`)
+                ? (totalPages > 1
+                    ? (isAr
+                        ? `${(currentPage - 1) * ITEMS_PER_PAGE + 1}–${Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} من ${filtered.length} منتج`
+                        : `${(currentPage - 1) * ITEMS_PER_PAGE + 1}–${Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of ${filtered.length} products`)
+                    : (isAr ? `${filtered.length} منتج` : `${filtered.length} product${filtered.length !== 1 ? "s" : ""}`))
                 : (search && !isSmartSearching ? (isAr ? "لا توجد نتائج" : "No results") : "\u00A0")}
             </p>
           </div>
@@ -633,7 +659,7 @@ export default function Products() {
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {Array.from({ length: 8 }).map((_, i) => (
                 <Card key={i} className="overflow-hidden">
                   <Skeleton className="aspect-[4/3]" />
@@ -646,8 +672,8 @@ export default function Products() {
               ))}
             </div>
           ) : filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filtered.map((product) => {
+            <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {paginatedProducts.map((product) => {
                 const Icon = categoryMeta[product.category]?.icon || Package;
                 const isActive = product.status === "active";
                 const isOutOfStock = product.status === "out_of_stock";
@@ -752,6 +778,71 @@ export default function Products() {
               <Package className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground">{isAr ? "لم يتم العثور على منتجات." : "No products found."}</p>
             </div>
+          )}
+
+          {totalPages > 1 && (
+            <nav className="flex items-center justify-center gap-1 mt-10 pt-8 border-t" data-testid="pagination-bar">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 px-3 gap-1"
+                disabled={currentPage === 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+                data-testid="button-page-prev"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">{isAr ? "السابق" : "Prev"}</span>
+              </Button>
+
+              {(() => {
+                const pages: (number | "...")[] = [];
+                if (totalPages <= 7) {
+                  for (let i = 1; i <= totalPages; i++) pages.push(i);
+                } else {
+                  pages.push(1);
+                  if (currentPage > 3) pages.push("...");
+                  const start = Math.max(2, currentPage - 1);
+                  const end = Math.min(totalPages - 1, currentPage + 1);
+                  for (let i = start; i <= end; i++) pages.push(i);
+                  if (currentPage < totalPages - 2) pages.push("...");
+                  pages.push(totalPages);
+                }
+                return pages.map((page, idx) =>
+                  page === "..." ? (
+                    <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground text-sm">…</span>
+                  ) : (
+                    <Button
+                      key={page}
+                      variant={page === currentPage ? "default" : "outline"}
+                      size="sm"
+                      className="h-9 w-9 p-0"
+                      onClick={() => handlePageChange(page)}
+                      data-testid={`button-page-${page}`}
+                    >
+                      {page}
+                    </Button>
+                  )
+                );
+              })()}
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 px-3 gap-1"
+                disabled={currentPage === totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+                data-testid="button-page-next"
+              >
+                <span className="hidden sm:inline">{isAr ? "التالي" : "Next"}</span>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+
+              <span className="text-xs text-muted-foreground ms-3" data-testid="text-page-info">
+                {isAr
+                  ? `صفحة ${currentPage} من ${totalPages}`
+                  : `Page ${currentPage} of ${totalPages}`}
+              </span>
+            </nav>
           )}
         </div>
       </section>
