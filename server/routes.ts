@@ -175,6 +175,7 @@ export async function registerRoutes(
   app.use("/uploads/products", express.static(path.join(process.cwd(), "public", "uploads", "products")));
   app.use("/uploads/news", express.static(path.join(process.cwd(), "public", "uploads", "news")));
   app.use("/uploads/pages", express.static(path.join(process.cwd(), "public", "uploads", "pages")));
+  app.use("/uploads/certifications", express.static(path.join(process.cwd(), "public", "uploads", "certifications")));
   app.use("/uploads", (req, res, next) => {
     if (req.path.toLowerCase().endsWith(".pdf")) {
       res.setHeader("Content-Disposition", "attachment");
@@ -395,6 +396,15 @@ export async function registerRoutes(
       date: order.date,
     };
     res.json(safeOrder);
+  });
+
+  app.get("/api/certifications", async (_req, res) => {
+    try {
+      const certs = await storage.getActiveCertifications();
+      res.json(certs);
+    } catch {
+      res.status(500).json({ message: "Failed to load certifications" });
+    }
   });
 
   registerChatbotRoutes(app);

@@ -868,4 +868,122 @@ export function registerAdminRoutes(app: Express): void {
       }
     });
   });
+
+  // ── Certifications ──────────────────────────────────────────────────
+  const certLogosDir = path.join(process.cwd(), "public", "uploads", "certifications");
+  if (!fs.existsSync(certLogosDir)) fs.mkdirSync(certLogosDir, { recursive: true });
+
+  const certLogoStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, certLogosDir),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
+      cb(null, `cert-${req.params.id || "new"}-${Date.now()}${ext}`);
+    },
+  });
+  const certLogoUpload = multer({
+    storage: certLogoStorage,
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/svg+xml"];
+      if (allowed.includes(file.mimetype)) cb(null, true);
+      else cb(new Error("Only image files are allowed"));
+    },
+  });
+
+  app.get("/api/admin/certifications", requireAuth, async (_req, res) => {
+    const certs = await storage.getCertifications();
+    res.json(certs);
+  });
+
+  app.post("/api/admin/certifications", requireAuth, async (req, res) => {
+    try {
+      const { name, isActive, sortOrder } = req.body;
+      if (!name?.trim()) return res.status(400).json({ message: "Name is required" });
+      const cert = await storage.createCertification({
+        name: name.trim(),
+        isActive: isActive !== false,
+        sortOrder: Number(sortOrder) || 0,
+        logoPath: null,
+      });
+      res.json(cert);
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  app.patch("/api/admin/certifications/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { name, isActive, sortOrder } = req.body;
+      const data: any = {};
+      if (name !== undefined) data.name = name.trim();
+      if (isActive !== undefined) data.isActive = isActive;
+      if (sortOrder !== undefined) data.sortOrder = Number(sortOrder);
+      const cert = await storage.updateCertification(id, data);
+      res.json(cert);
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  app.delete("/api/admin/certifications/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteCertification(id);
+      res.json({ ok: true });
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  app.post("/api/admin/certifications/:id/upload-logo", requireAuth, (req, res) => {
+    certLogoUpload.single("logo")(req, res, async (err) => {
+      if (err) return res.status(400).json({ message: err.message });
+      if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+      const id = parseInt(req.params.id);
+      const logoPath = `/uploads/certifications/${req.file.filename}`;
+      const cert = await storage.updateCertification(id, { logoPath });
+      res.json(cert);
+    });
+  });
+
+  app.post("/api/admin/certifications/:id/import-logo-url", requireAuth, async (req, res) => {
+    const { url } = req.body;
+    if (!url?.trim()) return res.status(400).json({ message: "URL is required" });
+    try {
+      const id = parseInt(req.params.id);
+      const response = await fetch(url.trim());
+      if (!response.ok) return res.status(400).json({ message: "Failed to fetch image from URL" });
+      const contentType = response.headers.get("content-type") || "";
+      let ext = ".jpg";
+      if (contentType.includes("png")) ext = ".png";
+      else if (contentType.includes("webp")) ext = ".webp";
+      else if (contentType.includes("gif")) ext = ".gif";
+      else if (contentType.includes("svg")) ext = ".svg";
+      else {
+        const urlExt = path.extname(new URL(url).pathname).toLowerCase();
+        if ([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"].includes(urlExt))
+          ext = urlExt === ".jpeg" ? ".jpg" : urlExt;
+      }
+      const filename = `cert-${id}-${Date.now()}${ext}`;
+      const filePath = path.join(certLogosDir, filename);
+      const buffer = Buffer.from(await response.arrayBuffer());
+      fs.writeFileSync(filePath, buffer);
+      const logoPath = `/uploads/certifications/${filename}`;
+      const cert = await storage.updateCertification(id, { logoPath });
+      res.json(cert);
+    } catch (e: any) {
+      res.status(500).json({ message: `URL import failed: ${e.message}` });
+    }
+  });
+
+  app.delete("/api/admin/certifications/:id/logo", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const cert = await storage.updateCertification(id, { logoPath: null });
+      res.json(cert);
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
 }

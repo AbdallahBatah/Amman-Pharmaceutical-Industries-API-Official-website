@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import StatCounter from "@/components/ui/StatCounter";
 import WorldMap from "@/components/WorldMap";
-import { ArrowRight, ArrowLeft, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, Globe } from "lucide-react";
-import type { NewsArticle, Product, Market } from "@shared/schema";
+import { ArrowRight, ArrowLeft, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, Globe, Award } from "lucide-react";
+import type { NewsArticle, Product, Market, Certification } from "@shared/schema";
 import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
 
 const categories = [
@@ -39,6 +39,11 @@ export default function Home() {
     staleTime: 5 * 60 * 1000,
   });
   const homeHeroImage = pageImages?.["home"] ?? null;
+
+  const { data: certifications = [] } = useQuery<Certification[]>({
+    queryKey: ["/api/certifications"],
+    staleTime: 5 * 60 * 1000,
+  });
 
   return (
     <div>
@@ -201,13 +206,21 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="order-2 md:order-1">
               <div className="grid grid-cols-3 gap-4">
-                {["JFDA", "SFDA", "WHO", "MHRA", "CE Mark", "ISO 9001", "ICRC", "NSF", "GMP"].map((cert) => (
+                {certifications.map((cert) => (
                   <div
-                    key={cert}
-                    className="aspect-square rounded-md bg-card border flex items-center justify-center p-3"
-                    data-testid={`badge-cert-${cert.toLowerCase().replace(/\s/g, "-")}`}
+                    key={cert.id}
+                    className="aspect-square rounded-md bg-card border flex items-center justify-center p-3 overflow-hidden"
+                    data-testid={`badge-cert-${cert.id}`}
                   >
-                    <span className="text-xs font-bold text-center text-muted-foreground">{cert}</span>
+                    {cert.logoPath ? (
+                      <img
+                        src={cert.logoPath}
+                        alt={cert.name}
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-center text-muted-foreground">{cert.name}</span>
+                    )}
                   </div>
                 ))}
               </div>

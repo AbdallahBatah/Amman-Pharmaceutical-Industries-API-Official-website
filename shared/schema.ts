@@ -244,5 +244,17 @@ export const pageImages = pgTable("page_images", {
 
 export type PageImage = typeof pageImages.$inferSelect;
 
+export const certifications = pgTable("certifications", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logoPath: text("logo_path"),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const insertCertificationSchema = createInsertSchema(certifications).omit({ id: true });
+export type Certification = typeof certifications.$inferSelect;
+export type InsertCertification = z.infer<typeof insertCertificationSchema>;
+
 export { conversations, messages } from "./models/chat";
 export type { Conversation, Message } from "./models/chat";

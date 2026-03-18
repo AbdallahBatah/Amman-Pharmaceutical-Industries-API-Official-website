@@ -8,7 +8,8 @@ import {
   type SafetyReport, type InsertSafetyReport,
   type Market, type InsertMarket,
   type PageImage,
-  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets, pageImages,
+  type Certification, type InsertCertification,
+  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets, pageImages, certifications,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -32,6 +33,11 @@ export interface IStorage {
   updateMarket(id: string, data: Partial<InsertMarket>): Promise<Market>;
   getPageImages(): Promise<PageImage[]>;
   upsertPageImage(pageKey: string, imagePath: string | null): Promise<PageImage>;
+  getCertifications(): Promise<Certification[]>;
+  getActiveCertifications(): Promise<Certification[]>;
+  createCertification(data: InsertCertification): Promise<Certification>;
+  updateCertification(id: number, data: Partial<InsertCertification>): Promise<Certification>;
+  deleteCertification(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -120,6 +126,28 @@ export class DatabaseStorage implements IStorage {
       .onConflictDoUpdate({ target: pageImages.pageKey, set: { imagePath, updatedAt: new Date() } })
       .returning();
     return row;
+  }
+
+  async getCertifications(): Promise<Certification[]> {
+    return db.select().from(certifications).orderBy(certifications.sortOrder, certifications.id);
+  }
+
+  async getActiveCertifications(): Promise<Certification[]> {
+    return db.select().from(certifications).where(eq(certifications.isActive, true)).orderBy(certifications.sortOrder, certifications.id);
+  }
+
+  async createCertification(data: InsertCertification): Promise<Certification> {
+    const [c] = await db.insert(certifications).values(data).returning();
+    return c;
+  }
+
+  async updateCertification(id: number, data: Partial<InsertCertification>): Promise<Certification> {
+    const [c] = await db.update(certifications).set(data).where(eq(certifications.id, id)).returning();
+    return c;
+  }
+
+  async deleteCertification(id: number): Promise<void> {
+    await db.delete(certifications).where(eq(certifications.id, id));
   }
 }
 
