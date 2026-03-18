@@ -357,28 +357,40 @@ export default function Home() {
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {news.slice(0, 3).map((article) => (
-                <Card key={article.id} className="overflow-hidden group" data-testid={`card-news-${article.id}`}>
-                  <div className="aspect-video bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                    <FlaskConical className="h-10 w-10 text-primary/30" />
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs text-muted-foreground mb-2">
-                      {article.publishedAt
-                        ? new Date(article.publishedAt).toLocaleDateString(lang === "ar" ? "ar-JO" : "en-US", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          })
-                        : ""}
-                    </p>
-                    <h3 className="font-semibold mb-2 line-clamp-2">
-                      {lang === "ar" ? article.titleAr : article.titleEn}
-                    </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-3">
-                      {lang === "ar" ? article.summaryAr : article.summaryEn}
-                    </p>
-                  </div>
-                </Card>
+                <Link key={article.id} href={`/news/${article.id}`}>
+                  <Card className="overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-200 h-full" data-testid={`card-news-${article.id}`}>
+                    <div className="aspect-video bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
+                      {article.image ? (
+                        <img
+                          src={article.image}
+                          alt={lang === "ar" && article.titleAr ? article.titleAr : article.titleEn}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <FlaskConical className="h-10 w-10 text-primary/30" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5">
+                      <p className="text-xs text-muted-foreground mb-2">
+                        {article.publishedAt
+                          ? new Date(article.publishedAt).toLocaleDateString(lang === "ar" ? "ar-JO" : "en-US", {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            })
+                          : ""}
+                      </p>
+                      <h3 className="font-semibold mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                        {lang === "ar" && article.titleAr ? article.titleAr : article.titleEn}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-3">
+                        {lang === "ar" && article.summaryAr ? article.summaryAr : article.summaryEn}
+                      </p>
+                    </div>
+                  </Card>
+                </Link>
               ))}
             </div>
             <div className="text-center mt-8 sm:hidden">

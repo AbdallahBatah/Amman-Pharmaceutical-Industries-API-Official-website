@@ -46,6 +46,7 @@ import AdminShipping from "@/pages/admin/AdminShipping";
 import AdminMarkets from "@/pages/admin/AdminMarkets";
 import AdminPageImages from "@/pages/admin/AdminPageImages";
 import AdminCertifications from "@/pages/admin/AdminCertifications";
+import NewsDetail from "@/pages/NewsDetail";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -68,6 +69,7 @@ function Router() {
         <Route path="/cmo" component={CMO} />
         <Route path="/business-development" component={BusinessDev} />
         <Route path="/partnerships" component={Partnerships} />
+        <Route path="/news/:id" component={NewsDetail} />
         <Route path="/news" component={News} />
         <Route path="/products" component={Products} />
         <Route path="/shop">{() => <Products mode="shop" />}</Route>

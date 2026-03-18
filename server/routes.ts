@@ -110,6 +110,19 @@ export async function registerRoutes(
     res.json(news);
   });
 
+  app.get("/api/news/:id", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { newsArticles } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+      const [article] = await db.select().from(newsArticles).where(eq(newsArticles.id, req.params.id));
+      if (!article) return res.status(404).json({ message: "Article not found" });
+      res.json(article);
+    } catch {
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
   app.get("/api/leaders", async (_req, res) => {
     const leaders = await storage.getLeaders();
     res.json(leaders);
