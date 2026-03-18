@@ -6,7 +6,8 @@ import {
   type ContactMessage, type InsertContact,
   type JobApplication, type InsertJobApplication,
   type SafetyReport, type InsertSafetyReport,
-  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports,
+  type Market, type InsertMarket,
+  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -25,6 +26,9 @@ export interface IStorage {
   createContactMessage(msg: InsertContact): Promise<ContactMessage>;
   createJobApplication(app: InsertJobApplication): Promise<JobApplication>;
   createSafetyReport(report: InsertSafetyReport): Promise<SafetyReport>;
+  getMarkets(): Promise<Market[]>;
+  getActiveMarkets(): Promise<Market[]>;
+  updateMarket(id: string, data: Partial<InsertMarket>): Promise<Market>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -87,6 +91,19 @@ export class DatabaseStorage implements IStorage {
   async createSafetyReport(report: InsertSafetyReport): Promise<SafetyReport> {
     const [r] = await db.insert(safetyReports).values(report).returning();
     return r;
+  }
+
+  async getMarkets(): Promise<Market[]> {
+    return db.select().from(markets).orderBy(markets.sortOrder, markets.nameEn);
+  }
+
+  async getActiveMarkets(): Promise<Market[]> {
+    return db.select().from(markets).where(eq(markets.isActive, true)).orderBy(markets.sortOrder, markets.nameEn);
+  }
+
+  async updateMarket(id: string, data: Partial<InsertMarket>): Promise<Market> {
+    const [m] = await db.update(markets).set(data).where(eq(markets.id, id)).returning();
+    return m;
   }
 }
 

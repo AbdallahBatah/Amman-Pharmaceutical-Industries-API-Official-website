@@ -93,6 +93,11 @@ export async function registerRoutes(
     res.json(result);
   });
 
+  app.get("/api/markets", async (_req, res) => {
+    const allMarkets = await storage.getActiveMarkets();
+    res.json(allMarkets);
+  });
+
   app.get("/api/news", async (_req, res) => {
     const news = await storage.getNews();
     res.json(news);

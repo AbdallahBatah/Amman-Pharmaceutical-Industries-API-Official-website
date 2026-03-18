@@ -5,7 +5,7 @@ import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
   jobApplications, users, orders, customers, coupons, categories, productCategories,
-  shippingSettings,
+  shippingSettings, markets,
   PRODUCT_STATUSES,
 } from "@shared/schema";
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
@@ -698,5 +698,30 @@ export function registerAdminRoutes(app: Express): void {
       await db.insert(shippingSettings).values({ config });
     }
     res.json({ success: true });
+  });
+
+  // Markets CRUD
+  app.get("/api/admin/markets", requireAuth, async (_req, res) => {
+    const all = await storage.getMarkets();
+    res.json(all);
+  });
+
+  app.put("/api/admin/markets/:id", requireRole("super_admin", "editor"), async (req, res) => {
+    const { id } = req.params;
+    const { isActive, officeDetailsEn, officeDetailsAr, contactInfo } = req.body;
+    const data: Record<string, unknown> = {};
+    if (typeof isActive === "boolean") data.isActive = isActive;
+    if (officeDetailsEn !== undefined) data.officeDetailsEn = officeDetailsEn;
+    if (officeDetailsAr !== undefined) data.officeDetailsAr = officeDetailsAr;
+    if (contactInfo !== undefined) data.contactInfo = contactInfo;
+    const updated = await storage.updateMarket(id, data as any);
+    res.json(updated);
+  });
+
+  app.patch("/api/admin/markets/:id/toggle", requireRole("super_admin", "editor"), async (req, res) => {
+    const rows = await db.select().from(markets).where(eq(markets.id, req.params.id));
+    if (!rows.length) return res.status(404).json({ message: "Not found" });
+    const updated = await storage.updateMarket(req.params.id, { isActive: !rows[0].isActive });
+    res.json(updated);
   });
 }
