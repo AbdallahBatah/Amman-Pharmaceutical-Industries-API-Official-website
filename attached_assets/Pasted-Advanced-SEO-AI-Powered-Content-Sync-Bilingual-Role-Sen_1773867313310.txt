@@ -1,0 +1,43 @@
+Advanced SEO & AI-Powered Content Sync (Bilingual)
+Role: Senior Full-Stack Developer & SEO Specialist.
+Objective: Implement a professional bilingual routing system with independent Arabic/English URLs and AI-driven content synchronization.
+
+1. URL & Routing Architecture
+Localized Slugs: The system must support separate, SEO-friendly slugs for each language.
+
+English Example: ammanpharma.com/en/about-api-pharmaceuticals
+
+Arabic Example: ammanpharma.com/ar/عن-عمان-للصناعات-الدوائية
+
+Slug Management: In the Admin Panel, every page, product, and news item must have two separate fields: slug_en and slug_ar.
+
+SEO Metadata: Dynamically generate hreflang tags (e.g., rel="alternate" hreflang="ar") so search engines understand the relationship between the English and Arabic versions.
+
+2. AI Content Synchronization Logic (Gemini API)
+Implement a "Smart Sync" workflow in the Admin Panel:
+
+Auto-Translate Trigger: When a user saves new content in the English version, the system should automatically call the Gemini API to:
+
+Translate the Title, Description, and Content into professional Medical Arabic.
+
+Generate an Arabic SEO Slug based on the translated title.
+
+Independent Editing: The translated content must be saved into separate Arabic database fields (content_ar, title_ar).
+
+Manual Override: The Admin must be able to manually edit the Arabic version after the auto-translation without affecting the original English content.
+
+Edit Separation: Subsequent minor updates to English should NOT overwrite a "Manually Edited" Arabic page unless the Admin explicitly clicks "Re-sync with AI."
+
+3. SEO & Structural Integrity
+Canonical Tags: Ensure each page has a canonical URL to avoid "Duplicate Content" penalties.
+
+Database Schema:
+
+pages table: id, slug_en (unique), slug_ar (unique), title_en, title_ar, body_en, body_ar, meta_desc_en, meta_desc_ar.
+
+Sitemap: Automatically generate a sitemap.xml that includes both English and Arabic URLs with their respective keywords.
+
+4. Frontend Implementation
+Language Switcher: When switching from EN to AR, the site should redirect the user to the corresponding localized slug (e.g., from /en/products/apisal to /ar/منتجات/أبيسال) instead of just changing the language on the same URL.
+
+UTF-8 Support: Ensure the server and database fully support Arabic characters in URLs without "encoding" issues in the address bar.
