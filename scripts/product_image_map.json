@@ -1,0 +1,848 @@
+[
+  {
+    "id": "4e291ac7-70b6-4be4-8102-5659f1ef8bbf",
+    "name": "APISAL DEAD SEA METERED DOSE NASAL SPRAY",
+    "image": "/uploads/products/apisal-dead-sea-metered-dose-nasal-spray-997d6fd6.jpg",
+    "slug": "apisal-dead-sea-metered-dose-nasal-spray",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-dead-sea-metered-dose-nasal-spray-997d6fd6.jpg",
+    "fileSize": 4645,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/3.jpg"
+  },
+  {
+    "id": "a0837e13-86b4-4f65-847c-f2e06085b9ab",
+    "name": "APISAL EYE OINTMENT 5GM Sodium Chloride",
+    "image": "/uploads/products/apisal-eye-ointment-5gm-sodium-chloride-0fd43297.jpg",
+    "slug": "apisal-eye-ointment-5gm-sodium-chloride",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-eye-ointment-5gm-sodium-chloride-0fd43297.jpg",
+    "fileSize": 6333,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/04/apisal-eye-oint.jpg"
+  },
+  {
+    "id": "c609d0f8-362c-421d-999b-e808dfc04bf0",
+    "name": "APISAL METERED DOSE NASAL SPRAY",
+    "image": "/uploads/products/apisal-metered-dose-nasal-spray-bd6b69c0.jpg",
+    "slug": "apisal-metered-dose-nasal-spray",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-metered-dose-nasal-spray-bd6b69c0.jpg",
+    "fileSize": 4628,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/4.jpg"
+  },
+  {
+    "id": "97f2726a-65cd-44f8-87a0-7a84fbb433f6",
+    "name": "APISAL SINGLES",
+    "image": "/uploads/products/apisal-singles-e3d97125.jpg",
+    "slug": "apisal-singles",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-singles-e3d97125.jpg",
+    "fileSize": 6477,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/5.jpg"
+  },
+  {
+    "id": "e169b0da-90ef-4069-aee3-7228ad1015d1",
+    "name": "APISAL STUFFY NOSE KIT (NASAL CARE FOR MINI NOSES)",
+    "image": "/uploads/products/apisal-stuffy-nose-kit--nasal-care-for-mini-noses--d463389a.jpg",
+    "slug": "apisal-stuffy-nose-kit--nasal-care-for-mini-noses-",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-stuffy-nose-kit--nasal-care-for-mini-noses--d463389a.jpg",
+    "fileSize": 6281,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/6.jpg"
+  },
+  {
+    "id": "cf7352da-fc1a-4229-8a42-a37efb086515",
+    "name": "Acne Mafee",
+    "image": "/uploads/products/acne-mafee-5a4070bd.jpg",
+    "slug": "acne-mafee",
+    "localPath": "/home/runner/workspace/public/uploads/products/acne-mafee-5a4070bd.jpg",
+    "fileSize": 4602,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/31.jpg"
+  },
+  {
+    "id": "ee9728fe-0872-407f-9ff6-e931b5967152",
+    "name": "Apiclof",
+    "image": "/uploads/products/apiclof-1f0e4d0d.jpg",
+    "slug": "apiclof",
+    "localPath": "/home/runner/workspace/public/uploads/products/apiclof-1f0e4d0d.jpg",
+    "fileSize": 3466,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/32.jpg"
+  },
+  {
+    "id": "2528f204-ef97-420d-9de5-6ae05c4f5a79",
+    "name": "Apicort",
+    "image": "/uploads/products/apicort-7bd213af.jpg",
+    "slug": "apicort",
+    "localPath": "/home/runner/workspace/public/uploads/products/apicort-7bd213af.jpg",
+    "fileSize": 3192,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/33.jpg"
+  },
+  {
+    "id": "6f374ac6-f3f7-4b0f-af56-d70bd3a03ae4",
+    "name": "Apicort Forte",
+    "image": "/uploads/products/apicort-forte-fe53ad73.jpg",
+    "slug": "apicort-forte",
+    "localPath": "/home/runner/workspace/public/uploads/products/apicort-forte-fe53ad73.jpg",
+    "fileSize": 3192,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/02/33.jpg"
+  },
+  {
+    "id": "e36d639a-909a-4ec6-80b6-615ffde7c3ad",
+    "name": "Apicrom",
+    "image": "/uploads/products/apicrom-a1548418.jpg",
+    "slug": "apicrom",
+    "localPath": "/home/runner/workspace/public/uploads/products/apicrom-a1548418.jpg",
+    "fileSize": 3352,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/34.jpg"
+  },
+  {
+    "id": "3a668cec-d486-405a-ac72-8060f8da2df0",
+    "name": "Apidex",
+    "image": "/uploads/products/apidex-77a454ac.jpg",
+    "slug": "apidex",
+    "localPath": "/home/runner/workspace/public/uploads/products/apidex-77a454ac.jpg",
+    "fileSize": 3212,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/35.jpg"
+  },
+  {
+    "id": "26857d3f-3245-4cdf-959c-4d06c42850c3",
+    "name": "Apidexol Elixir",
+    "image": "/uploads/products/apidexol-elixir-80d978fb.jpg",
+    "slug": "apidexol-elixir",
+    "localPath": "/home/runner/workspace/public/uploads/products/apidexol-elixir-80d978fb.jpg",
+    "fileSize": 5351,
+    "fullSizeUrl": null
+  },
+  {
+    "id": "8d08ace4-c783-4d43-b1ca-887f0a9f14d4",
+    "name": "Apiflox",
+    "image": "/uploads/products/apiflox-70a00684.jpg",
+    "slug": "apiflox",
+    "localPath": "/home/runner/workspace/public/uploads/products/apiflox-70a00684.jpg",
+    "fileSize": 3667,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/71.jpg"
+  },
+  {
+    "id": "0a1baa24-90e1-4749-a684-b40d14002558",
+    "name": "Apifrin",
+    "image": "/uploads/products/apifrin-e56833dc.jpg",
+    "slug": "apifrin",
+    "localPath": "/home/runner/workspace/public/uploads/products/apifrin-e56833dc.jpg",
+    "fileSize": 3820,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/79.jpg"
+  },
+  {
+    "id": "3e27afb6-666d-4797-a5dd-3eadb9b0816f",
+    "name": "Apigen",
+    "image": "/uploads/products/apigen-f1af34e1.jpg",
+    "slug": "apigen",
+    "localPath": "/home/runner/workspace/public/uploads/products/apigen-f1af34e1.jpg",
+    "fileSize": 3517,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/70.jpg"
+  },
+  {
+    "id": "ca3c34b5-c730-4954-94e6-9bab5621bb1e",
+    "name": "Apigen oint",
+    "image": "/uploads/products/apigen-oint-a2e9eb8f.jpg",
+    "slug": "apigen-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/apigen-oint-a2e9eb8f.jpg",
+    "fileSize": 3210,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/38.jpg"
+  },
+  {
+    "id": "fde75d5f-1f8e-4047-8c7d-dcd5114be218",
+    "name": "Apihist",
+    "image": "/uploads/products/apihist-5daece15.jpg",
+    "slug": "apihist",
+    "localPath": "/home/runner/workspace/public/uploads/products/apihist-5daece15.jpg",
+    "fileSize": 3299,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/80.jpg"
+  },
+  {
+    "id": "6b833b39-9d61-42f5-8fb5-cd124e7680cf",
+    "name": "Apillerg",
+    "image": "/uploads/products/apillerg-f2bab51c.jpg",
+    "slug": "apillerg",
+    "localPath": "/home/runner/workspace/public/uploads/products/apillerg-f2bab51c.jpg",
+    "fileSize": 3537,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/82.jpg"
+  },
+  {
+    "id": "63cd2bd0-3cd0-487e-a6cc-81d9b8fe75a6",
+    "name": "Apimol 0.25%",
+    "image": "/uploads/products/apimol-0-25--5ccfd339.jpg",
+    "slug": "apimol-0-25-",
+    "localPath": "/home/runner/workspace/public/uploads/products/apimol-0-25--5ccfd339.jpg",
+    "fileSize": 4482,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/65.jpg"
+  },
+  {
+    "id": "f3fea7b0-8baf-46d3-af46-a6970b58c6c7",
+    "name": "Apimol 0.5%",
+    "image": "/uploads/products/apimol-0-5--5ccfd339.jpg",
+    "slug": "apimol-0-5-",
+    "localPath": "/home/runner/workspace/public/uploads/products/apimol-0-5--5ccfd339.jpg",
+    "fileSize": 4482,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/65.jpg"
+  },
+  {
+    "id": "2b19f955-4f1f-4292-b62f-4839aa54e687",
+    "name": "Apisal Jet Kit Baby",
+    "image": "/uploads/products/apisal-jet-kit-baby-84bb2a64.jpg",
+    "slug": "apisal-jet-kit-baby",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-jet-kit-baby-84bb2a64.jpg",
+    "fileSize": 5618,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2024/03/apisal-jet-kit-baby.jpg"
+  },
+  {
+    "id": "ff58beea-41f4-4381-9805-7d3bd9fc095c",
+    "name": "Apisal Nasal Gel Carbomer 0.45%",
+    "image": "/uploads/products/apisal-nasal-gel-carbomer-0-45--6592e38b.jpg",
+    "slug": "apisal-nasal-gel-carbomer-0-45-",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-nasal-gel-carbomer-0-45--6592e38b.jpg",
+    "fileSize": 6631,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/03/apsail-gel.jpg"
+  },
+  {
+    "id": "a12717a1-5e17-407a-93e8-530bb83d5884",
+    "name": "Apisal eye drop",
+    "image": "/uploads/products/apisal-eye-drop-79adc255.jpg",
+    "slug": "apisal-eye-drop",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisal-eye-drop-79adc255.jpg",
+    "fileSize": 3331,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/54.jpg"
+  },
+  {
+    "id": "f87175e6-3577-4508-a692-181df8bd778d",
+    "name": "Apisopt",
+    "image": "/uploads/products/apisopt-8c2accf2.jpg",
+    "slug": "apisopt",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisopt-8c2accf2.jpg",
+    "fileSize": 3348,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/63.jpg"
+  },
+  {
+    "id": "12092c8e-c686-453b-be22-9e35de105bab",
+    "name": "Apisopt plus",
+    "image": "/uploads/products/apisopt-plus-a82b086e.jpg",
+    "slug": "apisopt-plus",
+    "localPath": "/home/runner/workspace/public/uploads/products/apisopt-plus-a82b086e.jpg",
+    "fileSize": 4018,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/64.jpg"
+  },
+  {
+    "id": "f1e62fc6-42d6-47a6-b28e-a918b21b1958",
+    "name": "Apixol",
+    "image": "/uploads/products/apixol-82f3d259.jpg",
+    "slug": "apixol",
+    "localPath": "/home/runner/workspace/public/uploads/products/apixol-82f3d259.jpg",
+    "fileSize": 3281,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/62.jpg"
+  },
+  {
+    "id": "6f476131-9fe8-4957-b105-9945e5bd5268",
+    "name": "Apizad",
+    "image": "/uploads/products/apizad-59a9843c.jpg",
+    "slug": "apizad",
+    "localPath": "/home/runner/workspace/public/uploads/products/apizad-59a9843c.jpg",
+    "fileSize": 3744,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/83.jpg"
+  },
+  {
+    "id": "ad198b19-9641-404e-abac-73bedc9c2a5e",
+    "name": "Apizolin-Z",
+    "image": "/uploads/products/apizolin-z-83e1b7f1.jpg",
+    "slug": "apizolin-z",
+    "localPath": "/home/runner/workspace/public/uploads/products/apizolin-z-83e1b7f1.jpg",
+    "fileSize": 3038,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/43.jpg"
+  },
+  {
+    "id": "fbff1cdb-a6f1-40a2-bea6-adcf7b4b2b11",
+    "name": "BECLOCORT Nasal Spray",
+    "image": "/uploads/products/beclocort-nasal-spray-cb812183.jpg",
+    "slug": "beclocort-nasal-spray",
+    "localPath": "/home/runner/workspace/public/uploads/products/beclocort-nasal-spray-cb812183.jpg",
+    "fileSize": 5032,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/29.jpg"
+  },
+  {
+    "id": "261c89a2-0592-42b9-9af9-29c453c33b01",
+    "name": "BRADO Plus eye drop",
+    "image": "/uploads/products/brado-plus-eye-drop-e548256d.webp",
+    "slug": "brado-plus-eye-drop",
+    "localPath": "/home/runner/workspace/public/uploads/products/brado-plus-eye-drop-e548256d.webp",
+    "fileSize": 1804,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2024/04/Brado-Plus-stand-poster.webp"
+  },
+  {
+    "id": "3208b3fb-6e4e-4746-a645-30f9622ce24d",
+    "name": "BRADO eye drops",
+    "image": "/uploads/products/brado-eye-drops-05f7b725.webp",
+    "slug": "brado-eye-drops",
+    "localPath": "/home/runner/workspace/public/uploads/products/brado-eye-drops-05f7b725.webp",
+    "fileSize": 1964,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2024/04/Brado-stand-poster.webp"
+  },
+  {
+    "id": "990b0810-ad43-4c47-bf0e-225d339180f2",
+    "name": "BURNO Skin Ointment",
+    "image": "/uploads/products/burno-skin-ointment-c75df491.jpg",
+    "slug": "burno-skin-ointment",
+    "localPath": "/home/runner/workspace/public/uploads/products/burno-skin-ointment-c75df491.jpg",
+    "fileSize": 6064,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/50.jpg"
+  },
+  {
+    "id": "e01db3c9-c2fe-4e45-8293-050ab689adbc",
+    "name": "Betafucin",
+    "image": "/uploads/products/betafucin-b76cde3a.jpg",
+    "slug": "betafucin",
+    "localPath": "/home/runner/workspace/public/uploads/products/betafucin-b76cde3a.jpg",
+    "fileSize": 4584,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/55.jpg"
+  },
+  {
+    "id": "b4523180-73bb-4cd6-a238-db20a067bb49",
+    "name": "Bitnoval Skin Ointment",
+    "image": "/uploads/products/bitnoval-skin-ointment-6ec729c1.jpg",
+    "slug": "bitnoval-skin-ointment",
+    "localPath": "/home/runner/workspace/public/uploads/products/bitnoval-skin-ointment-6ec729c1.jpg",
+    "fileSize": 4790,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/47.jpg"
+  },
+  {
+    "id": "a6d5bf74-7969-458b-bc76-e91008f2191e",
+    "name": "Castor Oil",
+    "image": "/uploads/products/castor-oil-f3f209a3.jpg",
+    "slug": "castor-oil",
+    "localPath": "/home/runner/workspace/public/uploads/products/castor-oil-f3f209a3.jpg",
+    "fileSize": 3982,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/7.jpg"
+  },
+  {
+    "id": "ed810d4c-8799-4d59-98ab-1822d08f6cbf",
+    "name": "Ciprocin",
+    "image": "/uploads/products/ciprocin-a5577a15.jpg",
+    "slug": "ciprocin",
+    "localPath": "/home/runner/workspace/public/uploads/products/ciprocin-a5577a15.jpg",
+    "fileSize": 3501,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/69.jpg"
+  },
+  {
+    "id": "b0234713-9a68-4edb-9f4e-8fa6c9f33a6d",
+    "name": "DEGAS",
+    "image": "/uploads/products/degas-17205f6a.jpg",
+    "slug": "degas",
+    "localPath": "/home/runner/workspace/public/uploads/products/degas-17205f6a.jpg",
+    "fileSize": 4648,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/9.jpg"
+  },
+  {
+    "id": "a60e85ae-b69a-48f3-9f72-7916a0334a4e",
+    "name": "Decozal drops 0.05% (Children)",
+    "image": "/uploads/products/decozal-drops-0-05---children--b8e6922a.jpg",
+    "slug": "decozal-drops-0-05---children-",
+    "localPath": "/home/runner/workspace/public/uploads/products/decozal-drops-0-05---children--b8e6922a.jpg",
+    "fileSize": 4183,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/58.jpg"
+  },
+  {
+    "id": "27016f96-17e8-4867-96c0-85cf3714c8d9",
+    "name": "Decozal nasal drops 0.1% (Adults)",
+    "image": "/uploads/products/decozal-nasal-drops-0-1---adults--c5a910ad.jpg",
+    "slug": "decozal-nasal-drops-0-1---adults-",
+    "localPath": "/home/runner/workspace/public/uploads/products/decozal-nasal-drops-0-1---adults--c5a910ad.jpg",
+    "fileSize": 4088,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/57.jpg"
+  },
+  {
+    "id": "5e6c7913-5050-4b7a-bafb-72bf3c588301",
+    "name": "Dermazol",
+    "image": "/uploads/products/dermazol-6333972f.jpg",
+    "slug": "dermazol",
+    "localPath": "/home/runner/workspace/public/uploads/products/dermazol-6333972f.jpg",
+    "fileSize": 4717,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/10.jpg"
+  },
+  {
+    "id": "324a62da-bc1d-47be-ad1a-6a465a5fc92d",
+    "name": "Dermocal",
+    "image": "/uploads/products/dermocal-ee23e932.jpg",
+    "slug": "dermocal",
+    "localPath": "/home/runner/workspace/public/uploads/products/dermocal-ee23e932.jpg",
+    "fileSize": 4915,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/dermacol.jpg"
+  },
+  {
+    "id": "c822bdfe-68b5-4cf4-8775-a985617bc3fd",
+    "name": "\"Dermofucin Skin Cream, Ointment & Gel\"",
+    "image": "/uploads/products/dermofucin-skin-cream--ointment---gel-78a2bc50.jpg",
+    "slug": "dermofucin-skin-cream--ointment---gel",
+    "localPath": "/home/runner/workspace/public/uploads/products/dermofucin-skin-cream--ointment---gel-78a2bc50.jpg",
+    "fileSize": 5094,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/42.jpg"
+  },
+  {
+    "id": "e72a7b87-c7d7-4338-a1af-dc91f5caf2d4",
+    "name": "Dermoquin",
+    "image": "/uploads/products/dermoquin-bc93ac8a.jpg",
+    "slug": "dermoquin",
+    "localPath": "/home/runner/workspace/public/uploads/products/dermoquin-bc93ac8a.jpg",
+    "fileSize": 4548,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/51.jpg"
+  },
+  {
+    "id": "1f8dd705-d915-48ae-bfdc-3d8f5530761f",
+    "name": "Dewax",
+    "image": "/uploads/products/dewax-1537fd9c.jpg",
+    "slug": "dewax",
+    "localPath": "/home/runner/workspace/public/uploads/products/dewax-1537fd9c.jpg",
+    "fileSize": 3434,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/56.jpg"
+  },
+  {
+    "id": "823b5298-6d73-4218-a62e-10df5f1a4703",
+    "name": "Dry Ear",
+    "image": "/uploads/products/dry-ear-16835814.jpg",
+    "slug": "dry-ear",
+    "localPath": "/home/runner/workspace/public/uploads/products/dry-ear-16835814.jpg",
+    "fileSize": 4432,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/11.jpg"
+  },
+  {
+    "id": "73997710-095a-408b-b845-970c35c3a09e",
+    "name": "Elisone Skin Cream",
+    "image": "/uploads/products/elisone-skin-cream-bb182d0d.jpg",
+    "slug": "elisone-skin-cream",
+    "localPath": "/home/runner/workspace/public/uploads/products/elisone-skin-cream-bb182d0d.jpg",
+    "fileSize": 6090,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/48.jpg"
+  },
+  {
+    "id": "7e4fc295-1856-4d83-a51f-8846305f43dc",
+    "name": "Erocin oint",
+    "image": "/uploads/products/erocin-oint-687af056.jpg",
+    "slug": "erocin-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/erocin-oint-687af056.jpg",
+    "fileSize": 2828,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/61.jpg"
+  },
+  {
+    "id": "08a26fbe-74be-4db2-8312-3be0b2dd562f",
+    "name": "Fencil",
+    "image": "/uploads/products/fencil-6cfc3769.jpg",
+    "slug": "fencil",
+    "localPath": "/home/runner/workspace/public/uploads/products/fencil-6cfc3769.jpg",
+    "fileSize": 5941,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/12.jpg"
+  },
+  {
+    "id": "5b739868-c96d-4c56-aadd-7e90640c3ee5",
+    "name": "Fluoron",
+    "image": "/uploads/products/fluoron-22735a82.jpg",
+    "slug": "fluoron",
+    "localPath": "/home/runner/workspace/public/uploads/products/fluoron-22735a82.jpg",
+    "fileSize": 3092,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/40.jpg"
+  },
+  {
+    "id": "6758eca3-a400-43de-afb1-f51048dd6c2f",
+    "name": "Gentadex",
+    "image": "/uploads/products/gentadex-637d8ff0.jpg",
+    "slug": "gentadex",
+    "localPath": "/home/runner/workspace/public/uploads/products/gentadex-637d8ff0.jpg",
+    "fileSize": 3276,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/66.jpg"
+  },
+  {
+    "id": "76cf7125-e9bb-4dea-b361-2e6031e5fedc",
+    "name": "HyderEye injection Pre-Filled syringe",
+    "image": "/uploads/products/hydereye-injection-pre-filled-syringe-45e4e353.jpg",
+    "slug": "hydereye-injection-pre-filled-syringe",
+    "localPath": "/home/runner/workspace/public/uploads/products/hydereye-injection-pre-filled-syringe-45e4e353.jpg",
+    "fileSize": 6263,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/04/hyder-eye-inj-e.jpg"
+  },
+  {
+    "id": "d5d25116-3c32-46b7-8f9e-1e2feaca628c",
+    "name": "HydrEye",
+    "image": "/uploads/products/hydreye-77dc2070.jpg",
+    "slug": "hydreye",
+    "localPath": "/home/runner/workspace/public/uploads/products/hydreye-77dc2070.jpg",
+    "fileSize": 6283,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/13.jpg"
+  },
+  {
+    "id": "4e8617ec-0c96-4a55-9e31-00b2df32c64a",
+    "name": "Hydrocort Skin Cream & Ointment",
+    "image": "/uploads/products/hydrocort-skin-cream---ointment-09e0440f.jpg",
+    "slug": "hydrocort-skin-cream---ointment",
+    "localPath": "/home/runner/workspace/public/uploads/products/hydrocort-skin-cream---ointment-09e0440f.jpg",
+    "fileSize": 5368,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/49.jpg"
+  },
+  {
+    "id": "4aa77309-2026-4ce0-839c-c021b7d32d89",
+    "name": "IVYLIX Cough Syrup",
+    "image": "/uploads/products/ivylix-cough-syrup-e762b0c7.jpg",
+    "slug": "ivylix-cough-syrup",
+    "localPath": "/home/runner/workspace/public/uploads/products/ivylix-cough-syrup-e762b0c7.jpg",
+    "fileSize": 6146,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/02/30.jpg"
+  },
+  {
+    "id": "1f8748ee-8f5b-41d9-9ee4-14dca7a7853a",
+    "name": "Imox",
+    "image": "/uploads/products/imox-42481e08.jpg",
+    "slug": "imox",
+    "localPath": "/home/runner/workspace/public/uploads/products/imox-42481e08.jpg",
+    "fileSize": 4343,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/68.jpg"
+  },
+  {
+    "id": "6a2b74bb-7c15-4dfa-b2b7-992d369b95d9",
+    "name": "Isocort Cream",
+    "image": "/uploads/products/isocort-cream-3b4881bd.jpg",
+    "slug": "isocort-cream",
+    "localPath": "/home/runner/workspace/public/uploads/products/isocort-cream-3b4881bd.jpg",
+    "fileSize": 5237,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/41.jpg"
+  },
+  {
+    "id": "99dd1eba-f4dc-4d27-9f7c-dceb8e0b8226",
+    "name": "Isotears",
+    "image": "/uploads/products/isotears-401fe28d.jpg",
+    "slug": "isotears",
+    "localPath": "/home/runner/workspace/public/uploads/products/isotears-401fe28d.jpg",
+    "fileSize": 4750,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/14.jpg"
+  },
+  {
+    "id": "bb88b465-c45c-443c-9451-84713e6a59fa",
+    "name": "Kofeez antitussive Syrup",
+    "image": "/uploads/products/kofeez-antitussive-syrup-a8e17947.jpg",
+    "slug": "kofeez-antitussive-syrup",
+    "localPath": "/home/runner/workspace/public/uploads/products/kofeez-antitussive-syrup-a8e17947.jpg",
+    "fileSize": 6351,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/21.jpg"
+  },
+  {
+    "id": "087429f3-625f-4f7e-b30a-91495638ff39",
+    "name": "Lindacin",
+    "image": "/uploads/products/lindacin-ea7e00e1.jpg",
+    "slug": "lindacin",
+    "localPath": "/home/runner/workspace/public/uploads/products/lindacin-ea7e00e1.jpg",
+    "fileSize": 5023,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/23.jpg"
+  },
+  {
+    "id": "02897a84-9f4e-44fc-9019-39ac9d0b2b6f",
+    "name": "Loprost",
+    "image": "/uploads/products/loprost-499c0d42.jpg",
+    "slug": "loprost",
+    "localPath": "/home/runner/workspace/public/uploads/products/loprost-499c0d42.jpg",
+    "fileSize": 4035,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/86.jpg"
+  },
+  {
+    "id": "1a6390d3-3398-460d-95f8-78d59f1b57cf",
+    "name": "Loprostan",
+    "image": "/uploads/products/loprostan-092322e2.jpg",
+    "slug": "loprostan",
+    "localPath": "/home/runner/workspace/public/uploads/products/loprostan-092322e2.jpg",
+    "fileSize": 8093,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/loprostant.jpg"
+  },
+  {
+    "id": "5bae9e66-45ff-4e3f-9a13-7c524a279d8b",
+    "name": "Mojo Men Sildenafil Oral Gel",
+    "image": "/uploads/products/mojo-men-sildenafil-oral-gel-a318a77d.jpg",
+    "slug": "mojo-men-sildenafil-oral-gel",
+    "localPath": "/home/runner/workspace/public/uploads/products/mojo-men-sildenafil-oral-gel-a318a77d.jpg",
+    "fileSize": 6472,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/03/mojo.jpg"
+  },
+  {
+    "id": "cacecc33-95a3-40e3-b36c-fb8c777de9cd",
+    "name": "Mucol Syrup",
+    "image": "/uploads/products/mucol-syrup-e2d5b8bf.jpg",
+    "slug": "mucol-syrup",
+    "localPath": "/home/runner/workspace/public/uploads/products/mucol-syrup-e2d5b8bf.jpg",
+    "fileSize": 6259,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/muco.jpg"
+  },
+  {
+    "id": "81edd23c-407e-46bf-9d52-f5fcfda68925",
+    "name": "Mycoderm",
+    "image": "/uploads/products/mycoderm-23600eec.jpg",
+    "slug": "mycoderm",
+    "localPath": "/home/runner/workspace/public/uploads/products/mycoderm-23600eec.jpg",
+    "fileSize": 5186,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/44.jpg"
+  },
+  {
+    "id": "93839343-33f6-4541-8a13-cde0b1694703",
+    "name": "Mycoderm-V",
+    "image": "/uploads/products/mycoderm-v-20d93fd5.jpg",
+    "slug": "mycoderm-v",
+    "localPath": "/home/runner/workspace/public/uploads/products/mycoderm-v-20d93fd5.jpg",
+    "fileSize": 7188,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/45.jpg"
+  },
+  {
+    "id": "2afd3e72-f46b-4723-8f74-361c6f5c9db5",
+    "name": "Mycosat",
+    "image": "/uploads/products/mycosat-546fcc1f.jpg",
+    "slug": "mycosat",
+    "localPath": "/home/runner/workspace/public/uploads/products/mycosat-546fcc1f.jpg",
+    "fileSize": 5049,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/24.jpg"
+  },
+  {
+    "id": "65c1f6fe-e2b1-4962-84bd-cf3299345a02",
+    "name": "Neodex",
+    "image": "/uploads/products/neodex-cfdafe16.jpg",
+    "slug": "neodex",
+    "localPath": "/home/runner/workspace/public/uploads/products/neodex-cfdafe16.jpg",
+    "fileSize": 3715,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/67.jpg"
+  },
+  {
+    "id": "9b34c825-0d43-4381-b5a4-1c827cf18b37",
+    "name": "Neopred-P",
+    "image": "/uploads/products/neopred-p-a38358ba.jpg",
+    "slug": "neopred-p",
+    "localPath": "/home/runner/workspace/public/uploads/products/neopred-p-a38358ba.jpg",
+    "fileSize": 3507,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/75.jpg"
+  },
+  {
+    "id": "a8036c6a-0f78-4ae6-b764-f64ceabcace9",
+    "name": "Opticyclin oint",
+    "image": "/uploads/products/opticyclin-oint-4942e770.jpg",
+    "slug": "opticyclin-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/opticyclin-oint-4942e770.jpg",
+    "fileSize": 4558,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/87.jpg"
+  },
+  {
+    "id": "0ff1125b-c1bd-4703-80ad-49e1b5cd4190",
+    "name": "Optiflox",
+    "image": "/uploads/products/optiflox-92da1928.jpg",
+    "slug": "optiflox",
+    "localPath": "/home/runner/workspace/public/uploads/products/optiflox-92da1928.jpg",
+    "fileSize": 2970,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/76.jpg"
+  },
+  {
+    "id": "22dbadc2-8d07-4f26-ad38-ea8e1ce6c863",
+    "name": "Optifucin",
+    "image": "/uploads/products/optifucin-71e6bd96.jpg",
+    "slug": "optifucin",
+    "localPath": "/home/runner/workspace/public/uploads/products/optifucin-71e6bd96.jpg",
+    "fileSize": 4434,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/74.jpg"
+  },
+  {
+    "id": "ee9e7d97-87e2-4858-88e4-26fc793dad30",
+    "name": "Otocol",
+    "image": "/uploads/products/otocol-f474d28f.jpg",
+    "slug": "otocol",
+    "localPath": "/home/runner/workspace/public/uploads/products/otocol-f474d28f.jpg",
+    "fileSize": 3752,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/59.jpg"
+  },
+  {
+    "id": "807a17a2-7a4a-4c42-b789-590f924a9bed",
+    "name": "Otozol",
+    "image": "/uploads/products/otozol-8ff84906.jpg",
+    "slug": "otozol",
+    "localPath": "/home/runner/workspace/public/uploads/products/otozol-8ff84906.jpg",
+    "fileSize": 3521,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/60.jpg"
+  },
+  {
+    "id": "0bc2ba1a-a024-48fc-a278-7442e8bf3bf1",
+    "name": "Pentolate",
+    "image": "/uploads/products/pentolate-48181d5f.jpg",
+    "slug": "pentolate",
+    "localPath": "/home/runner/workspace/public/uploads/products/pentolate-48181d5f.jpg",
+    "fileSize": 3224,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/39.jpg"
+  },
+  {
+    "id": "0e18b531-630b-4a49-a1c8-f620a77bbb16",
+    "name": "Phenicol",
+    "image": "/uploads/products/phenicol-61dc09c4.jpg",
+    "slug": "phenicol",
+    "localPath": "/home/runner/workspace/public/uploads/products/phenicol-61dc09c4.jpg",
+    "fileSize": 3254,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/73.jpg"
+  },
+  {
+    "id": "1a039065-ba43-479a-a2c8-5bf751967f0d",
+    "name": "Phenicol oint",
+    "image": "/uploads/products/phenicol-oint-973b86a9.jpg",
+    "slug": "phenicol-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/phenicol-oint-973b86a9.jpg",
+    "fileSize": 3032,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/36.jpg"
+  },
+  {
+    "id": "4ca4f596-c22a-4513-b0f7-1eeb25c668b9",
+    "name": "Phenidex",
+    "image": "/uploads/products/phenidex-4d6f9ef2.jpg",
+    "slug": "phenidex",
+    "localPath": "/home/runner/workspace/public/uploads/products/phenidex-4d6f9ef2.jpg",
+    "fileSize": 3483,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/72.jpg"
+  },
+  {
+    "id": "e6052afa-c21c-498c-8414-61f2cc88ad0f",
+    "name": "Phenidexoline",
+    "image": "/uploads/products/phenidexoline-2d84fed1.jpg",
+    "slug": "phenidexoline",
+    "localPath": "/home/runner/workspace/public/uploads/products/phenidexoline-2d84fed1.jpg",
+    "fileSize": 7677,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/phenedeline.jpg"
+  },
+  {
+    "id": "5b93a473-635f-45e1-913a-7731f0864048",
+    "name": "Polytears Eye Gel",
+    "image": "/uploads/products/polytears-eye-gel-0f881590.jpg",
+    "slug": "polytears-eye-gel",
+    "localPath": "/home/runner/workspace/public/uploads/products/polytears-eye-gel-0f881590.jpg",
+    "fileSize": 9830,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/02/polytears-2.jpg"
+  },
+  {
+    "id": "132125bd-d6bf-4cc8-9afb-692d38a87e69",
+    "name": "Prolyte",
+    "image": "/uploads/products/prolyte-7f8141f7.jpg",
+    "slug": "prolyte",
+    "localPath": "/home/runner/workspace/public/uploads/products/prolyte-7f8141f7.jpg",
+    "fileSize": 9117,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/07/prolyte-logo-88.jpg"
+  },
+  {
+    "id": "9fc95cac-b3d6-4e11-b755-bbd1c34a411f",
+    "name": "RHINOMAX",
+    "image": "/uploads/products/rhinomax-ac75291f.jpg",
+    "slug": "rhinomax",
+    "localPath": "/home/runner/workspace/public/uploads/products/rhinomax-ac75291f.jpg",
+    "fileSize": 3791,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/52.jpg"
+  },
+  {
+    "id": "256919f0-7b02-4b6b-943d-aaa05b8f6ada",
+    "name": "Reelac Eye Drops",
+    "image": "/uploads/products/reelac-eye-drops-25f6490d.webp",
+    "slug": "reelac-eye-drops",
+    "localPath": "/home/runner/workspace/public/uploads/products/reelac-eye-drops-25f6490d.webp",
+    "fileSize": 1798,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2024/04/Reelac-stand-poster.webp"
+  },
+  {
+    "id": "266ff898-1f0e-4e99-b6a4-37b612664b17",
+    "name": "Sinocort",
+    "image": "/uploads/products/sinocort-e0a02318.jpg",
+    "slug": "sinocort",
+    "localPath": "/home/runner/workspace/public/uploads/products/sinocort-e0a02318.jpg",
+    "fileSize": 4721,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/Sinocorts.png.jpg"
+  },
+  {
+    "id": "9a215225-4839-4e7e-8516-b1333f47b286",
+    "name": "Tobracin",
+    "image": "/uploads/products/tobracin-b9801915.jpg",
+    "slug": "tobracin",
+    "localPath": "/home/runner/workspace/public/uploads/products/tobracin-b9801915.jpg",
+    "fileSize": 4469,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/77.jpg"
+  },
+  {
+    "id": "df58a6c9-ffcb-49fa-87ac-e944d04f1239",
+    "name": "Tobracin oint",
+    "image": "/uploads/products/tobracin-oint-a9d93316.jpg",
+    "slug": "tobracin-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/tobracin-oint-a9d93316.jpg",
+    "fileSize": 4358,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/37.jpg"
+  },
+  {
+    "id": "08ad4739-af75-422e-9ca2-195dc2752e28",
+    "name": "Tobrason",
+    "image": "/uploads/products/tobrason-73c41551.jpg",
+    "slug": "tobrason",
+    "localPath": "/home/runner/workspace/public/uploads/products/tobrason-73c41551.jpg",
+    "fileSize": 4155,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/78.jpg"
+  },
+  {
+    "id": "bee3a5c6-152d-4ff6-8236-eb1d8d85695a",
+    "name": "Tobrason oint",
+    "image": "/uploads/products/tobrason-oint-a434fb9b.jpg",
+    "slug": "tobrason-oint",
+    "localPath": "/home/runner/workspace/public/uploads/products/tobrason-oint-a434fb9b.jpg",
+    "fileSize": 7386,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/tobrason-oint.jpg"
+  },
+  {
+    "id": "b597d8ae-e72f-44aa-92aa-4ffe503839d7",
+    "name": "Turbosil Topical Spray",
+    "image": "/uploads/products/turbosil-topical-spray-e22da561.jpg",
+    "slug": "turbosil-topical-spray",
+    "localPath": "/home/runner/workspace/public/uploads/products/turbosil-topical-spray-e22da561.jpg",
+    "fileSize": 5266,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/46.jpg"
+  },
+  {
+    "id": "ba91b1e6-f1b9-42e1-b682-c5016cb00f07",
+    "name": "Vapicil",
+    "image": "/uploads/products/vapicil-7f31d3cc.jpg",
+    "slug": "vapicil",
+    "localPath": "/home/runner/workspace/public/uploads/products/vapicil-7f31d3cc.jpg",
+    "fileSize": 4256,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/27.jpg"
+  },
+  {
+    "id": "70ef2086-168b-4442-8df2-3d1180091bda",
+    "name": "Viper Topical Spray",
+    "image": "/uploads/products/viper-topical-spray-fa8cbfaf.jpg",
+    "slug": "viper-topical-spray",
+    "localPath": "/home/runner/workspace/public/uploads/products/viper-topical-spray-fa8cbfaf.jpg",
+    "fileSize": 3537,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/03/viber-.jpg"
+  },
+  {
+    "id": "52e24116-4222-4b17-a6e9-ed02799eb8a5",
+    "name": "Zalastin",
+    "image": "/uploads/products/zalastin-346a91fc.jpg",
+    "slug": "zalastin",
+    "localPath": "/home/runner/workspace/public/uploads/products/zalastin-346a91fc.jpg",
+    "fileSize": 3981,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2022/01/53.jpg"
+  },
+  {
+    "id": "f1262497-7df0-4be2-bc24-8fb6a781bcbb",
+    "name": "Zero Sugar Sachet",
+    "image": "/uploads/products/zero-sugar-sachet-57fe8530.jpg",
+    "slug": "zero-sugar-sachet",
+    "localPath": "/home/runner/workspace/public/uploads/products/zero-sugar-sachet-57fe8530.jpg",
+    "fileSize": 6285,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/08/zero-sugar.jpg"
+  },
+  {
+    "id": "7f3b8e61-74cb-4c3b-9445-d2de4093bfb3",
+    "name": "i ViVA PLUS",
+    "image": "/uploads/products/i-viva-plus-627e4745.jpg",
+    "slug": "i-viva-plus",
+    "localPath": "/home/runner/workspace/public/uploads/products/i-viva-plus-627e4745.jpg",
+    "fileSize": 7327,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2023/03/iviva-s-1.jpg"
+  },
+  {
+    "id": "afde9025-6ddc-45b6-8a15-9e87a114e275",
+    "name": "iPAT",
+    "image": "/uploads/products/ipat-adc24672.jpg",
+    "slug": "ipat",
+    "localPath": "/home/runner/workspace/public/uploads/products/ipat-adc24672.jpg",
+    "fileSize": 3079,
+    "fullSizeUrl": "https://ammanpharma.com/wp-content/uploads/2021/12/i-pat.jpg"
+  }
+]

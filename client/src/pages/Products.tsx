@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Search,
@@ -265,11 +266,21 @@ function ProductDetailModal({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0" data-testid="dialog-product-detail">
+        <DialogTitle className="sr-only">{isAr ? product.nameAr : product.nameEn}</DialogTitle>
         <div className="p-6">
           <div className="flex flex-col md:flex-row gap-6">
             <div className="md:w-2/5 flex-shrink-0">
-              <div className="aspect-square rounded-xl bg-gradient-to-br from-primary/5 to-primary/15 flex items-center justify-center relative">
-                <Icon className="h-16 w-16 text-primary/30" />
+              <div className="aspect-square rounded-xl bg-gradient-to-br from-primary/5 to-primary/15 flex items-center justify-center relative overflow-hidden">
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={isAr ? product.nameAr : product.nameEn}
+                    className="w-full h-full object-contain p-4"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                  />
+                ) : (
+                  <Icon className="h-16 w-16 text-primary/30" />
+                )}
                 {hasDiscount && isActive && (
                   <Badge className="absolute top-3 end-3 bg-green-600 text-white gap-0.5">
                     <Percent className="h-3 w-3" />{product.discountPercent}% {isAr ? "خصم" : "OFF"}
@@ -715,8 +726,18 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                     data-testid={`card-product-${product.id}`}
                     onClick={() => setSelectedProduct(product)}
                   >
-                    <div className={`aspect-[4/3] bg-gradient-to-br from-primary/5 via-primary/8 to-primary/15 flex items-center justify-center relative ${isOutOfStock ? "opacity-60" : ""}`}>
-                      <Icon className="h-12 w-12 text-primary/25 group-hover:text-primary/40 transition-colors duration-300" />
+                    <div className={`aspect-[4/3] bg-gradient-to-br from-primary/5 via-primary/8 to-primary/15 flex items-center justify-center relative overflow-hidden ${isOutOfStock ? "opacity-60" : ""}`}>
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={isAr ? product.nameAr : product.nameEn}
+                          className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                          data-testid={`img-product-${product.id}`}
+                        />
+                      ) : (
+                        <Icon className="h-12 w-12 text-primary/25 group-hover:text-primary/40 transition-colors duration-300" />
+                      )}
                       {hasDiscount && isActive && (
                         <Badge className="absolute top-3 end-3 bg-green-600 text-white gap-0.5 text-xs shadow-sm" data-testid={`badge-discount-${product.id}`}>
                           <Percent className="h-3 w-3" />{product.discountPercent}% {isAr ? "خصم" : "OFF"}

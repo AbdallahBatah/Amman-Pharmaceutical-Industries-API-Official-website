@@ -39,9 +39,9 @@ shared/
 
 ## Database Tables
 - **users** - Auth (varchar id, username, password, role: super_admin/editor/shop_manager)
-- **products** - 35 pharmaceutical products with EN/AR names, categories, descriptions, detailsEn/detailsAr (rich HTML), price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields (seoTitle, seoDescription, focusKeyword, imageAlt)
+- **products** - 116 real pharmaceutical products scraped from ammanpharma.com. EN/AR names, categories, descriptions, detailsEn/detailsAr (rich HTML), price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields. Full-resolution product images (1600x1600px) at /uploads/products/. isForSale flag distinguishes shop items (34) from catalog-only (82).
 - **product_categories** - Many-to-many join table (productId, categoryId) for multi-category assignment
-- **news_articles** - Company news with EN/AR titles, summaries, content
+- **news_articles** - 35 company news articles scraped from ammanpharma.com with EN/AR titles, real content excerpts as summaries, and local images at /uploads/news/
 - **leaders** - Executive leadership team with EN/AR bios and qualifications
 - **contact_messages** - Contact form submissions
 - **safety_reports** - Pharmacovigilance adverse event reports
@@ -68,7 +68,7 @@ Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons 
 - Deep Maroon/Burgundy (#8B1A3A) primary color from API branding
 - Responsive design across all breakpoints
 - Animated stat counters on homepage
-- Product catalog with category pill filters, search, prices, Add to Cart, product detail modal with rich HTML descriptions (DOMPurify-sanitized), and Gemini AI Product Assistant chat
+- Product catalog with category pill filters, search, prices, Add to Cart, product detail modal with rich HTML descriptions (DOMPurify-sanitized), and Gemini AI Product Assistant chat. Product grid and detail dialogs display real 1600x1600px product images from /uploads/products/
 - AI-powered smart search: Gemini translates Arabic queries and maps semantic intent to products/categories (POST /api/search/smart); debounced with AbortController; bilingual info banner; falls back to AI only when basic text match finds no results
 - Rich Text Editor (react-quill-new) in admin for product details (detailsEn/detailsAr HTML fields); React aliased in vite.config.ts to prevent duplicate React
 - Shopping cart with localStorage persistence (React context)
