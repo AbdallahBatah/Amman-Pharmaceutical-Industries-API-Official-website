@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
@@ -136,7 +137,7 @@ export default function CorporateResponsibility() {
                 </p>
 
                 {pillar.cta && (
-                  <Link href="/safety">
+                  <Link href={localePath("safety", lang)}>
                     <Button variant="outline" size="sm" className="gap-1.5" data-testid="button-csr-pv-link">
                       {lang === "en" ? "Learn more about our Pharmacovigilance system" : "تعرف على نظام اليقظة الدوائية لدينا"}
                       <ArrowRight className="h-3.5 w-3.5" />

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, UrlLangSync } from "@/lib/i18n";
 import { CartProvider } from "@/lib/cart";
 import Layout from "@/components/layout/Layout";
 import Home from "@/pages/Home";
@@ -56,30 +56,60 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Layout>
+      <UrlLangSync />
       <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/about" component={About} />
-        <Route path="/strategy" component={Strategy} />
-        <Route path="/leadership" component={Leadership} />
-        <Route path="/board-of-directors" component={BoardOfDirectors} />
-        <Route path="/journey" component={Journey} />
-        <Route path="/facilities" component={Facilities} />
-        <Route path="/quality" component={Quality} />
-        <Route path="/markets" component={Markets} />
-        <Route path="/cmo" component={CMO} />
-        <Route path="/business-development" component={BusinessDev} />
-        <Route path="/partnerships" component={Partnerships} />
-        <Route path="/news/:id" component={NewsDetail} />
-        <Route path="/news" component={News} />
-        <Route path="/products" component={Products} />
-        <Route path="/shop">{() => <Products mode="shop" />}</Route>
-        <Route path="/contact" component={Contact} />
-        <Route path="/careers" component={Careers} />
-        <Route path="/safety" component={Safety} />
-        <Route path="/corporate-responsibility" component={CorporateResponsibility} />
-        <Route path="/cart" component={Cart} />
-        <Route path="/checkout" component={Checkout} />
-        <Route path="/thank-you/:orderId" component={ThankYou} />
+        <Route path="/" component={() => { useEffect(() => { window.location.replace("/en"); }, []); return null; }} />
+
+        {/* English routes */}
+        <Route path="/en" component={Home} />
+        <Route path="/en/about" component={About} />
+        <Route path="/en/strategy" component={Strategy} />
+        <Route path="/en/leadership" component={Leadership} />
+        <Route path="/en/board-of-directors" component={BoardOfDirectors} />
+        <Route path="/en/journey" component={Journey} />
+        <Route path="/en/facilities" component={Facilities} />
+        <Route path="/en/quality" component={Quality} />
+        <Route path="/en/markets" component={Markets} />
+        <Route path="/en/cmo" component={CMO} />
+        <Route path="/en/business-development" component={BusinessDev} />
+        <Route path="/en/partnerships" component={Partnerships} />
+        <Route path="/en/news/:id" component={NewsDetail} />
+        <Route path="/en/news" component={News} />
+        <Route path="/en/products" component={Products} />
+        <Route path="/en/shop">{() => <Products mode="shop" />}</Route>
+        <Route path="/en/contact" component={Contact} />
+        <Route path="/en/careers" component={Careers} />
+        <Route path="/en/safety" component={Safety} />
+        <Route path="/en/corporate-responsibility" component={CorporateResponsibility} />
+        <Route path="/en/cart" component={Cart} />
+        <Route path="/en/checkout" component={Checkout} />
+        <Route path="/en/thank-you/:orderId" component={ThankYou} />
+
+        {/* Arabic routes */}
+        <Route path="/ar" component={Home} />
+        <Route path="/ar/عن-الشركة" component={About} />
+        <Route path="/ar/الاستراتيجية" component={Strategy} />
+        <Route path="/ar/القيادة-التنفيذية" component={Leadership} />
+        <Route path="/ar/مجلس-الإدارة" component={BoardOfDirectors} />
+        <Route path="/ar/مسيرتنا" component={Journey} />
+        <Route path="/ar/مرافق-الإنتاج" component={Facilities} />
+        <Route path="/ar/شهادات-الجودة" component={Quality} />
+        <Route path="/ar/أسواقنا" component={Markets} />
+        <Route path="/ar/خدمات-التصنيع-التعاقدي" component={CMO} />
+        <Route path="/ar/تطوير-الأعمال" component={BusinessDev} />
+        <Route path="/ar/الشراكات" component={Partnerships} />
+        <Route path="/ar/الأخبار/:id" component={NewsDetail} />
+        <Route path="/ar/الأخبار" component={News} />
+        <Route path="/ar/المنتجات" component={Products} />
+        <Route path="/ar/المتجر">{() => <Products mode="shop" />}</Route>
+        <Route path="/ar/اتصل-بنا" component={Contact} />
+        <Route path="/ar/انضم-إلينا" component={Careers} />
+        <Route path="/ar/اليقظة-الدوائية" component={Safety} />
+        <Route path="/ar/المسؤولية-المجتمعية" component={CorporateResponsibility} />
+        <Route path="/ar/عربة-التسوق" component={Cart} />
+        <Route path="/ar/الدفع" component={Checkout} />
+        <Route path="/ar/شكراً/:orderId" component={ThankYou} />
+
         <Route component={NotFound} />
       </Switch>
     </Layout>

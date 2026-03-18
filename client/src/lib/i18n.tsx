@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { useLocation } from "wouter";
+import { getLangFromPath } from "./routes";
 
 type Language = "en" | "ar";
 
@@ -128,7 +130,8 @@ const I18nContext = createContext<I18nContextType | null>(null);
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("lang") as Language) || "en";
+      const path = window.location.pathname;
+      return getLangFromPath(path);
     }
     return "en";
   });
@@ -163,4 +166,16 @@ export function useI18n() {
   const ctx = useContext(I18nContext);
   if (!ctx) throw new Error("useI18n must be used within I18nProvider");
   return ctx;
+}
+
+export function UrlLangSync() {
+  const { setLang } = useI18n();
+  const [location] = useLocation();
+
+  useEffect(() => {
+    const detected = getLangFromPath(location);
+    setLang(detected);
+  }, [location, setLang]);
+
+  return null;
 }

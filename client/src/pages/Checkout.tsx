@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { useLocation } from "wouter";
@@ -59,6 +60,7 @@ export default function Checkout() {
   const isAr = lang === "ar";
   const { items, getSubtotal, clearCart } = useCart();
   const [, setLocation] = useLocation();
+  const productsHref = localePath("products", lang);
   const { toast } = useToast();
 
   const [firstName, setFirstName] = useState("");
@@ -162,7 +164,7 @@ export default function Checkout() {
     onSuccess: async (res) => {
       const data = await res.json();
       clearCart();
-      setLocation(`/thank-you/${data.orderId}`);
+      setLocation(localePath("thank-you", lang, data.orderId));
     },
     onError: (err: Error) => {
       toast({ title: isAr ? "خطأ" : "Error", description: err.message, variant: "destructive" });
@@ -180,7 +182,7 @@ export default function Checkout() {
         <SEOHead title={isAr ? "الدفع" : "Checkout"} description="Complete your order." noIndex />
         <PageHero title={isAr ? "الدفع" : "Checkout"} subtitle={isAr ? "سلتك فارغة" : "Your cart is empty"} />
         <section className="py-20 text-center">
-          <Button onClick={() => setLocation("/products")} data-testid="button-back-products">
+          <Button onClick={() => setLocation(productsHref)} data-testid="button-back-products">
             {isAr ? "تصفح المنتجات" : "Browse Products"}
           </Button>
         </section>

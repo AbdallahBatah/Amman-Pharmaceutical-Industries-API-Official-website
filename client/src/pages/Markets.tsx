@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import WorldMap from "@/components/WorldMap";
@@ -298,7 +299,7 @@ export default function Markets() {
               : "نحن دائماً منفتحون على توسيع شبكتنا العالمية. تواصل مع فريق تطوير الأعمال لدينا لاستكشاف فرص الشراكة في منطقتك."}
           </p>
           <a
-            href="/contact"
+            href={localePath("contact", lang)}
             className="inline-flex items-center gap-2 bg-white text-primary font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
             data-testid="link-markets-contact"
           >

@@ -15,8 +15,9 @@ Professional bilingual (English/Arabic) enterprise website for Amman Pharmaceuti
 ## Architecture
 ```
 client/src/
-  App.tsx              - Main app with public/admin route split
-  lib/i18n.tsx         - Bilingual translation system
+  App.tsx              - Main app with public/admin route split; all routes language-prefixed (/en/..., /ar/...)
+  lib/i18n.tsx         - Bilingual translation system; UrlLangSync component syncs lang from URL
+  lib/routes.ts        - ROUTE_SLUGS map, localePath(), switchLangPath(), getLangFromPath() helpers
   components/layout/   - Header, Footer, Layout components
   components/admin/    - AdminLayout.tsx (sidebar + auth guard)
   components/ui/       - shadcn components + PageHero, StatCounter
@@ -62,6 +63,18 @@ Home, About, Strategy, Leadership, Board of Directors, Corporate Responsibility,
 
 ### Admin Dashboard (/admin/*)
 Login, Dashboard, Orders (CRUD + trash + CSV export), Customers (CRUD), Coupons (CRUD + active toggle), Invoices (PDF generation), Shipping (zone/method/pricing management), Products (CRUD + bulk import/export), Categories (CRUD with hierarchy + SEO), News (CRUD), Contact Messages, Safety Reports, Job Applications, Reports (analytics), Settings, Status (system health), Users (super_admin only)
+
+## URL Structure (Language-Prefixed Routes)
+All public pages use language-prefixed URLs:
+- English: `/en/page-name` (e.g., `/en/about`, `/en/news/article-slug`, `/en/products`)
+- Arabic: `/ar/اسم-الصفحة` (e.g., `/ar/عن-الشركة`, `/ar/الأخبار/عنوان-المقال`, `/ar/المنتجات`)
+- Root `/` redirects to `/en`
+- Admin routes remain unprefixed: `/admin/...`
+- `client/src/lib/routes.ts` contains the ROUTE_SLUGS map and helper functions:
+  - `localePath(enSlug, lang, trailing?)` — generate localized path
+  - `switchLangPath(currentPath, newLang)` — convert URL between languages
+  - `getLangFromPath(path)` — extract lang from URL prefix
+- Language toggle in Header navigates to the equivalent page in the other language
 
 ## Key Features
 - Full bilingual support (English LTR / Arabic RTL)

@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { SiInstagram, SiLinkedin, SiX, SiFacebook } from "react-icons/si";
 import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
@@ -14,6 +15,10 @@ const socialLinks = [
 export default function Footer() {
   const { t, lang } = useI18n();
   const year = new Date().getFullYear();
+
+  function p(slug: string) {
+    return localePath(slug, lang);
+  }
 
   return (
     <footer className="bg-[hsl(348,70%,12%)] text-white" data-testid="footer">
@@ -52,16 +57,16 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { key: "nav.about", path: "/about" },
-                { key: "nav.strategy", path: "/strategy" },
-                { key: "nav.leadership", path: "/leadership" },
-                { key: "nav.board", path: "/board-of-directors" },
-                { key: "nav.csr", path: "/corporate-responsibility" },
-                { key: "nav.journey", path: "/journey" },
+                { key: "nav.about",     slug: "about" },
+                { key: "nav.strategy",  slug: "strategy" },
+                { key: "nav.leadership", slug: "leadership" },
+                { key: "nav.board",     slug: "board-of-directors" },
+                { key: "nav.csr",       slug: "corporate-responsibility" },
+                { key: "nav.journey",   slug: "journey" },
               ].map((item) => (
-                <li key={item.path}>
-                  <Link href={item.path}>
-                    <span className="text-sm text-white/60 transition-colors cursor-pointer" data-testid={`footer-link-${item.path.slice(1)}`}>
+                <li key={item.slug}>
+                  <Link href={p(item.slug)}>
+                    <span className="text-sm text-white/60 transition-colors cursor-pointer hover:text-white/90" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>
@@ -76,16 +81,16 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { key: "nav.facilities", path: "/facilities" },
-                { key: "nav.quality", path: "/quality" },
-                { key: "nav.markets", path: "/markets" },
-                { key: "nav.products", path: "/products" },
-                { key: "nav.shop", path: "/shop" },
-                { key: "nav.safety", path: "/safety" },
+                { key: "nav.facilities", slug: "facilities" },
+                { key: "nav.quality",    slug: "quality" },
+                { key: "nav.markets",    slug: "markets" },
+                { key: "nav.products",   slug: "products" },
+                { key: "nav.shop",       slug: "shop" },
+                { key: "nav.safety",     slug: "safety" },
               ].map((item) => (
-                <li key={item.path}>
-                  <Link href={item.path}>
-                    <span className="text-sm text-white/60 transition-colors cursor-pointer" data-testid={`footer-link-${item.path.slice(1)}`}>
+                <li key={item.slug}>
+                  <Link href={p(item.slug)}>
+                    <span className="text-sm text-white/60 transition-colors cursor-pointer hover:text-white/90" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>

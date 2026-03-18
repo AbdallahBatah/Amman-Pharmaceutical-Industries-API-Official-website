@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,11 @@ const categories = [
 export default function Home() {
   const { t, lang } = useI18n();
   const ArrowIcon = lang === "ar" ? ArrowLeft : ArrowRight;
+  function p(slug: string) { return localePath(slug, lang); }
+  function articleHref(article: NewsArticle) {
+    if (lang === "ar") return localePath("news", "ar", encodeURIComponent(article.slugAr || String(article.id)));
+    return localePath("news", "en", article.slugEn || String(article.id));
+  }
 
   const { data: news } = useQuery<NewsArticle[]>({
     queryKey: ["/api/news"],
@@ -86,13 +92,13 @@ export default function Home() {
               {t("hero.subtitle")}
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link href="/products">
+              <Link href={p("products")}>
                 <Button size="lg" className="gap-2 bg-white text-[hsl(348,70%,20%)] font-semibold" data-testid="button-hero-products">
                   {t("hero.cta")}
                   <ArrowIcon className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/about">
+              <Link href={p("about")}>
                 <Button size="lg" variant="outline" className="gap-2 border-white/30 text-white bg-white/10" data-testid="button-hero-about">
                   {t("hero.cta2")}
                 </Button>
@@ -129,7 +135,7 @@ export default function Home() {
               <p className="text-muted-foreground leading-relaxed mb-8">
                 {t("about.desc2")}
               </p>
-              <Link href="/about">
+              <Link href={p("about")}>
                 <Button variant="outline" className="gap-2" data-testid="button-about-more">
                   {t("readMore")}
                   <ArrowIcon className="h-4 w-4" />
@@ -178,7 +184,7 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
             {categories.map((cat) => (
-              <Link key={cat.key} href={`/products?category=${encodeURIComponent(cat.key)}`}>
+              <Link key={cat.key} href={`${p("products")}?category=${encodeURIComponent(cat.key)}`}>
                 <Card
                   className={`p-6 cursor-pointer bg-gradient-to-br ${cat.color} border-0 group transition-all duration-200`}
                   data-testid={`card-category-${cat.key.toLowerCase().replace(/\s/g, "-")}`}
@@ -191,7 +197,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center mt-10">
-            <Link href="/products">
+            <Link href={p("products")}>
               <Button className="gap-2" data-testid="button-view-all-products">
                 {t("viewAll")}
                 <ArrowIcon className="h-4 w-4" />
@@ -235,7 +241,7 @@ export default function Home() {
               <p className="text-muted-foreground leading-relaxed mb-8">
                 {t("about.quality")}
               </p>
-              <Link href="/quality">
+              <Link href={p("quality")}>
                 <Button variant="outline" className="gap-2" data-testid="button-quality-more">
                   {t("learnMore")}
                   <ArrowIcon className="h-4 w-4" />
@@ -280,7 +286,7 @@ export default function Home() {
                 ))}
               </div>
 
-              <Link href="/markets">
+              <Link href={p("markets")}>
                 <Button className="gap-2 w-full sm:w-auto" data-testid="button-view-markets">
                   <Globe className="w-4 h-4" />
                   {lang === "en" ? "Explore Our Markets" : "استكشف أسواقنا"}
@@ -348,7 +354,7 @@ export default function Home() {
                 </p>
                 <h2 className="text-3xl sm:text-4xl font-bold">{t("news.title")}</h2>
               </div>
-              <Link href="/news">
+              <Link href={p("news")}>
                 <Button variant="outline" className="gap-2 hidden sm:inline-flex" data-testid="button-news-all">
                   {t("viewAll")}
                   <ArrowIcon className="h-4 w-4" />
@@ -357,7 +363,7 @@ export default function Home() {
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {news.slice(0, 3).map((article) => (
-                <Link key={article.id} href={`/news/${article.id}`}>
+                <Link key={article.id} href={articleHref(article)}>
                   <Card className="overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-200 h-full" data-testid={`card-news-${article.id}`}>
                     <div className="aspect-video bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
                       {article.image ? (
@@ -394,7 +400,7 @@ export default function Home() {
               ))}
             </div>
             <div className="text-center mt-8 sm:hidden">
-              <Link href="/news">
+              <Link href={p("news")}>
                 <Button variant="outline" className="gap-2" data-testid="button-news-all-mobile">
                   {t("viewAll")}
                   <ArrowIcon className="h-4 w-4" />
@@ -416,13 +422,13 @@ export default function Home() {
               : "نحن مصممون على توسيع حضورنا في جميع أنحاء العالم من خلال استكشاف فرص أعمال جديدة وتكوين شراكات استراتيجية."}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/contact">
+            <Link href={p("contact")}>
               <Button size="lg" className="bg-white text-[hsl(348,70%,20%)] font-semibold gap-2" data-testid="button-cta-contact">
                 {t("contact.title")}
                 <ArrowIcon className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/business-development">
+            <Link href={p("business-development")}>
               <Button size="lg" variant="outline" className="border-white/30 text-white bg-white/10 gap-2" data-testid="button-cta-bd">
                 {t("bd.title")}
               </Button>

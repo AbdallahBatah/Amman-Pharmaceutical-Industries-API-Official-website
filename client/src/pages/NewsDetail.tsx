@@ -1,6 +1,7 @@
 import { useRoute, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,8 +33,13 @@ function renderContent(text: string): string {
 export default function NewsDetail() {
   const { lang } = useI18n();
   const { toast } = useToast();
-  const [, params] = useRoute("/news/:id");
+
+  const [, paramsEn] = useRoute("/en/news/:id");
+  const [, paramsAr] = useRoute("/ar/الأخبار/:id");
+  const params = paramsEn || paramsAr;
+
   const BackIcon = lang === "ar" ? ArrowRight : ArrowLeft;
+  const newsHref = localePath("news", lang);
 
   const { data: article, isLoading, error } = useQuery<NewsArticle>({
     queryKey: ["/api/news", params?.id],
@@ -59,10 +65,21 @@ export default function NewsDetail() {
   const title = lang === "ar" && article?.titleAr ? article.titleAr : article?.titleEn ?? "";
   const content = lang === "ar" && article?.contentAr ? article.contentAr : article?.contentEn ?? "";
   const summary = lang === "ar" && article?.summaryAr ? article.summaryAr : article?.summaryEn ?? "";
-  const slugEn = article?.slugEn || article?.id || "";
-  const slugAr = article?.slugAr || article?.id || "";
-  const canonical = lang === "ar" ? `/ar/news/${encodeURIComponent(slugAr)}` : `/en/news/${slugEn}`;
-  const altLang = lang === "ar" ? `/en/news/${slugEn}` : `/ar/news/${encodeURIComponent(slugAr)}`;
+  const slugEn = article?.slugEn || String(article?.id) || "";
+  const slugAr = article?.slugAr || String(article?.id) || "";
+  const canonical = lang === "ar"
+    ? `/ar/الأخبار/${encodeURIComponent(slugAr)}`
+    : `/en/news/${slugEn}`;
+  const altLang = lang === "ar"
+    ? `/en/news/${slugEn}`
+    : `/ar/الأخبار/${encodeURIComponent(slugAr)}`;
+
+  function articleHref(a: NewsArticle) {
+    if (lang === "ar") {
+      return localePath("news", "ar", encodeURIComponent(a.slugAr || String(a.id)));
+    }
+    return localePath("news", "en", a.slugEn || String(a.id));
+  }
 
   if (isLoading) {
     return (
@@ -83,7 +100,7 @@ export default function NewsDetail() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-24 text-center">
         <Newspaper className="h-16 w-16 text-muted-foreground/20 mx-auto mb-4" />
         <h2 className="text-xl font-semibold mb-2">{lang === "en" ? "Article not found" : "المقال غير موجود"}</h2>
-        <Link href="/news">
+        <Link href={newsHref}>
           <Button variant="outline" className="mt-4 gap-2">
             <BackIcon className="h-4 w-4" />
             {lang === "en" ? "Back to News" : "العودة إلى الأخبار"}
@@ -116,7 +133,7 @@ export default function NewsDetail() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div className={`${article.image ? "-mt-20 relative z-10" : "pt-12"}`}>
-          <Link href="/news">
+          <Link href={newsHref}>
             <Button
               variant="ghost"
               size="sm"
@@ -175,14 +192,14 @@ export default function NewsDetail() {
             )}
 
             <div className="mt-8 pt-6 border-t border-border/50 flex items-center justify-between flex-wrap gap-4">
-              <Link href="/news">
+              <Link href={newsHref}>
                 <Button variant="outline" className="gap-2 rounded-full" data-testid="button-back-bottom">
                   <BackIcon className="h-4 w-4" />
                   {lang === "en" ? "All News" : "جميع الأخبار"}
                 </Button>
               </Link>
               <a
-                href={lang === "ar" ? `/news/${article.slugAr || article.id}` : `/news/${article.slugEn || article.id}`}
+                href={canonical}
                 className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
                 data-testid="link-canonical"
               >
@@ -202,9 +219,8 @@ export default function NewsDetail() {
             <div className="grid sm:grid-cols-3 gap-5">
               {related.map((a) => {
                 const aTitle = lang === "ar" && a.titleAr ? a.titleAr : a.titleEn;
-                const aSlug = (lang === "ar" && a.slugAr) ? a.slugAr : (a.slugEn || a.id);
                 return (
-                  <Link key={a.id} href={`/news/${aSlug}`}>
+                  <Link key={a.id} href={articleHref(a)}>
                     <div className="group cursor-pointer rounded-xl overflow-hidden border border-border/50 bg-card hover:shadow-md transition-all duration-200" data-testid={`card-related-${a.id}`}>
                       <div className="aspect-video bg-muted overflow-hidden">
                         {a.image ? (

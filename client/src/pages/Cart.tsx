@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/lib/cart";
 import { Link } from "wouter";
@@ -16,6 +17,8 @@ function formatPrice(cents: number) {
 
 export default function Cart() {
   const { lang } = useI18n();
+  const productsHref = localePath("products", lang);
+  const checkoutHref = localePath("checkout", lang);
   const { items, removeFromCart, updateQuantity, getSubtotal, clearCart } = useCart();
   const subtotal = getSubtotal();
   const isAr = lang === "ar";
@@ -39,7 +42,7 @@ export default function Cart() {
             <p className="text-muted-foreground mb-6">
               {isAr ? "لا توجد منتجات في سلة التسوق. تصفح منتجاتنا وأضف ما يناسبك." : "No items in your cart yet. Browse our products and add what you need."}
             </p>
-            <Link href="/products">
+            <Link href={productsHref}>
               <Button data-testid="button-browse-products">
                 <ShoppingCart className="h-4 w-4 me-2" />
                 {isAr ? "تصفح المنتجات" : "Browse Products"}
@@ -181,7 +184,7 @@ export default function Cart() {
                 <Trash2 className="h-4 w-4 me-2" />
                 {isAr ? "تفريغ السلة" : "Clear Cart"}
               </Button>
-              <Link href="/checkout" className="flex-1">
+              <Link href={checkoutHref} className="flex-1">
                 <Button className="w-full" size="lg" data-testid="button-proceed-checkout">
                   {isAr ? "المتابعة للدفع" : "Proceed to Checkout"}
                   <ArrowRight className="h-4 w-4 ms-2" />

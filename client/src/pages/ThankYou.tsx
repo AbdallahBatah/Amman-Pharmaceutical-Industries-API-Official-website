@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
 import { Card } from "@/components/ui/card";
@@ -20,7 +21,10 @@ function escapeHtml(str: string): string {
 export default function ThankYou() {
   const { lang } = useI18n();
   const isAr = lang === "ar";
-  const [, params] = useRoute("/thank-you/:orderId");
+  const productsHref = localePath("products", lang);
+  const [, paramsEn] = useRoute("/en/thank-you/:orderId");
+  const [, paramsAr] = useRoute("/ar/شكراً/:orderId");
+  const params = paramsEn || paramsAr;
   const orderId = params?.orderId;
   const { toast } = useToast();
 
@@ -101,7 +105,7 @@ export default function ThankYou() {
     return (
       <div className="py-20 text-center">
         <p className="text-muted-foreground mb-4">{isAr ? "لم يتم العثور على الطلب" : "Order not found"}</p>
-        <Link href="/products">
+        <Link href={productsHref}>
           <Button>{isAr ? "تصفح المنتجات" : "Browse Products"}</Button>
         </Link>
       </div>
@@ -215,7 +219,7 @@ export default function ThankYou() {
             <Printer className="h-4 w-4 me-2" />
             {isAr ? "طباعة الإيصال" : "Print Receipt"}
           </Button>
-          <Link href="/products" className="flex-1">
+          <Link href={productsHref} className="flex-1">
             <Button variant="default" className="w-full" data-testid="button-continue-shopping">
               <ShoppingCart className="h-4 w-4 me-2" />
               {isAr ? "متابعة التسوق" : "Continue Shopping"}

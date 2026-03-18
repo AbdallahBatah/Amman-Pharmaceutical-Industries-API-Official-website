@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { localePath, switchLangPath } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Menu, ChevronDown, Globe, ShoppingCart, X,
@@ -20,13 +21,13 @@ const navGroups = [
     color: "from-primary/5 to-primary/10",
     accentColor: "border-primary",
     items: [
-      { key: "nav.about",        path: "/about",                   icon: Building2, descEn: "Our story & mission",              descAr: "قصتنا ورسالتنا" },
-      { key: "nav.strategy",     path: "/strategy",                icon: Target,    descEn: "Vision & strategic goals",          descAr: "الرؤية والأهداف" },
-      { key: "nav.leadership",   path: "/leadership",              icon: Users,     descEn: "Executive leadership team",         descAr: "الفريق التنفيذي" },
-      { key: "nav.board",        path: "/board-of-directors",      icon: Briefcase, descEn: "Board of directors",                descAr: "مجلس الإدارة" },
-      { key: "nav.csr",          path: "/corporate-responsibility", icon: Heart,     descEn: "Community responsibility",          descAr: "المسؤولية المجتمعية" },
-      { key: "nav.safety",       path: "/safety",                  icon: Shield,    descEn: "Pharmacovigilance & reporting",     descAr: "اليقظة الدوائية" },
-      { key: "nav.journey",      path: "/journey",                 icon: MapPin,    descEn: "Our 35-year journey",               descAr: "مسيرة 35 عاماً" },
+      { key: "nav.about",        slug: "about",                   icon: Building2, descEn: "Our story & mission",              descAr: "قصتنا ورسالتنا" },
+      { key: "nav.strategy",     slug: "strategy",                icon: Target,    descEn: "Vision & strategic goals",          descAr: "الرؤية والأهداف" },
+      { key: "nav.leadership",   slug: "leadership",              icon: Users,     descEn: "Executive leadership team",         descAr: "الفريق التنفيذي" },
+      { key: "nav.board",        slug: "board-of-directors",      icon: Briefcase, descEn: "Board of directors",                descAr: "مجلس الإدارة" },
+      { key: "nav.csr",          slug: "corporate-responsibility", icon: Heart,     descEn: "Community responsibility",          descAr: "المسؤولية المجتمعية" },
+      { key: "nav.safety",       slug: "safety",                  icon: Shield,    descEn: "Pharmacovigilance & reporting",     descAr: "اليقظة الدوائية" },
+      { key: "nav.journey",      slug: "journey",                 icon: MapPin,    descEn: "Our 35-year journey",               descAr: "مسيرة 35 عاماً" },
     ],
   },
   {
@@ -36,10 +37,10 @@ const navGroups = [
     color: "from-blue-50 to-blue-100/50",
     accentColor: "border-blue-500",
     items: [
-      { key: "nav.facilities", path: "/facilities", icon: Factory,      descEn: "State-of-the-art production",    descAr: "إنتاج متطور" },
-      { key: "nav.quality",    path: "/quality",    icon: Award,        descEn: "ISO, GMP & certifications",      descAr: "شهادات الجودة" },
-      { key: "nav.markets",    path: "/markets",    icon: Globe2,       descEn: "MENA & global presence",         descAr: "الحضور الإقليمي" },
-      { key: "nav.cmo",        path: "/cmo",        icon: FlaskConical, descEn: "Contract manufacturing",         descAr: "التصنيع التعاقدي" },
+      { key: "nav.facilities", slug: "facilities", icon: Factory,      descEn: "State-of-the-art production",    descAr: "إنتاج متطور" },
+      { key: "nav.quality",    slug: "quality",    icon: Award,        descEn: "ISO, GMP & certifications",      descAr: "شهادات الجودة" },
+      { key: "nav.markets",    slug: "markets",    icon: Globe2,       descEn: "MENA & global presence",         descAr: "الحضور الإقليمي" },
+      { key: "nav.cmo",        slug: "cmo",        icon: FlaskConical, descEn: "Contract manufacturing",         descAr: "التصنيع التعاقدي" },
     ],
   },
   {
@@ -49,23 +50,23 @@ const navGroups = [
     color: "from-emerald-50 to-emerald-100/50",
     accentColor: "border-emerald-500",
     items: [
-      { key: "nav.bd",           path: "/business-development", icon: TrendingUp, descEn: "Licensing & registrations",   descAr: "التراخيص والتسجيل" },
-      { key: "nav.partnerships", path: "/partnerships",         icon: Handshake,  descEn: "Strategic alliances",         descAr: "التحالفات الاستراتيجية" },
-      { key: "nav.news",         path: "/news",                 icon: Newspaper,  descEn: "Latest company news",         descAr: "أخبار الشركة" },
+      { key: "nav.bd",           slug: "business-development", icon: TrendingUp, descEn: "Licensing & registrations",   descAr: "التراخيص والتسجيل" },
+      { key: "nav.partnerships", slug: "partnerships",         icon: Handshake,  descEn: "Strategic alliances",         descAr: "التحالفات الاستراتيجية" },
+      { key: "nav.news",         slug: "news",                 icon: Newspaper,  descEn: "Latest company news",         descAr: "أخبار الشركة" },
     ],
   },
 ];
 
 const directLinks = [
-  { key: "nav.products", path: "/products", icon: Package },
-  { key: "nav.shop",     path: "/shop",     icon: Store },
-  { key: "nav.contact",  path: "/contact",  icon: Phone },
-  { key: "nav.careers",  path: "/careers",  icon: UserPlus },
+  { key: "nav.products", slug: "products", icon: Package },
+  { key: "nav.shop",     slug: "shop",     icon: Store },
+  { key: "nav.contact",  slug: "contact",  icon: Phone },
+  { key: "nav.careers",  slug: "careers",  icon: UserPlus },
 ];
 
 export default function Header() {
   const { t, lang, setLang } = useI18n();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -75,6 +76,19 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRTL = lang === "ar";
+
+  const homeHref = localePath("", lang);
+  const cartHref = localePath("cart", lang);
+
+  function p(slug: string) {
+    return localePath(slug, lang);
+  }
+
+  function handleLangToggle() {
+    const newLang = lang === "en" ? "ar" : "en";
+    setLang(newLang);
+    navigate(switchLangPath(location, newLang));
+  }
 
   const openGroup = useCallback((key: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -114,7 +128,7 @@ export default function Header() {
           <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
 
             {/* Logo */}
-            <Link href="/" data-testid="link-home" className="shrink-0">
+            <Link href={homeHref} data-testid="link-home" className="shrink-0">
               <img
                 src={logoPath}
                 alt="Amman Pharmaceutical Industries"
@@ -125,10 +139,10 @@ export default function Header() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-0.5" data-testid="nav-desktop">
-              <Link href="/">
+              <Link href={homeHref}>
                 <span
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    location === "/" ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
+                    location === "/en" || location === "/ar" ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
                   }`}
                   data-testid="link-nav-home"
                 >
@@ -166,18 +180,18 @@ export default function Header() {
               <div className="w-px h-5 bg-border mx-1" />
 
               {directLinks.map((item) => (
-                <Link key={item.path} href={item.path}>
+                <Link key={item.slug} href={p(item.slug)}>
                   <span
                     className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      item.path === "/shop"
-                        ? location === item.path
+                      item.slug === "shop"
+                        ? location === p(item.slug)
                           ? "text-primary font-semibold"
                           : "text-primary/80 hover:text-primary hover:bg-primary/8"
-                        : location === item.path
+                        : location === p(item.slug)
                           ? "text-primary"
                           : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
                     }`}
-                    data-testid={`link-nav-${item.path.slice(1)}`}
+                    data-testid={`link-nav-${item.slug}`}
                   >
                     {t(item.key)}
                   </span>
@@ -187,7 +201,7 @@ export default function Header() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 shrink-0">
-              <Link href="/cart">
+              <Link href={cartHref}>
                 <Button variant="outline" size="icon" className="relative" data-testid="button-cart">
                   <ShoppingCart className="h-4 w-4" />
                   {cartCount > 0 && (
@@ -201,7 +215,7 @@ export default function Header() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setLang(lang === "en" ? "ar" : "en")}
+                onClick={handleLangToggle}
                 data-testid="button-lang-toggle"
                 className="gap-1.5 hidden sm:flex"
               >
@@ -223,7 +237,7 @@ export default function Header() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => setLang(lang === "en" ? "ar" : "en")}
+                        onClick={() => { handleLangToggle(); setMobileOpen(false); }}
                         className="gap-1 text-xs"
                       >
                         <Globe className="h-3.5 w-3.5" />
@@ -233,7 +247,7 @@ export default function Header() {
                   </div>
 
                   <div className="py-3">
-                    <Link href="/" onClick={() => setMobileOpen(false)}>
+                    <Link href={homeHref} onClick={() => setMobileOpen(false)}>
                       <span className="flex items-center gap-3 px-5 py-3 text-sm font-semibold hover:bg-accent/50 transition-colors" data-testid="mobile-link-home">
                         {t("nav.home")}
                       </span>
@@ -261,13 +275,14 @@ export default function Header() {
                           <div className="bg-accent/20 pb-2">
                             {group.items.map((item) => {
                               const Icon = item.icon;
+                              const href = p(item.slug);
                               return (
-                                <Link key={item.path} href={item.path} onClick={() => setMobileOpen(false)}>
+                                <Link key={item.slug} href={href} onClick={() => setMobileOpen(false)}>
                                   <span
                                     className={`flex items-center gap-3 px-6 py-2.5 text-sm transition-colors hover:bg-accent/50 ${
-                                      location === item.path ? "text-primary font-medium" : "text-foreground/70"
+                                      location === href ? "text-primary font-medium" : "text-foreground/70"
                                     }`}
-                                    data-testid={`mobile-link-${item.path.slice(1)}`}
+                                    data-testid={`mobile-link-${item.slug}`}
                                   >
                                     <Icon className="h-4 w-4 shrink-0 text-primary/70" />
                                     {t(item.key)}
@@ -283,12 +298,13 @@ export default function Header() {
                     <div className="border-t mt-1 pt-2">
                       {directLinks.map((item) => {
                         const Icon = item.icon;
+                        const href = p(item.slug);
                         return (
-                          <Link key={item.path} href={item.path} onClick={() => setMobileOpen(false)}>
+                          <Link key={item.slug} href={href} onClick={() => setMobileOpen(false)}>
                             <span
                               className={`flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors hover:bg-accent/50 ${
-                                item.path === "/shop" ? "text-primary" : ""
-                              } ${location === item.path ? "text-primary font-semibold bg-primary/5" : ""}`}
+                                item.slug === "shop" ? "text-primary" : ""
+                              } ${location === href ? "text-primary font-semibold bg-primary/5" : ""}`}
                             >
                               <Icon className="h-4 w-4 text-primary/70" />
                               {t(item.key)}
@@ -299,7 +315,7 @@ export default function Header() {
                     </div>
 
                     <div className="border-t mt-2 px-5 py-4">
-                      <Link href="/cart" onClick={() => setMobileOpen(false)}>
+                      <Link href={cartHref} onClick={() => setMobileOpen(false)}>
                         <Button className="w-full gap-2" variant="outline">
                           <ShoppingCart className="h-4 w-4" />
                           {t("nav.shop")} Cart
@@ -336,13 +352,14 @@ export default function Header() {
               <div className={`grid gap-3 ${cols}`}>
                 {activeGroupData.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = location === item.path;
+                  const href = p(item.slug);
+                  const isActive = location === href;
                   return (
                     <Link
-                      key={item.path}
-                      href={item.path}
+                      key={item.slug}
+                      href={href}
                       onClick={() => setActiveGroup(null)}
-                      data-testid={`mega-link-${item.path.slice(1)}`}
+                      data-testid={`mega-link-${item.slug}`}
                     >
                       <div
                         className={`group flex items-start gap-3 p-4 rounded-xl border transition-all duration-150 cursor-pointer ${

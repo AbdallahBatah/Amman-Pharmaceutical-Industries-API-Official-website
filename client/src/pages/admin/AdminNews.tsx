@@ -264,7 +264,7 @@ export default function AdminNews() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
-                          <a href={`/news/${(a as any).slugEn || a.id}`} target="_blank" rel="noreferrer">
+                          <a href={`/en/news/${(a as any).slugEn || a.id}`} target="_blank" rel="noreferrer">
                             <Button size="icon" variant="ghost" data-testid={`button-preview-${a.id}`}>
                               <Eye className="h-4 w-4" />
                             </Button>

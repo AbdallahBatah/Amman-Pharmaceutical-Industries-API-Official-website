@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
@@ -62,7 +63,7 @@ export default function Partnerships() {
           </div>
 
           <div className="text-center">
-            <Link href="/contact">
+            <Link href={localePath("contact", lang)}>
               <Button size="lg" className="gap-2" data-testid="button-partnership-contact">
                 {t("contact.title")}
                 <ArrowIcon className="h-4 w-4" />

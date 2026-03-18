@@ -3,6 +3,7 @@ import DOMPurify from "dompurify";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
+import { localePath } from "@/lib/routes";
 import PageHero from "@/components/ui/PageHero";
 import SEOHead from "@/components/SEOHead";
 import { Card } from "@/components/ui/card";
@@ -666,7 +667,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
               variant={selectedCategory === null ? "default" : "outline"}
               size="sm"
               className="rounded-full"
-              onClick={() => { setSelectedCategory(null); setLocation(isShopMode ? "/shop" : "/products"); }}
+              onClick={() => { setSelectedCategory(null); setLocation(localePath(isShopMode ? "shop" : "products", lang)); }}
               data-testid="button-filter-all"
             >
               {t("products.all")} ({products?.length || 0})
@@ -685,7 +686,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                   onClick={() => {
                     const newCat = cat === selectedCategory ? null : cat;
                     setSelectedCategory(newCat);
-                    const basePath = isShopMode ? "/shop" : "/products";
+                    const basePath = localePath(isShopMode ? "shop" : "products", lang);
                     setLocation(newCat ? `${basePath}?category=${encodeURIComponent(newCat)}` : basePath);
                   }}
                   data-testid={`button-filter-${cat.toLowerCase().replace(/\s/g, "-")}`}

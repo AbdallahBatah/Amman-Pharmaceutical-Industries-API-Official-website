@@ -1,5 +1,6 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,12 +21,14 @@ const quickLinks = [
 
 export default function NotFound() {
   const { lang } = useI18n();
+  const [location] = useLocation();
   const [search, setSearch] = useState("");
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (search.trim()) {
-      window.location.href = `/products?search=${encodeURIComponent(search.trim())}`;
+      const langPrefix = location.startsWith("/ar") ? "ar" : "en";
+      window.location.href = `${localePath("products", langPrefix as "en" | "ar")}?search=${encodeURIComponent(search.trim())}`;
     }
   }
 
@@ -73,8 +76,10 @@ export default function NotFound() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {quickLinks.map((link) => {
               const Icon = link.icon;
+              const langPrefix = location.startsWith("/ar") ? "ar" : "en";
+              const href = `${localePath("products", langPrefix as "en" | "ar")}${link.href.replace("/products", "")}`;
               return (
-                <Link key={link.href} href={link.href}>
+                <Link key={link.href} href={href}>
                   <button className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border hover:bg-primary/5 hover:border-primary/30 transition-colors text-sm" data-testid={`link-404-category-${link.labelEn.toLowerCase().replace(/\s/g, "-")}`}>
                     <Icon className="h-4 w-4 text-primary shrink-0" />
                     <span>{lang === "ar" ? link.labelAr : link.labelEn}</span>
@@ -86,13 +91,13 @@ export default function NotFound() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link href="/">
+          <Link href={localePath("", location.startsWith("/ar") ? "ar" : "en")}>
             <Button variant="default" className="gap-2" data-testid="button-404-home">
               <Home className="h-4 w-4" />
               {lang === "ar" ? "الصفحة الرئيسية" : "Go to Homepage"}
             </Button>
           </Link>
-          <Link href="/products">
+          <Link href={localePath("products", location.startsWith("/ar") ? "ar" : "en")}>
             <Button variant="outline" className="gap-2" data-testid="button-404-products">
               <Package className="h-4 w-4" />
               {lang === "ar" ? "تصفح المنتجات" : "Browse Products"}

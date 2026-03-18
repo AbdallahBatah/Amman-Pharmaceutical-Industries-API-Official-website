@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import PageHero from "@/components/ui/PageHero";
@@ -19,15 +20,19 @@ function formatDate(dateStr: string | null | undefined, locale: string): string 
   return new Date(dateStr).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
 }
 
+function articleHref(article: NewsArticle, lang: string) {
+  if (lang === "ar") return localePath("news", "ar", article.slugAr || String(article.id));
+  return localePath("news", "en", article.slugEn || String(article.id));
+}
+
 function NewsCardFeatured({ article, lang }: { article: NewsArticle; lang: string }) {
   const ArrowIcon = lang === "ar" ? ArrowLeft : ArrowRight;
   const title = lang === "ar" && article.titleAr ? article.titleAr : article.titleEn;
   const summary = lang === "ar" && article.summaryAr ? article.summaryAr : article.summaryEn;
   const content = lang === "ar" && article.contentAr ? article.contentAr : article.contentEn;
-  const slug = (lang === "ar" && article.slugAr) ? article.slugAr : (article.slugEn || article.id);
 
   return (
-    <Link href={`/news/${slug}`}>
+    <Link href={articleHref(article, lang)}>
       <article
         className="group relative overflow-hidden rounded-2xl bg-card border border-border/50 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer lg:grid lg:grid-cols-2 min-h-[400px]"
         data-testid={`card-news-featured-${article.id}`}
@@ -87,10 +92,9 @@ function NewsCardLarge({ article, lang }: { article: NewsArticle; lang: string }
   const title = lang === "ar" && article.titleAr ? article.titleAr : article.titleEn;
   const summary = lang === "ar" && article.summaryAr ? article.summaryAr : article.summaryEn;
   const content = lang === "ar" && article.contentAr ? article.contentAr : article.contentEn;
-  const slug = (lang === "ar" && article.slugAr) ? article.slugAr : (article.slugEn || article.id);
 
   return (
-    <Link href={`/news/${slug}`}>
+    <Link href={articleHref(article, lang)}>
       <article
         className="group overflow-hidden rounded-xl bg-card border border-border/50 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col h-full"
         data-testid={`card-news-${article.id}`}
@@ -139,10 +143,9 @@ function NewsCardLarge({ article, lang }: { article: NewsArticle; lang: string }
 function NewsCardCompact({ article, lang }: { article: NewsArticle; lang: string }) {
   const title = lang === "ar" && article.titleAr ? article.titleAr : article.titleEn;
   const summary = lang === "ar" && article.summaryAr ? article.summaryAr : article.summaryEn;
-  const slug = (lang === "ar" && article.slugAr) ? article.slugAr : (article.slugEn || article.id);
 
   return (
-    <Link href={`/news/${slug}`}>
+    <Link href={articleHref(article, lang)}>
       <article
         className="group flex gap-4 p-4 rounded-xl bg-card border border-border/50 hover:shadow-md hover:border-primary/20 transition-all duration-200 cursor-pointer"
         data-testid={`card-news-compact-${article.id}`}
