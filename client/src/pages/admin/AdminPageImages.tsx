@@ -12,6 +12,7 @@ import { Upload, Link as LinkIcon, Trash2, ImageUp, Loader2, Check } from "lucid
 
 const PAGE_LABELS: Record<string, string> = {
   home: "Home Page Hero",
+  "home-about": "Home — About Section Image",
   about: "About Us",
   strategy: "Strategy",
   leadership: "Leadership Team",

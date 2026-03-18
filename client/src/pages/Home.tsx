@@ -132,16 +132,27 @@ export default function Home() {
               </Link>
             </div>
             <div className="relative">
-              <div className="aspect-[4/3] rounded-md bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                <div className="text-center p-8">
-                  <img src={logoPath} alt="API" className="h-20 mx-auto opacity-30 mb-6" />
-                  <p className="text-sm text-muted-foreground italic">
-                    {lang === "en"
-                      ? "Over 35 years of pharmaceutical excellence in the MENA region"
-                      : "أكثر من 35 عامًا من التميز الدوائي في منطقة الشرق الأوسط وشمال أفريقيا"}
-                  </p>
+              {pageImages?.["home-about"] ? (
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-xl">
+                  <img
+                    src={pageImages["home-about"]}
+                    alt={lang === "en" ? "Amman Pharmaceutical Industries" : "شركة عمان للصناعات الدوائية"}
+                    className="w-full h-full object-cover"
+                    data-testid="img-about-section"
+                  />
                 </div>
-              </div>
+              ) : (
+                <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center border border-primary/10">
+                  <div className="text-center p-8">
+                    <img src={logoPath} alt="API" className="h-20 mx-auto opacity-30 mb-6" />
+                    <p className="text-sm text-muted-foreground italic">
+                      {lang === "en"
+                        ? "Over 35 years of pharmaceutical excellence in the MENA region"
+                        : "أكثر من 35 عامًا من التميز الدوائي في منطقة الشرق الأوسط وشمال أفريقيا"}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
