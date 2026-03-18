@@ -110,18 +110,22 @@ export async function registerRoutes(
     res.json(news);
   });
 
-  app.get("/api/news/:id", async (req, res) => {
+  app.get("/api/news/:idOrSlug", async (req, res) => {
     try {
       const { db } = await import("./db");
       const { newsArticles } = await import("@shared/schema");
-      const { eq } = await import("drizzle-orm");
-      const [article] = await db.select().from(newsArticles).where(eq(newsArticles.id, req.params.id));
+      const { eq, or } = await import("drizzle-orm");
+      const param = req.params.idOrSlug;
+      const [article] = await db.select().from(newsArticles).where(
+        or(eq(newsArticles.id, param), eq(newsArticles.slugEn, param), eq(newsArticles.slugAr, param))
+      );
       if (!article) return res.status(404).json({ message: "Article not found" });
       res.json(article);
     } catch {
       res.status(500).json({ message: "Failed to fetch article" });
     }
   });
+
 
   app.get("/api/leaders", async (_req, res) => {
     const leaders = await storage.getLeaders();
@@ -425,13 +429,19 @@ export async function registerRoutes(
 
   app.get("/sitemap.xml", async (req, res) => {
     const { db } = await import("./db");
-    const { products, categories } = await import("@shared/schema");
-    const { inArray } = await import("drizzle-orm");
+    const { products, categories, newsArticles } = await import("@shared/schema");
+    const { inArray, desc } = await import("drizzle-orm");
 
     const baseUrl = req.protocol + "://" + req.get("host");
 
     const activeProducts = await db.select().from(products).where(inArray(products.status, ["active", "out_of_stock"]));
     const allCategories = await db.select().from(categories);
+    const allNews = await db.select({
+      id: newsArticles.id,
+      slugEn: newsArticles.slugEn,
+      slugAr: newsArticles.slugAr,
+      publishedAt: newsArticles.publishedAt,
+    }).from(newsArticles).orderBy(desc(newsArticles.publishedAt));
 
     const staticPages = [
       "/", "/about", "/strategy", "/leadership", "/board-of-directors",
@@ -441,10 +451,10 @@ export async function registerRoutes(
     ];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
 
     for (const page of staticPages) {
-      xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${page === "/" ? "1.0" : "0.8"}</priority>\n  </url>\n`;
+      xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}${page}"/>\n    <xhtml:link rel="alternate" hreflang="ar" href="${baseUrl}${page}"/>\n    <changefreq>weekly</changefreq>\n    <priority>${page === "/" ? "1.0" : "0.8"}</priority>\n  </url>\n`;
     }
 
     for (const product of activeProducts) {
@@ -455,9 +465,16 @@ export async function registerRoutes(
       xml += `  <url>\n    <loc>${baseUrl}/products?category=${category.slug}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
     }
 
+    for (const a of allNews) {
+      const slugEn = a.slugEn || a.id;
+      const slugAr = a.slugAr || a.id;
+      const date = a.publishedAt ? new Date(a.publishedAt).toISOString().split("T")[0] : "";
+      xml += `  <url>\n    <loc>${baseUrl}/news/${slugEn}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}/news/${slugEn}"/>\n    <xhtml:link rel="alternate" hreflang="ar" href="${baseUrl}/news/${encodeURIComponent(slugAr)}"/>\n    ${date ? `<lastmod>${date}</lastmod>\n    ` : ""}<changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+    }
+
     xml += `</urlset>`;
 
-    res.set("Content-Type", "application/xml");
+    res.set("Content-Type", "application/xml; charset=utf-8");
     res.send(xml);
   });
 

@@ -150,12 +150,24 @@ const bulkActionSchema = z.object({
 const newsSchema = z.object({
   titleEn: z.string().min(1),
   titleAr: z.string().min(1),
+  slugEn: z.string().optional().or(z.literal("")).nullable(),
+  slugAr: z.string().optional().or(z.literal("")).nullable(),
   summaryEn: z.string().optional().or(z.literal("")),
-  summaryAr: z.string().optional().or(z.literal("")),
+  summaryAr: z.string().optional().or(z.literal("")).nullable(),
   contentEn: z.string().optional().or(z.literal("")).nullable(),
   contentAr: z.string().optional().or(z.literal("")).nullable(),
   image: z.string().optional().or(z.literal("")).nullable(),
+  publishedAt: z.string().optional().nullable(),
+  isArManuallyEdited: z.boolean().optional().default(false),
 });
+
+function makeSlugEn(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").slice(0, 80);
+}
+
+function makeSlugAr(title: string): string {
+  return title.replace(/[^\u0600-\u06FF\s\d-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").slice(0, 100);
+}
 
 const userSchema = z.object({
   username: z.string().min(3),
@@ -401,14 +413,20 @@ export function registerAdminRoutes(app: Express): void {
   app.post("/api/admin/news", requireRole("super_admin", "editor"), async (req, res) => {
     const parsed = newsSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const [n] = await db.insert(newsArticles).values(parsed.data).returning();
+    const data = { ...parsed.data };
+    if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
+    if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
+    const [n] = await db.insert(newsArticles).values(data).returning();
     res.json(n);
   });
 
   app.put("/api/admin/news/:id", requireRole("super_admin", "editor"), async (req, res) => {
     const parsed = newsSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const [n] = await db.update(newsArticles).set(parsed.data).where(eq(newsArticles.id, req.params.id)).returning();
+    const data = { ...parsed.data };
+    if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
+    if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
+    const [n] = await db.update(newsArticles).set(data).where(eq(newsArticles.id, req.params.id)).returning();
     if (!n) return res.status(404).json({ message: "Article not found" });
     res.json(n);
   });
@@ -416,6 +434,43 @@ export function registerAdminRoutes(app: Express): void {
   app.delete("/api/admin/news/:id", requireRole("super_admin", "editor"), async (req, res) => {
     await db.delete(newsArticles).where(eq(newsArticles.id, req.params.id));
     res.json({ success: true });
+  });
+
+  app.post("/api/admin/news/:id/translate", requireRole("super_admin", "editor"), async (req, res) => {
+    try {
+      const { GoogleGenAI } = await import("@google/genai");
+      const aiClient = new GoogleGenAI({
+        apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+        httpOptions: { apiVersion: "", baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL },
+      });
+      const { titleEn, summaryEn, contentEn } = req.body as { titleEn: string; summaryEn?: string; contentEn?: string };
+      if (!titleEn) return res.status(400).json({ message: "titleEn required" });
+
+      async function tr(text: string, ctx: string): Promise<string> {
+        const r = await aiClient.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: `Translate this pharmaceutical news ${ctx} from English to formal Arabic (Modern Standard Arabic). Keep brand names, drug names, and company names in English. Return ONLY the Arabic translation:\n\n${text.slice(0, 3000)}`,
+        });
+        return r.text?.trim() || text;
+      }
+
+      const [titleAr, summaryAr, contentAr] = await Promise.all([
+        tr(titleEn, "title"),
+        summaryEn ? tr(summaryEn, "summary") : Promise.resolve(""),
+        contentEn ? tr(contentEn, "article content") : Promise.resolve(""),
+      ]);
+
+      const slugArGenerated = makeSlugAr(titleAr);
+      const [updated] = await db.update(newsArticles).set({
+        titleAr, summaryAr: summaryAr || null, contentAr: contentAr || null,
+        slugAr: slugArGenerated || null, isArManuallyEdited: false,
+      }).where(eq(newsArticles.id, req.params.id)).returning();
+
+      res.json({ success: true, titleAr, summaryAr, contentAr, slugAr: slugArGenerated, article: updated });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Translation failed";
+      res.status(500).json({ message });
+    }
   });
 
   app.get("/api/admin/contact-messages", requireAuth, async (_req, res) => {

@@ -46,12 +46,15 @@ export const newsArticles = pgTable("news_articles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   titleEn: text("title_en").notNull(),
   titleAr: text("title_ar").notNull(),
+  slugEn: text("slug_en").unique(),
+  slugAr: text("slug_ar").unique(),
   summaryEn: text("summary_en"),
   summaryAr: text("summary_ar"),
   contentEn: text("content_en"),
   contentAr: text("content_ar"),
   image: text("image"),
   publishedAt: timestamp("published_at").defaultNow(),
+  isArManuallyEdited: boolean("is_ar_manually_edited").default(false),
 });
 
 export const leaders = pgTable("leaders", {

@@ -5,6 +5,7 @@ interface SEOHeadProps {
   description?: string;
   keywords?: string;
   canonical?: string;
+  alternates?: { hreflang: string; href: string }[];
   ogImage?: string;
   ogType?: string;
   noIndex?: boolean;
@@ -19,6 +20,7 @@ export default function SEOHead({
   description = DEFAULT_DESCRIPTION,
   keywords,
   canonical,
+  alternates,
   ogImage,
   ogType = "website",
   noIndex = false,
@@ -35,6 +37,9 @@ export default function SEOHead({
       {keywords && <meta name="keywords" content={keywords} />}
       <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow"} />
       <link rel="canonical" href={canonicalUrl} />
+      {alternates?.map((alt) => (
+        <link key={alt.hreflang} rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+      ))}
 
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
