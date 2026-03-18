@@ -11,6 +11,33 @@ import {
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import * as XLSX from "xlsx";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+const productImagesDir = path.join(process.cwd(), "public", "uploads", "products");
+if (!fs.existsSync(productImagesDir)) {
+  fs.mkdirSync(productImagesDir, { recursive: true });
+}
+
+const productImageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, productImagesDir),
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
+    cb(null, `product-${uniqueSuffix}${ext}`);
+  },
+});
+
+const productImageUpload = multer({
+  storage: productImageStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error("Only image files are allowed (JPEG, PNG, WebP, GIF, AVIF)"));
+  },
+});
 
 const PRODUCT_EXPORT_COLUMNS = [
   "Name (EN)", "Name (AR)", "Category", "Description (EN)", "Description (AR)",
@@ -723,5 +750,52 @@ export function registerAdminRoutes(app: Express): void {
     if (!rows.length) return res.status(404).json({ message: "Not found" });
     const updated = await storage.updateMarket(req.params.id, { isActive: !rows[0].isActive });
     res.json(updated);
+  });
+
+  // Image upload: direct file or import from URL
+  app.post("/api/admin/upload-image", requireAuth, (req, res) => {
+    productImageUpload.single("image")(req, res, async (err) => {
+      if (err) return res.status(400).json({ message: err.message });
+
+      if (req.file) {
+        const publicPath = `/uploads/products/${req.file.filename}`;
+        return res.json({ path: publicPath });
+      }
+
+      const { url } = req.body;
+      if (!url) return res.status(400).json({ message: "No file or URL provided" });
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Failed to fetch image: ${response.status}`);
+
+        const contentType = response.headers.get("content-type") || "image/jpeg";
+        const extMap: Record<string, string> = {
+          "image/jpeg": ".jpg",
+          "image/jpg": ".jpg",
+          "image/png": ".png",
+          "image/webp": ".webp",
+          "image/gif": ".gif",
+          "image/avif": ".avif",
+        };
+
+        let ext = ".jpg";
+        for (const [mime, e] of Object.entries(extMap)) {
+          if (contentType.includes(mime)) { ext = e; break; }
+        }
+        const urlExt = path.extname(new URL(url).pathname).toLowerCase();
+        if ([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"].includes(urlExt)) ext = urlExt === ".jpeg" ? ".jpg" : urlExt;
+
+        const filename = `product-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+        const filePath = path.join(productImagesDir, filename);
+
+        const buffer = Buffer.from(await response.arrayBuffer());
+        fs.writeFileSync(filePath, buffer);
+
+        return res.json({ path: `/uploads/products/${filename}` });
+      } catch (e: any) {
+        return res.status(500).json({ message: `URL import failed: ${e.message}` });
+      }
+    });
   });
 }

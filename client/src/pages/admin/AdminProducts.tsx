@@ -30,6 +30,7 @@ import {
   Pencil, Trash2, Plus, Download, Upload, Search, ShoppingCart, BookOpen,
   ChevronDown, Package, Percent, Tag, DollarSign,
   X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe, ToggleLeft, ToggleRight, FileSpreadsheet,
+  ImageUp, Link as LinkIcon, Loader2,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
@@ -89,6 +90,9 @@ export default function AdminProducts() {
   const [filterPriceMax, setFilterPriceMax] = useState("");
 
   const [editCategoryIds, setEditCategoryIds] = useState<string[]>([]);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState("");
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/admin/products"],
@@ -161,8 +165,8 @@ export default function AdminProducts() {
     onError: (err: Error) => { setBulkProgress(null); toast({ title: "Bulk action failed", description: err.message, variant: "destructive" }); },
   });
 
-  function closeDialog() { setDialogOpen(false); setEditingId(null); setForm(emptyForm); setEditCategoryIds([]); }
-  function openAdd() { setForm(emptyForm); setEditingId(null); setEditCategoryIds([]); setDialogOpen(true); }
+  function closeDialog() { setDialogOpen(false); setEditingId(null); setForm(emptyForm); setEditCategoryIds([]); setImageUrlInput(""); }
+  function openAdd() { setForm(emptyForm); setEditingId(null); setEditCategoryIds([]); setImageUrlInput(""); setDialogOpen(true); }
 
   async function openEdit(product: Product) {
     setForm({
@@ -200,6 +204,45 @@ export default function AdminProducts() {
   function handleExport(format: "csv" | "xlsx") { window.open(`/api/admin/products/export?format=${format}`, "_blank"); }
   function handleTemplateDownload(format: "csv" | "xlsx") { window.open(`/api/admin/products/template?format=${format}`, "_blank"); }
   function handleImportClick() { fileInputRef.current?.click(); }
+
+  async function handleImageFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; if (!file) return;
+    setImageUploading(true);
+    try {
+      const fd = new FormData(); fd.append("image", file);
+      const res = await fetch("/api/admin/upload-image", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Upload failed");
+      setForm(f => ({ ...f, image: data.path }));
+      toast({ title: "Image uploaded", description: "Image stored in media library." });
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setImageUploading(false);
+      if (imageFileInputRef.current) imageFileInputRef.current.value = "";
+    }
+  }
+
+  async function handleImageUrlImport() {
+    if (!imageUrlInput.trim()) return;
+    setImageUploading(true);
+    try {
+      const res = await fetch("/api/admin/upload-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: imageUrlInput.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Import failed");
+      setForm(f => ({ ...f, image: data.path }));
+      setImageUrlInput("");
+      toast({ title: "Image imported", description: "Image downloaded and stored in media library." });
+    } catch (err: any) {
+      toast({ title: "Import failed", description: err.message, variant: "destructive" });
+    } finally {
+      setImageUploading(false);
+    }
+  }
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; if (!file) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
@@ -522,7 +565,46 @@ export default function AdminProducts() {
               </div>
             )}
 
-            <div className="space-y-2"><Label>Image URL</Label><Input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} data-testid="input-product-image" /></div>
+            {/* Image Manager */}
+            <div className="space-y-3 border rounded-lg p-4">
+              <div className="flex items-center gap-2"><ImageUp className="h-4 w-4 text-primary" /><Label className="font-semibold text-sm">Product Image</Label></div>
+
+              {/* Preview */}
+              {form.image && (
+                <div className="relative w-full aspect-square max-w-[140px] rounded-md overflow-hidden border bg-muted">
+                  <img src={form.image} alt="Preview" className="w-full h-full object-contain" data-testid="img-product-preview" />
+                  <button type="button" onClick={() => setForm(f => ({ ...f, image: "" }))} className="absolute top-1 right-1 bg-black/60 hover:bg-black/80 text-white rounded-full p-0.5" data-testid="button-remove-image" title="Remove image">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+
+              {/* Upload from device */}
+              <div className="flex items-center gap-2">
+                <input ref={imageFileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageFileUpload} data-testid="input-image-file" />
+                <Button type="button" variant="outline" size="sm" onClick={() => imageFileInputRef.current?.click()} disabled={imageUploading} data-testid="button-upload-image">
+                  {imageUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}
+                  Upload from Device
+                </Button>
+                <span className="text-xs text-muted-foreground">JPEG, PNG, WebP, GIF (max 10 MB)</span>
+              </div>
+
+              {/* Import from URL */}
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground flex items-center gap-1"><LinkIcon className="h-3 w-3" /> Or import from URL</Label>
+                <div className="flex gap-2">
+                  <Input value={imageUrlInput} onChange={(e) => setImageUrlInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleImageUrlImport()} placeholder="https://example.com/image.jpg" className="text-xs h-8" data-testid="input-product-image-url" />
+                  <Button type="button" variant="outline" size="sm" onClick={handleImageUrlImport} disabled={imageUploading || !imageUrlInput.trim()} data-testid="button-import-image-url">
+                    {imageUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Import"}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Stored path (read-only display) */}
+              {form.image && (
+                <p className="text-xs text-muted-foreground truncate" data-testid="text-product-image-path">Stored: {form.image}</p>
+              )}
+            </div>
 
             <div className="border rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between">
