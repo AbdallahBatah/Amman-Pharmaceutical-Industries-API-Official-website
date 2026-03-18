@@ -12,7 +12,7 @@ import {
   users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets, pageImages, certifications,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -70,7 +70,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNews(): Promise<NewsArticle[]> {
-    return db.select().from(newsArticles).orderBy(newsArticles.publishedAt);
+    return db.select().from(newsArticles).orderBy(desc(newsArticles.publishedAt));
   }
 
   async createNews(article: InsertNews): Promise<NewsArticle> {
