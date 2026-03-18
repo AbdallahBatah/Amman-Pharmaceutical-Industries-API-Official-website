@@ -446,18 +446,43 @@ export function registerAdminRoutes(app: Express): void {
       const { titleEn, summaryEn, contentEn } = req.body as { titleEn: string; summaryEn?: string; contentEn?: string };
       if (!titleEn) return res.status(400).json({ message: "titleEn required" });
 
+      const SYSTEM_INSTRUCTION = `You are a professional medical and pharmaceutical translator for Amman Pharmaceutical Industries (عمان فارما).
+
+FIXED GLOSSARY — you MUST follow these rules exactly, without exception:
+- "Amman Pharma" → "عمان فارما"
+- "Amman Pharmaceutical Industries" → "عمان فارما"
+- "API" (when referring to the company) → "عمان فارما"
+- Never translate "API" as "واجهة برمجة تطبيقات" or any other meaning — in this context it always means Amman Pharmaceutical Industries.
+
+Translation guidelines:
+- Use formal Modern Standard Arabic (اللغة العربية الفصحى).
+- Tone must be corporate, pharmaceutical, and professional.
+- Keep specific drug names, scientific/chemical terms, and foreign proper nouns in their original form.
+- Do not add commentary, notes, or explanations — return ONLY the translated text.`;
+
+      function fixBrandNames(text: string): string {
+        return text
+          .replace(/\bAmman Pharma\b/gi, "عمان فارما")
+          .replace(/\bAmman Pharmaceutical Industries\b/gi, "عمان فارما")
+          .replace(/\bAPI\b(?!\s*[a-z])/g, "عمان فارما")
+          .replace(/واجهة برمجة التطبيقات/g, "عمان فارما")
+          .replace(/واجهة برمجة تطبيقات/g, "عمان فارما");
+      }
+
       async function tr(text: string, ctx: string): Promise<string> {
         const r = await aiClient.models.generateContent({
           model: "gemini-2.5-flash",
-          contents: `Translate this pharmaceutical news ${ctx} from English to formal Arabic (Modern Standard Arabic). Keep brand names, drug names, and company names in English. Return ONLY the Arabic translation:\n\n${text.slice(0, 3000)}`,
+          config: { systemInstruction: SYSTEM_INSTRUCTION },
+          contents: `Translate the following pharmaceutical news ${ctx} from English to formal Arabic. Return ONLY the Arabic translation, with no extra commentary:\n\n${text.slice(0, 3000)}`,
         });
-        return r.text?.trim() || text;
+        const raw = r.text?.trim() || text;
+        return fixBrandNames(raw);
       }
 
       const [titleAr, summaryAr, contentAr] = await Promise.all([
         tr(titleEn, "title"),
         summaryEn ? tr(summaryEn, "summary") : Promise.resolve(""),
-        contentEn ? tr(contentEn, "article content") : Promise.resolve(""),
+        contentEn ? tr(contentEn, "article body") : Promise.resolve(""),
       ]);
 
       const slugArGenerated = makeSlugAr(titleAr);
