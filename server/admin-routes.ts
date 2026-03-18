@@ -142,7 +142,7 @@ const productSchema = z.object({
 });
 
 const bulkActionSchema = z.object({
-  action: z.enum(["update_stock", "update_price", "set_discount", "change_category", "delete", "set_status"]),
+  action: z.enum(["update_stock", "update_price", "set_discount", "change_category", "change_type", "delete", "set_status"]),
   productIds: z.array(z.string()).min(1),
   value: z.union([z.string(), z.number(), z.null()]).optional(),
 });
@@ -299,6 +299,11 @@ export function registerAdminRoutes(app: Express): void {
             const categoryVal = String(value);
             if (!categoryVal) throw new Error("Invalid category value");
             const updated = await tx.update(products).set({ category: categoryVal }).where(inArray(products.id, productIds)).returning();
+            return updated.length;
+          }
+          case "change_type": {
+            const isForSale = String(value) === "shop";
+            const updated = await tx.update(products).set({ isForSale }).where(inArray(products.id, productIds)).returning();
             return updated.length;
           }
           case "delete": {

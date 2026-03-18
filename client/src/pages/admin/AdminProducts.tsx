@@ -39,13 +39,14 @@ const CATEGORIES = [
   "Medical Device", "Ear Care", "Personal Care", "BeLine", "Apisal Line",
 ];
 
-type BulkAction = "update_stock" | "update_price" | "set_discount" | "change_category" | "delete" | "set_status";
+type BulkAction = "update_stock" | "update_price" | "set_discount" | "change_category" | "change_type" | "delete" | "set_status";
 
 const BULK_ACTION_LABELS: Record<BulkAction, { label: string; icon: typeof Package }> = {
   update_stock: { label: "Update Stock", icon: Package },
   update_price: { label: "Update Price", icon: DollarSign },
   set_discount: { label: "Set Discount", icon: Percent },
   change_category: { label: "Change Category", icon: Tag },
+  change_type: { label: "Change Type (Shop/Catalog)", icon: ShoppingCart },
   set_status: { label: "Set Status", icon: Eye },
   delete: { label: "Delete", icon: Trash2 },
 };
@@ -82,6 +83,7 @@ export default function AdminProducts() {
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const [bulkValue, setBulkValue] = useState<string>("");
   const [bulkProgress, setBulkProgress] = useState<number | null>(null);
+  const bulkTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterStock, setFilterStock] = useState<string>("all");
@@ -157,7 +159,9 @@ export default function AdminProducts() {
       const result = await res.json();
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
       setBulkProgress(100);
-      setTimeout(() => {
+      if (bulkTimeoutRef.current) clearTimeout(bulkTimeoutRef.current);
+      bulkTimeoutRef.current = setTimeout(() => {
+        bulkTimeoutRef.current = null;
         setBulkProgress(null); setBulkModalOpen(false); setSelectedIds(new Set()); setBulkAction(null); setBulkValue("");
         toast({ title: `Successfully updated ${result.affected} products` });
       }, 500);
@@ -276,7 +280,10 @@ export default function AdminProducts() {
     const allSelected = filtered.length > 0 && filtered.every((p) => selectedIds.has(p.id));
     setSelectedIds(allSelected ? new Set() : new Set(filtered.map((p) => p.id)));
   }
-  function openBulkModal(action: BulkAction) { setBulkAction(action); setBulkValue(""); setBulkModalOpen(true); }
+  function openBulkModal(action: BulkAction) {
+    if (bulkTimeoutRef.current) { clearTimeout(bulkTimeoutRef.current); bulkTimeoutRef.current = null; }
+    setBulkAction(action); setBulkValue(""); setBulkProgress(null); setBulkModalOpen(true);
+  }
 
   function executeBulkAction() {
     if (!bulkAction || selectedIds.size === 0) return;
@@ -287,6 +294,7 @@ export default function AdminProducts() {
       case "update_price": value = Math.round((parseFloat(bulkValue) || 0) * 100); break;
       case "set_discount": { const v = parseInt(bulkValue) || 0; if (v < 0 || v > 100) { toast({ title: "Discount 0-100", variant: "destructive" }); return; } value = v; break; }
       case "change_category": if (!bulkValue) { toast({ title: "Select a category", variant: "destructive" }); return; } value = bulkValue; break;
+      case "change_type": if (!bulkValue) { toast({ title: "Select a product type", variant: "destructive" }); return; } value = bulkValue; break;
       case "set_status": if (!bulkValue) { toast({ title: "Select a status", variant: "destructive" }); return; } value = bulkValue; break;
       case "delete": value = null; break;
     }
@@ -689,7 +697,7 @@ export default function AdminProducts() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={bulkModalOpen} onOpenChange={(open) => { if (!open && !bulkMutation.isPending) { setBulkModalOpen(false); setBulkAction(null); setBulkValue(""); setBulkProgress(null); } }}>
+      <Dialog open={bulkModalOpen} onOpenChange={(open) => { if (!open && !bulkMutation.isPending) { if (bulkTimeoutRef.current) { clearTimeout(bulkTimeoutRef.current); bulkTimeoutRef.current = null; } setBulkModalOpen(false); setBulkAction(null); setBulkValue(""); setBulkProgress(null); } }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -706,6 +714,17 @@ export default function AdminProducts() {
                 <Select value={bulkValue} onValueChange={setBulkValue}><SelectTrigger data-testid="select-bulk-category"><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
+              </div>
+            )}
+            {bulkAction === "change_type" && (
+              <div className="space-y-2"><Label>Product Type</Label>
+                <Select value={bulkValue} onValueChange={setBulkValue}><SelectTrigger data-testid="select-bulk-type"><SelectValue placeholder="Select type" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="shop"><span className="flex items-center gap-2"><ShoppingCart className="h-4 w-4" />Shop (For Sale)</span></SelectItem>
+                    <SelectItem value="catalog"><span className="flex items-center gap-2"><BookOpen className="h-4 w-4" />Catalog (Read Only)</span></SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Shop products are sold in the store. Catalog products appear as informational listings.</p>
               </div>
             )}
             {bulkAction === "set_status" && (
