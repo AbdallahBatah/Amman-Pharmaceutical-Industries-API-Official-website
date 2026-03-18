@@ -5,8 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import StatCounter from "@/components/ui/StatCounter";
-import { ArrowRight, ArrowLeft, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill } from "lucide-react";
-import type { NewsArticle, Product } from "@shared/schema";
+import WorldMap from "@/components/WorldMap";
+import { ArrowRight, ArrowLeft, Eye, Wind, Droplets, Ear, Shield, FlaskConical, Heart, Sparkles, Pill, Globe } from "lucide-react";
+import type { NewsArticle, Product, Market } from "@shared/schema";
 import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
 
 const categories = [
@@ -27,6 +28,10 @@ export default function Home() {
 
   const { data: news } = useQuery<NewsArticle[]>({
     queryKey: ["/api/news"],
+  });
+
+  const { data: markets = [] } = useQuery<Market[]>({
+    queryKey: ["/api/markets"],
   });
 
   return (
@@ -200,8 +205,100 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Global Presence Map */}
+      <section className="py-20 sm:py-28 bg-card" data-testid="section-global-map">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col lg:flex-row items-start gap-12">
+            {/* Left: text */}
+            <div className="lg:w-80 shrink-0">
+              <p className="text-xs font-bold uppercase tracking-widest text-primary mb-3">
+                {lang === "en" ? "Global Presence" : "الحضور العالمي"}
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold mb-5">
+                {lang === "en" ? "Trusted in 30+ Markets" : "موثوق في أكثر من 30 سوقاً"}
+              </h2>
+              <p className="text-muted-foreground leading-relaxed mb-8">
+                {lang === "en"
+                  ? "Our pharmaceutical products reach patients across the Middle East, Africa, and Central Asia through a trusted network of distributors and regional partners."
+                  : "تصل منتجاتنا الدوائية إلى المرضى في الشرق الأوسط وأفريقيا وآسيا الوسطى من خلال شبكة موثوقة من الموزعين والشركاء الإقليميين."}
+              </p>
+
+              <div className="grid grid-cols-2 gap-4 mb-8">
+                {[
+                  { n: markets.length > 0 ? `${markets.length}+` : "29+", labelEn: "Export Markets", labelAr: "سوق تصدير" },
+                  { n: "4",    labelEn: "Regions",          labelAr: "مناطق" },
+                  { n: "30+",  labelEn: "Years of Export",  labelAr: "عاماً من التصدير" },
+                  { n: "100+", labelEn: "Partners",         labelAr: "شريك" },
+                ].map((s, i) => (
+                  <div key={i} className="rounded-xl bg-primary/5 border border-primary/10 p-4">
+                    <p className="text-2xl font-bold text-primary">{s.n}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {lang === "ar" ? s.labelAr : s.labelEn}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/markets">
+                <Button className="gap-2 w-full sm:w-auto" data-testid="button-view-markets">
+                  <Globe className="w-4 h-4" />
+                  {lang === "en" ? "Explore Our Markets" : "استكشف أسواقنا"}
+                  <ArrowIcon className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Right: map */}
+            <div className="flex-1 w-full min-w-0">
+              <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-lg bg-[#EEF2F7]">
+                {markets.length > 0 ? (
+                  <WorldMap markets={markets} lang={lang as "en" | "ar"} />
+                ) : (
+                  <div className="h-64 flex items-center justify-center">
+                    <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+
+                {/* Floating legend */}
+                <div className="absolute bottom-3 start-3 flex items-center gap-3 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow-sm text-xs text-gray-600">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-sm bg-[#8B1A3A] inline-block" />
+                    {lang === "en" ? "API Market" : "سوق API"}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-sm bg-[#E8ECF0] border border-gray-300 inline-block" />
+                    {lang === "en" ? "Other" : "أخرى"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Country flags strip */}
+              {markets.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2 justify-center">
+                  {markets.slice(0, 20).map(m => (
+                    <span
+                      key={m.id}
+                      className="text-xl"
+                      title={lang === "ar" ? m.nameAr : m.nameEn}
+                      data-testid={`home-flag-${m.isoCode}`}
+                    >
+                      {m.flag}
+                    </span>
+                  ))}
+                  {markets.length > 20 && (
+                    <span className="text-xs text-muted-foreground self-center">
+                      +{markets.length - 20} {lang === "en" ? "more" : "أخرى"}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {news && news.length > 0 && (
-        <section className="py-20 sm:py-28 bg-card" data-testid="section-news-preview">
+        <section className="py-20 sm:py-28 bg-white" data-testid="section-news-preview">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex items-center justify-between gap-4 mb-10">
               <div>
