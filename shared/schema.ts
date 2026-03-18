@@ -171,6 +171,27 @@ export const categories = pgTable("categories", {
   sortOrder: integer("sort_order").default(0),
 });
 
+export const markets = pgTable("markets", {
+  id: varchar("id").primaryKey(),
+  isoCode: varchar("iso_code", { length: 3 }).notNull().unique(),
+  isoNumeric: integer("iso_numeric"),
+  nameEn: text("name_en").notNull(),
+  nameAr: text("name_ar").notNull(),
+  region: text("region").notNull(),
+  flag: text("flag"),
+  isActive: boolean("is_active").notNull().default(true),
+  officeDetailsEn: text("office_details_en"),
+  officeDetailsAr: text("office_details_ar"),
+  contactInfo: text("contact_info"),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
+  sortOrder: integer("sort_order").default(0),
+});
+
+export const insertMarketSchema = createInsertSchema(markets).omit({ id: true });
+export type Market = typeof markets.$inferSelect;
+export type InsertMarket = z.infer<typeof insertMarketSchema>;
+
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true, trashedAt: true });
 export const insertCustomerSchema = createInsertSchema(customers).omit({ id: true, createdAt: true });
 export const insertCouponSchema = createInsertSchema(coupons).omit({ id: true, createdAt: true, usageCount: true });

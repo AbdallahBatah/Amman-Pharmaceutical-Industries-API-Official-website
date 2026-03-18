@@ -1,0 +1,43 @@
+Build a comprehensive "Headless-style" Admin Panel for the API website where 100% of the frontend is editable via the backend.
+
+1. Universal Content Management (The Core)
+Section-Based Editor: Every page (Home, About, Strategy, etc.) must be broken down into "Sections" in the Admin Panel.
+
+Ability to edit: Headlines, Paragraphs, Buttons (Text & Link), and Background Images.
+
+Media Library: A central "Assets Manager" to upload, delete, and replace images/videos used across the site.
+
+Global SEO Manager: A dedicated table to manage Meta Titles, Descriptions, and OpenGraph images for every single route (URL).
+
+2. Dynamic Market & Map Manager
+Country CRUD: A dedicated section to manage global presence.
+
+Add New Country: Choose from a list, assign it a "Status" (Active/Inactive), and add local contact details or distributor info.
+
+Map Sync: Once a country is added in the Admin, it must automatically light up on the Interactive Vector Map in the frontend.
+
+3. News & Article Engine
+Full Blog/News CMS: * Create/Edit/Delete news articles with a Rich Text Editor (allowing bold, lists, and links).
+
+Assign categories to news (e.g., "Corporate", "Scientific", "Events").
+
+Set "Featured" articles to appear on the Homepage.
+
+4. Total Frontend Control (The Dynamic Link)
+Menu/Navigation Builder: Edit labels, icons, and links for both Header and Footer.
+
+Form Manager: View and export submissions from the "Join API" and "Pharmacovigilance" forms.
+
+Bilingual Switcher: Every entry in the Admin Panel must have two fields: [English Content] and [Arabic Content] to ensure perfect localization.
+
+5. Advanced Product Control (Reiterated)
+Inventory Control: Toggle products between "Catalog Only" and "For Sale".
+
+Price & Stock: Update prices and availability in real-time.
+
+Bulk Upload: Maintain the XLSX/CSV import/export functionality for massive updates.
+
+6. Technical Architecture
+Frontend: Use "Server-side Rendering" for SEO but fetch content from the Supabase database so updates appear instantly.
+
+Security: Implement "Audit Logs" to see which Admin user changed what and when.
