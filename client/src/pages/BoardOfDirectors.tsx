@@ -70,7 +70,7 @@ export default function BoardOfDirectors() {
           lang === "en"
             ? "The Board of Directors provides strategic direction and governance oversight for Amman Pharmaceutical Industries"
             : "يوفر مجلس الإدارة التوجيه الاستراتيجي والرقابة على الحوكمة لشركة عمّان للصناعات الدوائية"
-        }
+        } pageKey="board"
       />
 
       <section className="py-20">

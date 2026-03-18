@@ -617,7 +617,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
         keywords="pharmaceutical products, eye care, skin care, respiratory, API Jordan"
         jsonLd={productJsonLd}
       />
-      <PageHero title={pageTitle} subtitle={pageSubtitle} />
+      <PageHero title={pageTitle} subtitle={pageSubtitle} pageKey="products" />
 
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">

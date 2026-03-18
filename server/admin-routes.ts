@@ -20,6 +20,30 @@ if (!fs.existsSync(productImagesDir)) {
   fs.mkdirSync(productImagesDir, { recursive: true });
 }
 
+const pageImagesDir = path.join(process.cwd(), "public", "uploads", "pages");
+if (!fs.existsSync(pageImagesDir)) {
+  fs.mkdirSync(pageImagesDir, { recursive: true });
+}
+
+const pageImageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, pageImagesDir),
+  filename: (req, file, cb) => {
+    const pageKey = (req.params.pageKey || "page").replace(/[^a-z0-9-]/g, "");
+    const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
+    cb(null, `${pageKey}-${Date.now()}${ext}`);
+  },
+});
+
+const pageImageUpload = multer({
+  storage: pageImageStorage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error("Only image files are allowed"));
+  },
+});
+
 const productImageStorage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, productImagesDir),
   filename: (_req, file, cb) => {
@@ -750,6 +774,52 @@ export function registerAdminRoutes(app: Express): void {
     if (!rows.length) return res.status(404).json({ message: "Not found" });
     const updated = await storage.updateMarket(req.params.id, { isActive: !rows[0].isActive });
     res.json(updated);
+  });
+
+  // Page Images
+  app.get("/api/admin/page-images", requireAuth, async (_req, res) => {
+    const rows = await storage.getPageImages();
+    res.json(rows);
+  });
+
+  app.post("/api/admin/page-images/:pageKey/upload", requireAuth, (req, res) => {
+    pageImageUpload.single("image")(req, res, async (err) => {
+      if (err) return res.status(400).json({ message: err.message });
+      if (!req.file) return res.status(400).json({ message: "No file provided" });
+      const imagePath = `/uploads/pages/${req.file.filename}`;
+      const row = await storage.upsertPageImage(req.params.pageKey, imagePath);
+      res.json(row);
+    });
+  });
+
+  app.post("/api/admin/page-images/:pageKey/import-url", requireAuth, async (req, res) => {
+    const { url } = req.body;
+    if (!url) return res.status(400).json({ message: "No URL provided" });
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`);
+      const contentType = response.headers.get("content-type") || "image/jpeg";
+      const extMap: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/avif": ".avif" };
+      let ext = ".jpg";
+      for (const [mime, e] of Object.entries(extMap)) { if (contentType.includes(mime)) { ext = e; break; } }
+      const urlExt = path.extname(new URL(url).pathname).toLowerCase();
+      if ([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"].includes(urlExt)) ext = urlExt === ".jpeg" ? ".jpg" : urlExt;
+      const pageKey = req.params.pageKey.replace(/[^a-z0-9-]/g, "");
+      const filename = `${pageKey}-${Date.now()}${ext}`;
+      const filePath = path.join(pageImagesDir, filename);
+      const buffer = Buffer.from(await response.arrayBuffer());
+      fs.writeFileSync(filePath, buffer);
+      const imagePath = `/uploads/pages/${filename}`;
+      const row = await storage.upsertPageImage(req.params.pageKey, imagePath);
+      res.json(row);
+    } catch (e: any) {
+      res.status(500).json({ message: `URL import failed: ${e.message}` });
+    }
+  });
+
+  app.delete("/api/admin/page-images/:pageKey", requireAuth, async (req, res) => {
+    const row = await storage.upsertPageImage(req.params.pageKey, null);
+    res.json(row);
   });
 
   // Image upload: direct file or import from URL

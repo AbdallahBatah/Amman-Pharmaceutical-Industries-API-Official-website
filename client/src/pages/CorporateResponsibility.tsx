@@ -83,7 +83,7 @@ export default function CorporateResponsibility() {
           lang === "en"
             ? "As global corporate citizens, we are committed to sustainable practices that benefit our communities, environment, and stakeholders"
             : "بصفتنا مواطنين مؤسسيين عالميين، نحن ملتزمون بممارسات مستدامة تفيد مجتمعاتنا وبيئتنا وأصحاب المصلحة"
-        }
+        } pageKey="responsibility"
       />
 
       <section className="py-16 sm:py-20">

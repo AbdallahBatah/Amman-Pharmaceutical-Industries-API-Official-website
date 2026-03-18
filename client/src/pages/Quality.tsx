@@ -29,7 +29,7 @@ export default function Quality() {
           lang === "en"
             ? "Exceptional compliance history with national, regional, and international regulatory authorities"
             : "سجل امتثال استثنائي مع السلطات التنظيمية الوطنية والإقليمية والدولية"
-        }
+        } pageKey="quality"
       />
 
       <section className="py-20">

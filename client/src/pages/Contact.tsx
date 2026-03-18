@@ -56,7 +56,7 @@ export default function Contact() {
           lang === "en"
             ? "Get in touch with our team"
             : "تواصل مع فريقنا"
-        }
+        } pageKey="contact"
       />
 
       <section className="py-20">

@@ -235,5 +235,14 @@ export type InsertCoupon = z.infer<typeof insertCouponSchema>;
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
+export const pageImages = pgTable("page_images", {
+  pageKey: varchar("page_key").primaryKey(),
+  pageLabel: text("page_label").notNull(),
+  imagePath: text("image_path"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type PageImage = typeof pageImages.$inferSelect;
+
 export { conversations, messages } from "./models/chat";
 export type { Conversation, Message } from "./models/chat";

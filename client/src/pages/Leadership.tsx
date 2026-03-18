@@ -22,7 +22,7 @@ export default function Leadership() {
           lang === "en"
             ? "Meet the team driving pharmaceutical innovation across the MENA region"
             : "تعرف على الفريق الذي يقود الابتكار الدوائي في منطقة الشرق الأوسط وشمال أفريقيا"
-        }
+        } pageKey="leadership"
       />
 
       <section className="py-20">

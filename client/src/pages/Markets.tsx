@@ -57,7 +57,7 @@ export default function Markets() {
           lang === "en"
             ? "Delivering quality pharmaceuticals to 30+ markets worldwide"
             : "نوصل منتجاتنا الدوائية عالية الجودة إلى أكثر من 30 سوقًا حول العالم"
-        }
+        } pageKey="markets"
       />
 
       {/* Stats */}

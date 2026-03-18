@@ -38,7 +38,7 @@ export default function Partnerships() {
           lang === "en"
             ? "Discover what makes Amman Pharmaceutical Industries a valuable partner"
             : "اكتشف ما يجعل شركة عمّان للصناعات الدوائية شريكًا قيمًا"
-        }
+        } pageKey="partnerships"
       />
 
       <section className="py-20">

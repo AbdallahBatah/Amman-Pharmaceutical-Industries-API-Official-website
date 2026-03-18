@@ -7,7 +7,8 @@ import {
   type JobApplication, type InsertJobApplication,
   type SafetyReport, type InsertSafetyReport,
   type Market, type InsertMarket,
-  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets,
+  type PageImage,
+  users, products, newsArticles, leaders, contactMessages, jobApplications, safetyReports, markets, pageImages,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -29,6 +30,8 @@ export interface IStorage {
   getMarkets(): Promise<Market[]>;
   getActiveMarkets(): Promise<Market[]>;
   updateMarket(id: string, data: Partial<InsertMarket>): Promise<Market>;
+  getPageImages(): Promise<PageImage[]>;
+  upsertPageImage(pageKey: string, imagePath: string | null): Promise<PageImage>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -104,6 +107,19 @@ export class DatabaseStorage implements IStorage {
   async updateMarket(id: string, data: Partial<InsertMarket>): Promise<Market> {
     const [m] = await db.update(markets).set(data).where(eq(markets.id, id)).returning();
     return m;
+  }
+
+  async getPageImages(): Promise<PageImage[]> {
+    return db.select().from(pageImages).orderBy(pageImages.pageKey);
+  }
+
+  async upsertPageImage(pageKey: string, imagePath: string | null): Promise<PageImage> {
+    const [row] = await db
+      .insert(pageImages)
+      .values({ pageKey, pageLabel: pageKey, imagePath, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: pageImages.pageKey, set: { imagePath, updatedAt: new Date() } })
+      .returning();
+    return row;
   }
 }
 

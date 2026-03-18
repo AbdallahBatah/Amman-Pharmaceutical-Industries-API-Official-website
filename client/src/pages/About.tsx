@@ -62,7 +62,7 @@ export default function About() {
           lang === "en"
             ? "Pioneering pharmaceutical excellence in the MENA region since 1989"
             : "رائدة التميز الدوائي في منطقة الشرق الأوسط وشمال أفريقيا منذ 1989"
-        }
+        } pageKey="about"
       />
 
       <section className="py-20">

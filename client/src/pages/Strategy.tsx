@@ -56,7 +56,7 @@ export default function Strategy() {
   return (
     <div>
       <SEOHead title={lang === "ar" ? "استراتيجيتنا" : "Our Strategy"} description="Discover API's strategic vision for pharmaceutical excellence, innovation, and expanding healthcare access across the MENA region." />
-      <PageHero title={t("strategy.title")} />
+      <PageHero title={t("strategy.title")} pageKey="strategy" />
 
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">

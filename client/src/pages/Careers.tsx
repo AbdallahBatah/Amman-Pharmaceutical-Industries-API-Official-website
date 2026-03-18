@@ -154,7 +154,7 @@ export default function Careers() {
           lang === "en"
             ? "Join a team pioneering pharmaceutical excellence"
             : "انضم إلى فريق رائد في التميز الدوائي"
-        }
+        } pageKey="careers"
       />
 
       <section className="py-20">

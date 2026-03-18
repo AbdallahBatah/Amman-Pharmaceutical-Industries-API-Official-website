@@ -22,7 +22,7 @@ export default function News() {
           lang === "en"
             ? "Stay updated with the latest from Amman Pharmaceutical Industries"
             : "ابق على اطلاع بأحدث أخبار شركة عمّان للصناعات الدوائية"
-        }
+        } pageKey="news"
       />
 
       <section className="py-20">

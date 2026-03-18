@@ -34,14 +34,31 @@ export default function Home() {
     queryKey: ["/api/markets"],
   });
 
+  const { data: pageImages } = useQuery<Record<string, string | null>>({
+    queryKey: ["/api/page-images"],
+    staleTime: 5 * 60 * 1000,
+  });
+  const homeHeroImage = pageImages?.["home"] ?? null;
+
   return (
     <div>
       <SEOHead description="Amman Pharmaceutical Industries (API) — Leading MENA pharmaceutical manufacturer since 1989. Ophthalmic, dermatological, respiratory, and personal care products." />
-      <section className="relative min-h-[85vh] flex items-center bg-gradient-to-br from-[hsl(348,70%,12%)] via-[hsl(348,60%,18%)] to-[hsl(348,40%,25%)] overflow-hidden">
+      <section
+        className="relative min-h-[85vh] flex items-center overflow-hidden"
+        style={homeHeroImage ? { backgroundImage: `url(${homeHeroImage})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
+        data-testid="hero-section-home"
+      >
         <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/[0.02] rounded-full" />
+          {homeHeroImage ? (
+            <div className="absolute inset-0 bg-black/60" />
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-br from-[hsl(348,70%,12%)] via-[hsl(348,60%,18%)] to-[hsl(348,40%,25%)]" />
+              <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl" />
+              <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-primary/10 rounded-full blur-3xl" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/[0.02] rounded-full" />
+            </>
+          )}
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full">

@@ -37,7 +37,7 @@ export default function CMO() {
           lang === "en"
             ? "Full turnkey service from formulation to production to packaging"
             : "خدمة متكاملة من التركيبة إلى الإنتاج إلى التعبئة"
-        }
+        } pageKey="cmo"
       />
 
       <section className="py-20">

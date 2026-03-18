@@ -98,6 +98,13 @@ export async function registerRoutes(
     res.json(allMarkets);
   });
 
+  app.get("/api/page-images", async (_req, res) => {
+    const rows = await storage.getPageImages();
+    const map: Record<string, string | null> = {};
+    rows.forEach((r) => { map[r.pageKey] = r.imagePath; });
+    res.json(map);
+  });
+
   app.get("/api/news", async (_req, res) => {
     const news = await storage.getNews();
     res.json(news);

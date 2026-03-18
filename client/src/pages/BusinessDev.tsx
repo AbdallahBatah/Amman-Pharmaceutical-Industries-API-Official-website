@@ -43,7 +43,7 @@ export default function BusinessDev() {
           lang === "en"
             ? "Exploring new business opportunities and forming strategic partnerships"
             : "استكشاف فرص أعمال جديدة وتكوين شراكات استراتيجية"
-        }
+        } pageKey="business-dev"
       />
 
       <section className="py-20">

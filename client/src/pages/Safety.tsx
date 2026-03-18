@@ -104,7 +104,7 @@ export default function Safety() {
           lang === "en"
             ? "Patient safety and drug vigilance — ensuring the safe use of our pharmaceutical products"
             : "سلامة المريض واليقظة الدوائية — ضمان الاستخدام الآمن لمنتجاتنا الدوائية"
-        }
+        } pageKey="safety"
       />
 
       <section className="py-16 sm:py-20">

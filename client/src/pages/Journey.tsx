@@ -73,7 +73,7 @@ export default function Journey() {
           lang === "en"
             ? "Over three decades of pharmaceutical excellence and innovation"
             : "أكثر من ثلاثة عقود من التميز والابتكار الدوائي"
-        }
+        } pageKey="journey"
       />
 
       <section className="py-20">

@@ -28,6 +28,7 @@ import {
   FolderTree,
   Truck,
   Globe,
+  Image,
 } from "lucide-react";
 
 interface AdminUser {
@@ -54,6 +55,7 @@ const navItems: NavItem[] = [
   { title: "Products", icon: Package, href: "/admin/products", section: "Content" },
   { title: "Categories", icon: FolderTree, href: "/admin/categories", section: "Content" },
   { title: "Markets", icon: Globe, href: "/admin/markets", section: "Content" },
+  { title: "Page Images", icon: Image, href: "/admin/page-images", section: "Content" },
   { title: "News", icon: Newspaper, href: "/admin/news", section: "Content" },
   { title: "Messages", icon: Mail, href: "/admin/contact-messages", section: "Submissions" },
   { title: "Safety Reports", icon: Shield, href: "/admin/safety-reports", section: "Submissions" },

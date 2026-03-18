@@ -35,7 +35,7 @@ export default function Facilities() {
           lang === "en"
             ? "State of the art manufacturing plant located in Amman, Jordan"
             : "مصنع حديث يقع في عمّان، الأردن"
-        }
+        } pageKey="facilities"
       />
 
       <section className="py-20">
