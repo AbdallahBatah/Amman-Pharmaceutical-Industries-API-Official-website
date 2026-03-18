@@ -172,8 +172,13 @@ export async function registerRoutes(
     }
   });
 
+  app.use("/uploads/products", express.static(path.join(process.cwd(), "public", "uploads", "products")));
+  app.use("/uploads/news", express.static(path.join(process.cwd(), "public", "uploads", "news")));
+  app.use("/uploads/pages", express.static(path.join(process.cwd(), "public", "uploads", "pages")));
   app.use("/uploads", (req, res, next) => {
-    res.setHeader("Content-Disposition", "attachment");
+    if (req.path.toLowerCase().endsWith(".pdf")) {
+      res.setHeader("Content-Disposition", "attachment");
+    }
     next();
   }, express.static(uploadsDir));
 
