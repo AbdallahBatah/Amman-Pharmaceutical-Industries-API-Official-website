@@ -8,6 +8,7 @@ import path from "path";
 import fs from "fs";
 import { registerChatbotRoutes } from "./chatbot-routes";
 import { registerAdminRoutes } from "./admin-routes";
+import { registerHyperPayRoutes } from "./hyperpay-routes";
 
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
@@ -65,10 +66,20 @@ const jobApplicationSchema = z.object({
   notes: z.string().max(180).optional().or(z.literal("")),
 });
 
+export async function getShippingConfig() {
+  const { db } = await import("./db");
+  const { shippingSettings } = await import("@shared/schema");
+  const { DEFAULT_SHIPPING_CONFIG } = await import("@shared/shipping");
+  const rows = await db.select().from(shippingSettings);
+  if (rows.length > 0) return rows[0].config as typeof DEFAULT_SHIPPING_CONFIG;
+  return DEFAULT_SHIPPING_CONFIG;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  registerHyperPayRoutes(app);
   app.get("/api/products", async (_req, res) => {
     const { db } = await import("./db");
     const { products, productCategories } = await import("@shared/schema");
@@ -223,15 +234,6 @@ export async function registerRoutes(
 
   const TAX_RATE = 0.16;
 
-  async function getShippingConfig() {
-    const { db } = await import("./db");
-    const { shippingSettings } = await import("@shared/schema");
-    const { DEFAULT_SHIPPING_CONFIG } = await import("@shared/shipping");
-    const rows = await db.select().from(shippingSettings);
-    if (rows.length > 0) return rows[0].config as typeof DEFAULT_SHIPPING_CONFIG;
-    return DEFAULT_SHIPPING_CONFIG;
-  }
-
   app.get("/api/shipping/config", async (_req, res) => {
     const config = await getShippingConfig();
     res.json(config);
@@ -254,7 +256,7 @@ export async function registerRoutes(
       street: z.string().optional().or(z.literal("")),
       building: z.string().optional().or(z.literal("")),
       apartment: z.string().optional().or(z.literal("")),
-      paymentMethod: z.enum(["cod"]),
+      paymentMethod: z.enum(["cod", "card"]),
       deliveryMethod: z.enum(["delivery", "pickup"]).default("delivery"),
       deliverySpeed: z.enum(["standard", "fast", "express"]).default("standard"),
       shippingNotes: z.string().optional().or(z.literal("")),

@@ -51,6 +51,7 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
 import ThankYou from "@/pages/ThankYou";
+import PaymentResult from "@/pages/PaymentResult";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -84,6 +85,7 @@ function Router() {
         <Route path="/en/cart" component={Cart} />
         <Route path="/en/checkout" component={Checkout} />
         <Route path="/en/thank-you/:orderId" component={ThankYou} />
+        <Route path="/en/payment-result" component={PaymentResult} />
 
         {/* Arabic routes */}
         <Route path="/ar" component={Home} />
@@ -109,6 +111,7 @@ function Router() {
         <Route path="/ar/عربة-التسوق" component={Cart} />
         <Route path="/ar/الدفع" component={Checkout} />
         <Route path="/ar/شكراً/:orderId" component={ThankYou} />
+        <Route path="/ar/نتيجة-الدفع" component={PaymentResult} />
 
         <Route component={NotFound} />
       </Switch>

@@ -41,3 +41,10 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_gemini_ai_integrations:2.0.0"]
+
+[userenv]
+
+[userenv.shared]
+HYPERPAY_ACCESS_TOKEN = "OGFjOWE0Y2E4NjljYjljZTAxODZiNWQ3MTUwYzZkMzl8WjJaOUFQSkp5Yw=="
+HYPERPAY_ENTITY_ID = "8ac9a4ca869cb9ce0186b5de0e486d7c"
+HYPERPAY_BASE_URL = "https://eu-prod.oppwa.com"

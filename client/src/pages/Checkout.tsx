@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
 import SEOHead from "@/components/SEOHead";
@@ -83,6 +83,9 @@ export default function Checkout() {
   const [mobileOrderOpen, setMobileOrderOpen] = useState(false);
   const [govSearch, setGovSearch] = useState("");
   const [citySearch, setCitySearch] = useState("");
+  const [hyperpayCheckoutId, setHyperpayCheckoutId] = useState<string | null>(null);
+  const [hyperpayOrderId, setHyperpayOrderId] = useState<string | null>(null);
+  const hyperpayWidgetRef = useRef<HTMLDivElement>(null);
 
   const { data: shippingConfig } = useQuery<ShippingConfig>({
     queryKey: ["/api/shipping/config"],
@@ -139,28 +142,26 @@ export default function Checkout() {
     },
   });
 
+  const orderPayload = () => ({
+    firstName,
+    lastName,
+    email,
+    phone: `+962${phone}`,
+    governorate: deliveryMethod === "delivery" ? governorate : "",
+    city: deliveryMethod === "delivery" ? city : "",
+    street: deliveryMethod === "delivery" ? street : "",
+    building,
+    apartment,
+    deliveryMethod,
+    deliverySpeed: deliveryMethod === "delivery" ? deliverySpeed : "standard",
+    shippingNotes,
+    couponCode: couponDiscount?.code || "",
+    items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+  });
+
   const checkoutMutation = useMutation({
     mutationFn: () =>
-      apiRequest("POST", "/api/checkout", {
-        firstName,
-        lastName,
-        email,
-        phone: `+962${phone}`,
-        governorate: deliveryMethod === "delivery" ? governorate : "",
-        city: deliveryMethod === "delivery" ? city : "",
-        street: deliveryMethod === "delivery" ? street : "",
-        building,
-        apartment,
-        paymentMethod: "cod",
-        deliveryMethod,
-        deliverySpeed: deliveryMethod === "delivery" ? deliverySpeed : "standard",
-        shippingNotes,
-        couponCode: couponDiscount?.code || "",
-        items: items.map((i) => ({
-          productId: i.productId,
-          quantity: i.quantity,
-        })),
-      }),
+      apiRequest("POST", "/api/checkout", { ...orderPayload(), paymentMethod: "cod" }),
     onSuccess: async (res) => {
       const data = await res.json();
       clearCart();
@@ -170,6 +171,43 @@ export default function Checkout() {
       toast({ title: isAr ? "خطأ" : "Error", description: err.message, variant: "destructive" });
     },
   });
+
+  const hyperpayInitMutation = useMutation({
+    mutationFn: () =>
+      apiRequest("POST", "/api/payment/hyperpay/init", {
+        ...orderPayload(),
+        shopperResultUrl: `${window.location.origin}${localePath("payment-result", lang)}`,
+      }),
+    onSuccess: async (res) => {
+      const data = await res.json() as { checkoutId: string; orderId: string };
+      setHyperpayCheckoutId(data.checkoutId);
+      setHyperpayOrderId(data.orderId);
+    },
+    onError: (err: Error) => {
+      toast({ title: isAr ? "خطأ في الدفع" : "Payment Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  useEffect(() => {
+    if (!hyperpayCheckoutId || !hyperpayOrderId || !hyperpayWidgetRef.current) return;
+
+    const container = hyperpayWidgetRef.current;
+    container.innerHTML = "";
+
+    const form = document.createElement("form");
+    form.action = `${window.location.origin}${localePath("payment-result", lang)}?orderId=${hyperpayOrderId}`;
+    form.className = "paymentWidgets";
+    form.setAttribute("data-brands", "VISA MASTER");
+    container.appendChild(form);
+
+    const script = document.createElement("script");
+    const HYPERPAY_BASE_URL = import.meta.env.VITE_HYPERPAY_BASE_URL || "https://eu-prod.oppwa.com";
+    script.src = `${HYPERPAY_BASE_URL}/v1/paymentWidgets.js?checkoutId=${hyperpayCheckoutId}`;
+    script.async = true;
+    container.appendChild(script);
+
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hyperpayCheckoutId, hyperpayOrderId]);
 
   const addressComplete = deliveryMethod === "pickup" || (governorate && city && street);
   const speedValid = deliveryMethod === "pickup" || availableSpeeds.find(s => s.speed === deliverySpeed)?.available;
@@ -661,17 +699,24 @@ export default function Checkout() {
                     {paymentMethod === "cod" && <Badge className="bg-primary">{isAr ? "افتراضي" : "Default"}</Badge>}
                   </label>
 
-                  <div
-                    className="flex items-center gap-3 p-4 rounded-lg border-2 border-muted opacity-60 cursor-not-allowed"
+                  <label
+                    className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                      paymentMethod === "card" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                    }`}
                     data-testid="radio-payment-card"
+                    onClick={() => { setPaymentMethod("card"); setHyperpayCheckoutId(null); setHyperpayOrderId(null); }}
                   >
+                    <input type="radio" name="payment" value="card" checked={paymentMethod === "card"} onChange={() => {}} className="sr-only" />
                     <CreditCard className="h-5 w-5 text-blue-600 flex-shrink-0" />
                     <div className="flex-1">
-                      <p className="font-medium text-sm">{isAr ? "بطاقة ائتمان / خصم" : "Credit / Debit Card"}</p>
-                      <p className="text-xs text-muted-foreground">{isAr ? "قريباً - Stripe / Checkout.com" : "Coming soon — Stripe / Checkout.com"}</p>
+                      <p className="font-medium text-sm">{isAr ? "بطاقة فيزا / ماستركارد" : "Visa / Mastercard"}</p>
+                      <p className="text-xs text-muted-foreground">{isAr ? "دفع آمن عبر HyperPay" : "Secure payment via HyperPay"}</p>
                     </div>
-                    <Badge variant="secondary">{isAr ? "قريباً" : "Soon"}</Badge>
-                  </div>
+                    <div className="flex gap-1">
+                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/800px-Visa_Inc._logo.svg.png" alt="Visa" className="h-5 object-contain" />
+                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/800px-Mastercard-logo.svg.png" alt="Mastercard" className="h-5 object-contain" />
+                    </div>
+                  </label>
 
                   <div
                     className="flex items-center gap-3 p-4 rounded-lg border-2 border-muted opacity-60 cursor-not-allowed"
@@ -687,25 +732,48 @@ export default function Checkout() {
                 </div>
               </Card>
 
-              <Button
-                size="lg"
-                className="w-full text-base"
-                disabled={!canSubmit}
-                onClick={() => checkoutMutation.mutate()}
-                data-testid="button-place-order"
-              >
-                {checkoutMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 me-2 animate-spin" />
-                    {isAr ? "جاري المعالجة..." : "Processing..."}
-                  </>
-                ) : (
-                  <>
-                    <Truck className="h-4 w-4 me-2" />
-                    {isAr ? "تأكيد الطلب" : "Place Order"} — {formatPrice(total)} JOD
-                  </>
-                )}
-              </Button>
+              {hyperpayCheckoutId && (
+                <Card className="p-6" data-testid="card-hyperpay-widget">
+                  <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-blue-600" />
+                    {isAr ? "أدخل بيانات البطاقة" : "Enter Card Details"}
+                  </h2>
+                  <div className="flex items-center gap-2 mb-4 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <ShieldCheck className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                    <p className="text-xs text-blue-700 dark:text-blue-300">
+                      {isAr ? "مدفوعاتك مشفرة وآمنة عبر HyperPay" : "Your payment is encrypted and secured by HyperPay"}
+                    </p>
+                  </div>
+                  <div ref={hyperpayWidgetRef} data-testid="div-hyperpay-widget" />
+                </Card>
+              )}
+
+              {!hyperpayCheckoutId && (
+                <Button
+                  size="lg"
+                  className="w-full text-base"
+                  disabled={!canSubmit || checkoutMutation.isPending || hyperpayInitMutation.isPending}
+                  onClick={() => paymentMethod === "card" ? hyperpayInitMutation.mutate() : checkoutMutation.mutate()}
+                  data-testid="button-place-order"
+                >
+                  {(checkoutMutation.isPending || hyperpayInitMutation.isPending) ? (
+                    <>
+                      <Loader2 className="h-4 w-4 me-2 animate-spin" />
+                      {isAr ? "جاري المعالجة..." : "Processing..."}
+                    </>
+                  ) : paymentMethod === "card" ? (
+                    <>
+                      <CreditCard className="h-4 w-4 me-2" />
+                      {isAr ? "المتابعة للدفع" : "Proceed to Payment"} — {formatPrice(total)} JOD
+                    </>
+                  ) : (
+                    <>
+                      <Truck className="h-4 w-4 me-2" />
+                      {isAr ? "تأكيد الطلب" : "Place Order"} — {formatPrice(total)} JOD
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
 
             <div className="hidden lg:block lg:col-span-2">

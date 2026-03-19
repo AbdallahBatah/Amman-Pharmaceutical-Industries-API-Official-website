@@ -23,6 +23,7 @@ export const ROUTE_SLUGS: Record<string, { en: string; ar: string }> = {
   "cart":                       { en: "cart",                     ar: "عربة-التسوق" },
   "checkout":                   { en: "checkout",                 ar: "الدفع" },
   "thank-you":                  { en: "thank-you",                ar: "شكراً" },
+  "payment-result":             { en: "payment-result",           ar: "نتيجة-الدفع" },
 };
 
 const enSlugToKey: Record<string, string> = {};
