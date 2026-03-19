@@ -10,7 +10,7 @@ import {
 } from "@shared/schema";
 import { eq, desc, sql, isNull, isNotNull, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -353,23 +353,22 @@ export function registerAdminRoutes(app: Express): void {
     const all = await db.select().from(products).orderBy(products.sortOrder);
     const rows = all.map(productToRow);
 
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Products");
+    ws.columns = PRODUCT_EXPORT_COLUMNS.map(h => ({ header: h, key: h, width: Math.max(h.length + 2, 15) }));
+    ws.addRows(rows);
+
     if (format === "csv") {
-      const ws = XLSX.utils.json_to_sheet(rows, { header: PRODUCT_EXPORT_COLUMNS });
-      const csv = XLSX.utils.sheet_to_csv(ws);
+      const csvBuffer = await wb.csv.writeBuffer();
       res.setHeader("Content-Type", "text/csv");
       res.setHeader("Content-Disposition", "attachment; filename=products.csv");
-      return res.send(csv);
+      return res.send(Buffer.from(csvBuffer));
     }
 
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(rows, { header: PRODUCT_EXPORT_COLUMNS });
-    const colWidths = PRODUCT_EXPORT_COLUMNS.map(h => ({ wch: Math.max(h.length + 2, 15) }));
-    ws["!cols"] = colWidths;
-    XLSX.utils.book_append_sheet(wb, ws, "Products");
-    const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+    const buf = await wb.xlsx.writeBuffer();
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.setHeader("Content-Disposition", "attachment; filename=products.xlsx");
-    return res.send(buf);
+    return res.send(Buffer.from(buf));
   });
 
   app.get("/api/admin/products/template", requireAuth, async (req, res) => {
@@ -391,23 +390,62 @@ export function registerAdminRoutes(app: Express): void {
       },
     ];
 
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Template");
+    ws.columns = PRODUCT_EXPORT_COLUMNS.map(h => ({ header: h, key: h, width: Math.max(h.length + 2, 15) }));
+    ws.addRows(sampleRows);
+
     if (format === "csv") {
-      const ws = XLSX.utils.json_to_sheet(sampleRows, { header: PRODUCT_EXPORT_COLUMNS });
-      const csv = XLSX.utils.sheet_to_csv(ws);
+      const csvBuffer = await wb.csv.writeBuffer();
       res.setHeader("Content-Type", "text/csv");
       res.setHeader("Content-Disposition", "attachment; filename=products_template.csv");
-      return res.send(csv);
+      return res.send(Buffer.from(csvBuffer));
     }
 
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(sampleRows, { header: PRODUCT_EXPORT_COLUMNS });
-    const colWidths = PRODUCT_EXPORT_COLUMNS.map(h => ({ wch: Math.max(h.length + 2, 15) }));
-    ws["!cols"] = colWidths;
-    XLSX.utils.book_append_sheet(wb, ws, "Template");
-    const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+    const buf = await wb.xlsx.writeBuffer();
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.setHeader("Content-Disposition", "attachment; filename=products_template.xlsx");
-    return res.send(buf);
+    return res.send(Buffer.from(buf));
+  });
+
+  const spreadsheetUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+
+  app.post("/api/admin/products/parse-file", requireRole("super_admin", "editor", "shop_manager"), spreadsheetUpload.single("file"), async (req, res) => {
+    try {
+      const file = req.file;
+      if (!file) return res.status(400).json({ message: "No file provided" });
+      const ext = path.extname(file.originalname).toLowerCase();
+      const wb = new ExcelJS.Workbook();
+      if (ext === ".csv") {
+        const { Readable } = await import("stream");
+        await wb.csv.read(Readable.from(file.buffer));
+      } else if (ext === ".xlsx" || ext === ".xls") {
+        await wb.xlsx.load(file.buffer);
+      } else {
+        return res.status(400).json({ message: "Unsupported file type" });
+      }
+      const ws = wb.worksheets[0];
+      if (!ws) return res.status(400).json({ message: "No worksheet found in file" });
+      const headers: string[] = [];
+      const rows: Record<string, unknown>[] = [];
+      ws.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) {
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            headers[colNumber] = cell.value != null ? String(cell.value) : "";
+          });
+        } else {
+          const obj: Record<string, unknown> = {};
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            const key = headers[colNumber];
+            if (key) obj[key] = cell.value ?? "";
+          });
+          if (Object.keys(obj).length > 0) rows.push(obj);
+        }
+      });
+      res.json({ rows });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to parse file" });
+    }
   });
 
   app.get("/api/admin/news", requireAuth, async (_req, res) => {

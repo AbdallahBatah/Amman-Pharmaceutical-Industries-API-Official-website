@@ -32,7 +32,6 @@ import {
   X, CheckSquare, AlertTriangle, Eye, EyeOff, FileText, Globe, ToggleLeft, ToggleRight, FileSpreadsheet,
   ImageUp, Link as LinkIcon, Loader2,
 } from "lucide-react";
-import * as XLSX from "xlsx";
 
 const CATEGORIES = [
   "Eye Care", "Skin Care", "Respiratory Care", "Nasal Care",
@@ -247,7 +246,7 @@ export default function AdminProducts() {
       setImageUploading(false);
     }
   }
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; if (!file) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (ext === "json") {
@@ -255,18 +254,18 @@ export default function AdminProducts() {
       reader.onload = (ev) => { try { const json = JSON.parse(ev.target?.result as string); const arr = Array.isArray(json) ? json : json.products; if (!Array.isArray(arr)) throw new Error("Invalid"); importMutation.mutate(arr); } catch { toast({ title: "Invalid JSON file", variant: "destructive" }); } };
       reader.readAsText(file);
     } else if (ext === "csv" || ext === "xlsx" || ext === "xls") {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const data = new Uint8Array(ev.target?.result as ArrayBuffer);
-          const wb = XLSX.read(data, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-          if (!Array.isArray(rows) || rows.length === 0) { toast({ title: "File is empty or invalid", variant: "destructive" }); return; }
-          importMutation.mutate(rows);
-        } catch { toast({ title: "Failed to parse file", variant: "destructive" }); }
-      };
-      reader.readAsArrayBuffer(file);
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/admin/products/parse-file", { method: "POST", body: fd });
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.message || "Failed to parse file"); }
+        const data = await res.json();
+        const rows = data.rows;
+        if (!Array.isArray(rows) || rows.length === 0) { toast({ title: "File is empty or invalid", variant: "destructive" }); return; }
+        importMutation.mutate(rows);
+      } catch (err: any) {
+        toast({ title: "Failed to parse file", description: err.message, variant: "destructive" });
+      }
     } else {
       toast({ title: "Unsupported file format", description: "Please use CSV, XLSX, or JSON files", variant: "destructive" });
     }
