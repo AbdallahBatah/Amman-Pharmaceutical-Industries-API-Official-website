@@ -18,8 +18,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   const host = req.headers.host || "";
   if (host.startsWith("www.")) {
     const nonWwwHost = host.slice(4);
-    const protocol = req.headers["x-forwarded-proto"] || "https";
-    return res.redirect(301, `${protocol}://${nonWwwHost}${req.originalUrl}`);
+    // req.protocol respects trust proxy setting and correctly reads x-forwarded-proto
+    const protocol = req.protocol || "https";
+    const redirectUrl = `${protocol}://${nonWwwHost}${req.originalUrl}`;
+    res.setHeader("Cache-Control", "no-cache");
+    return res.redirect(301, redirectUrl);
   }
   next();
 });
