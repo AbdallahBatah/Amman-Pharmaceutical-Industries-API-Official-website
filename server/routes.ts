@@ -434,7 +434,8 @@ export async function registerRoutes(
     const { products, categories, newsArticles } = await import("@shared/schema");
     const { inArray, desc } = await import("drizzle-orm");
 
-    const baseUrl = req.protocol + "://" + req.get("host");
+    const host = (req.get("host") || "").replace(/^www\./, "");
+    const baseUrl = req.protocol + "://" + host;
 
     const activeProducts = await db.select().from(products).where(inArray(products.status, ["active", "out_of_stock"]));
     const allCategories = await db.select().from(categories);
@@ -481,7 +482,8 @@ export async function registerRoutes(
   });
 
   app.get("/robots.txt", (req, res) => {
-    const baseUrl = req.protocol + "://" + req.get("host");
+    const host = (req.get("host") || "").replace(/^www\./, "");
+    const baseUrl = req.protocol + "://" + host;
     const content = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cart\nDisallow: /checkout\n\nSitemap: ${baseUrl}/sitemap.xml\n`;
     res.set("Content-Type", "text/plain");
     res.send(content);

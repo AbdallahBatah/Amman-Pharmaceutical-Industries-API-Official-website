@@ -6,11 +6,23 @@ import { createServer } from "http";
 const app = express();
 const httpServer = createServer(app);
 
+app.set("trust proxy", 1);
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
   }
 }
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const host = req.headers.host || "";
+  if (host.startsWith("www.")) {
+    const nonWwwHost = host.slice(4);
+    const protocol = req.headers["x-forwarded-proto"] || "https";
+    return res.redirect(301, `${protocol}://${nonWwwHost}${req.originalUrl}`);
+  }
+  next();
+});
 
 app.use(
   express.json({
