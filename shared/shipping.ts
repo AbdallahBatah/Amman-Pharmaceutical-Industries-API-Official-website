@@ -98,10 +98,10 @@ export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
     },
     pickup: {
       enabled: true,
-      label: "Store Pickup",
-      labelAr: "استلام من الصيدلية",
-      description: "Pick up from Ein Karem Pharmacy — Free",
-      descriptionAr: "استلام من صيدلية عين كارم — مجاناً",
+      label: "Company Pickup",
+      labelAr: "استلام من الشركة",
+      description: "Pick up from Amman Pharma — Free",
+      descriptionAr: "استلام من شركة عمّان للصناعات الدوائية — مجاناً",
     },
   },
   zonePricing: {
@@ -118,10 +118,10 @@ export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
     endHour: 8,
   },
   pickupLocation: {
-    nameEn: "Ein Karem Pharmacy",
-    nameAr: "صيدلية عين كارم",
-    addressEn: "Ein Karem Pharmacy, Amman, Jordan",
-    addressAr: "صيدلية عين كارم، عمّان، الأردن",
+    nameEn: "Amman Pharmaceutical Industries",
+    nameAr: "شركة عمّان للصناعات الدوائية",
+    addressEn: "Amman Pharmaceutical Industries, Amman, Jordan",
+    addressAr: "شركة عمّان للصناعات الدوائية، عمّان، الأردن",
   },
   estimatedDelivery: {
     standard: {
