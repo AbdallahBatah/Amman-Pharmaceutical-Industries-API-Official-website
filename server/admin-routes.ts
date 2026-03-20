@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { requireAuth, requireRole, hashPassword } from "./auth";
 import { storage } from "./storage";
+import { invalidateProductsCache } from "./routes";
 import { db } from "./db";
 import {
   products, newsArticles, contactMessages, safetyReports,
@@ -283,11 +284,13 @@ export function registerAdminRoutes(app: Express): void {
     }
     const [p] = await db.update(products).set({ ...parsed.data, slug }).where(eq(products.id, req.params.id)).returning();
     if (!p) return res.status(404).json({ message: "Product not found" });
+    invalidateProductsCache();
     res.json(p);
   });
 
   app.delete("/api/admin/products/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
     await db.delete(products).where(eq(products.id, req.params.id));
+    invalidateProductsCache();
     res.json({ success: true });
   });
 
@@ -344,6 +347,7 @@ export function registerAdminRoutes(app: Express): void {
             throw new Error("Unknown action");
         }
       });
+      invalidateProductsCache();
       res.json({ success: true, affected: result });
     } catch (error: any) {
       res.status(400).json({ message: error.message || "Bulk operation failed" });

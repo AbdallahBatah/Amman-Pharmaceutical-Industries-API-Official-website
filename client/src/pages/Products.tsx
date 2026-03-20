@@ -568,6 +568,8 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                           src={product.image}
                           alt={isAr ? product.nameAr : product.nameEn}
                           className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                           data-testid={`img-product-${product.id}`}
                         />

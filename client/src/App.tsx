@@ -184,6 +184,13 @@ function AppRouter() {
   );
 }
 
+function ProductsPrefetch() {
+  useEffect(() => {
+    queryClient.prefetchQuery({ queryKey: ["/api/products"] });
+  }, []);
+  return null;
+}
+
 function App() {
   return (
     <HelmetProvider>
@@ -191,6 +198,7 @@ function App() {
         <TooltipProvider>
           <I18nProvider>
             <CartProvider>
+              <ProductsPrefetch />
               <Toaster />
               <CartDrawer />
               <AppRouter />

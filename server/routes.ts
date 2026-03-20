@@ -9,6 +9,18 @@ import fs from "fs";
 import { registerChatbotRoutes } from "./chatbot-routes";
 import { registerAdminRoutes } from "./admin-routes";
 import { registerHyperPayRoutes } from "./hyperpay-routes";
+import { db } from "./db";
+import { products, productCategories, newsArticles, shippingSettings } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } from "@shared/seo-utils";
+import { DEFAULT_SHIPPING_CONFIG } from "@shared/shipping";
+
+let productsCache: { data: unknown[]; ts: number } | null = null;
+const PRODUCTS_CACHE_TTL = 5 * 60 * 1000;
+
+export function invalidateProductsCache() {
+  productsCache = null;
+}
 
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
@@ -67,9 +79,6 @@ const jobApplicationSchema = z.object({
 });
 
 export async function getShippingConfig() {
-  const { db } = await import("./db");
-  const { shippingSettings } = await import("@shared/schema");
-  const { DEFAULT_SHIPPING_CONFIG } = await import("@shared/shipping");
   const rows = await db.select().from(shippingSettings);
   if (rows.length > 0) return rows[0].config as typeof DEFAULT_SHIPPING_CONFIG;
   return DEFAULT_SHIPPING_CONFIG;
@@ -81,41 +90,59 @@ export async function registerRoutes(
 ): Promise<Server> {
   registerHyperPayRoutes(app);
   app.get("/api/products", async (_req, res) => {
-    const { db } = await import("./db");
-    const { products, productCategories } = await import("@shared/schema");
-    const { eq } = await import("drizzle-orm");
+    const now = Date.now();
+    if (productsCache && now - productsCache.ts < PRODUCTS_CACHE_TTL) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+      res.setHeader("X-Cache", "HIT");
+      return res.json(productsCache.data);
+    }
 
-    const allProducts = await db.select().from(products);
+    const [allProducts, allPc] = await Promise.all([
+      db.select().from(products),
+      db.select().from(productCategories),
+    ]);
     const activeProducts = allProducts.filter(p => p.status === "active" || p.status === "out_of_stock");
-    const allPc = await db.select().from(productCategories);
     const categoryMap = new Map<string, string[]>();
     for (const pc of allPc) {
       if (!categoryMap.has(pc.productId)) categoryMap.set(pc.productId, []);
       categoryMap.get(pc.productId)!.push(pc.categoryId);
     }
-    const { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } = await import("@shared/seo-utils");
     const result = activeProducts.map(p => ({
-      ...p,
+      id: p.id,
+      nameEn: p.nameEn,
+      nameAr: p.nameAr,
+      descriptionEn: p.descriptionEn ? p.descriptionEn.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220) : null,
+      descriptionAr: p.descriptionAr ? p.descriptionAr.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220) : null,
+      category: p.category,
+      image: p.image,
+      isForSale: p.isForSale,
+      price: p.price,
+      buttonTextOverride: p.buttonTextOverride,
+      status: p.status,
+      stock: p.stock,
+      discountPercent: p.discountPercent,
+      slug: p.slug,
+      sortOrder: p.sortOrder,
       seoTitle: generateProductMetaTitle(p.nameEn, p.category, p.seoTitle),
       seoDescription: generateProductMetaDescription(p.nameEn, p.category, p.descriptionEn, p.seoDescription),
       imageAlt: generateProductImageAlt(p.nameEn, p.category, p.imageAlt),
       categoryIds: categoryMap.get(p.id) || [],
     }));
+
+    productsCache = { data: result, ts: now };
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    res.setHeader("X-Cache", "MISS");
     res.json(result);
   });
 
   // Single product by slug (public)
   app.get("/api/products/slug/:slug", async (req, res) => {
     try {
-      const { db } = await import("./db");
-      const { products } = await import("@shared/schema");
-      const { eq } = await import("drizzle-orm");
-      const { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } = await import("@shared/seo-utils");
-
       const [product] = await db.select().from(products).where(eq(products.slug, req.params.slug));
       if (!product || (product.status !== "active" && product.status !== "out_of_stock")) {
         return res.status(404).json({ message: "Product not found" });
       }
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
       res.json({
         ...product,
         seoTitle: generateProductMetaTitle(product.nameEn, product.category, product.seoTitle),
@@ -130,9 +157,6 @@ export async function registerRoutes(
   // Dynamic sitemap.xml
   app.get("/sitemap.xml", async (_req, res) => {
     try {
-      const { db } = await import("./db");
-      const { products, newsArticles } = await import("@shared/schema");
-
       const [allProducts, allNews] = await Promise.all([
         db.select().from(products),
         db.select().from(newsArticles),
