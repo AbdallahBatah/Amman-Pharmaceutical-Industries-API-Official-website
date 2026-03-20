@@ -22,12 +22,12 @@ import ProductAIChat from "@/components/ProductAIChat";
 
 type ProductDetail = Product & { categoryIds?: string[] };
 
-function TrustBadges({ isAr }: { isAr: boolean }) {
+function TrustBadges({ isAr, isForSale }: { isAr: boolean; isForSale: boolean }) {
   const badges = [
-    { icon: <Award className="h-4 w-4 text-green-600" />, en: "GMP Certified", ar: "معتمد GMP" },
-    { icon: <CheckCircle2 className="h-4 w-4 text-blue-600" />, en: "Quality Guaranteed", ar: "جودة مضمونة" },
-    { icon: <Truck className="h-4 w-4 text-primary" />, en: "Fast Delivery", ar: "توصيل سريع" },
-  ];
+    { icon: <Award className="h-4 w-4 text-green-600" />, en: "GMP Certified", ar: "معتمد GMP", shopOnly: false },
+    { icon: <CheckCircle2 className="h-4 w-4 text-blue-600" />, en: "Quality Guaranteed", ar: "جودة مضمونة", shopOnly: false },
+    { icon: <Truck className="h-4 w-4 text-primary" />, en: "Fast Delivery", ar: "توصيل سريع", shopOnly: true },
+  ].filter(b => !b.shopOnly || isForSale);
   return (
     <div className="flex flex-wrap gap-2 mt-4" data-testid="trust-badges">
       {badges.map((b, i) => (
@@ -554,7 +554,7 @@ export default function ProductDetailPage() {
             )}
 
             {/* Trust Badges */}
-            <TrustBadges isAr={isAr} />
+            <TrustBadges isAr={isAr} isForSale={!!product.isForSale} />
 
             {/* Social Share */}
             <SocialShare url={shareUrl} name={name || product.nameEn} isAr={isAr} />
