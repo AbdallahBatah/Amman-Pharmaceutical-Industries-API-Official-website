@@ -27,6 +27,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
+// Legacy URL redirects
+app.get("/product-category/all-products/beline-", (_req: Request, res: Response) => {
+  res.redirect(301, "/en/shop");
+});
+
 app.use(
   express.json({
     verify: (req, _res, buf) => {
