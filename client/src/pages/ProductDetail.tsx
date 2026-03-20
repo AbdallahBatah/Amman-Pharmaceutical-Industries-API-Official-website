@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
@@ -6,11 +7,12 @@ import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, ShoppingCart, Package, ExternalLink } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Package, ExternalLink, Bot } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
 import DOMPurify from "dompurify";
+import ProductAIChat from "@/components/ProductAIChat";
 
 type ProductDetail = Product & { categoryIds?: string[] };
 
@@ -20,6 +22,7 @@ export default function ProductDetail() {
   const { lang, t } = useI18n();
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const [showAI, setShowAI] = useState(false);
 
   const { data: product, isLoading, isError } = useQuery<ProductDetail>({
     queryKey: ["/api/products/slug", params.slug],
@@ -244,6 +247,15 @@ export default function ProductDetail() {
               )}
               <Button
                 size="lg"
+                variant={showAI ? "default" : "outline"}
+                onClick={() => setShowAI(!showAI)}
+                data-testid="button-ask-ai"
+              >
+                <Bot className="mr-2 h-5 w-5" />
+                {lang === "ar" ? "اسأل الذكاء" : "Ask AI"}
+              </Button>
+              <Button
+                size="lg"
                 variant="ghost"
                 onClick={() => navigate(localePath("products", lang))}
                 data-testid="button-back"
@@ -252,6 +264,13 @@ export default function ProductDetail() {
                 {lang === "ar" ? "العودة" : "Back"}
               </Button>
             </div>
+
+            {/* AI Chat panel */}
+            {showAI && (
+              <div className="mt-4 border rounded-lg overflow-hidden" data-testid="section-ai-chat">
+                <ProductAIChat product={product} lang={lang} />
+              </div>
+            )}
           </div>
         </div>
 
