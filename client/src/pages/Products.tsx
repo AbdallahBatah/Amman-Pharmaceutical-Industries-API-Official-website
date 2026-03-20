@@ -40,6 +40,8 @@ import {
   Info,
   ChevronLeft,
   ChevronRight,
+  BookOpen,
+  Store,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import ProductAIChat from "@/components/ProductAIChat";
@@ -257,8 +259,14 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
   const [isSmartSearching, setIsSmartSearching] = useState(false);
   const [smartSearchUsed, setSmartSearchUsed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState<"catalog" | "shop">(mode);
+  const [isGridAnimating, setIsGridAnimating] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mode !== viewMode) setViewMode(mode);
+  }, [mode]);
 
   const ITEMS_PER_PAGE = 60;
 
@@ -335,7 +343,21 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
     };
   }, [search, products, lang, selectedCategory]);
 
-  const isShopMode = mode === "shop";
+  const isShopMode = viewMode === "shop";
+
+  function switchMode(next: "catalog" | "shop") {
+    if (next === viewMode) return;
+    setIsGridAnimating(true);
+    setTimeout(() => {
+      setViewMode(next);
+      setCurrentPage(1);
+      setSelectedCategory(null);
+      setSmartResult(null);
+      setSmartSearchUsed(false);
+      setIsGridAnimating(false);
+      setLocation(localePath(next === "shop" ? "shop" : "products", lang));
+    }, 160);
+  }
 
   const filtered = useMemo(() => {
     if (!products) return [];
@@ -432,17 +454,18 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
     })),
   };
 
-  const pageTitle = isShopMode
-    ? (isAr ? "المتجر" : "Shop")
-    : (isAr ? "منتجاتنا" : "Our Products");
-  const pageSubtitle = isShopMode
-    ? (isAr ? "تسوق منتجاتنا الصيدلانية عالية الجودة" : "Shop our high-quality pharmaceutical products")
-    : t("products.subtitle");
+  const pageTitle = isAr ? "منتجاتنا" : "Our Products";
+  const pageSubtitle = isAr
+    ? "تصفح كامل مجموعة منتجاتنا الصيدلانية أو تسوق عبر الإنترنت"
+    : "Browse our full pharmaceutical range or shop online";
+
+  const catalogCount = products?.filter(p => !p.isForSale).length ?? 0;
+  const shopCount = products?.filter(p => p.isForSale).length ?? 0;
 
   return (
     <div>
       <SEOHead
-        title={pageTitle}
+        title={isShopMode ? (isAr ? "المتجر" : "Shop") : pageTitle}
         description={isShopMode
           ? "Shop pharmaceutical products from Amman Pharmaceutical Industries (API) — order ophthalmic, dermatological, respiratory, and personal care products online."
           : "Explore the complete pharmaceutical product range from Amman Pharmaceutical Industries (API) — ophthalmic, dermatological, respiratory, and personal care products."}
@@ -451,8 +474,49 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
       />
       <PageHero title={pageTitle} subtitle={pageSubtitle} pageKey="products" />
 
-      <section className="py-16">
+      <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
+
+          {/* ── Unified Mode Toggle ── */}
+          <div className="flex justify-center mb-10">
+            <div className="relative inline-flex items-center bg-muted rounded-xl p-1 gap-0.5 shadow-inner" data-testid="toggle-view-mode">
+              <div
+                className="absolute top-1 bottom-1 rounded-lg bg-background shadow-sm"
+                style={{
+                  left: isShopMode ? "calc(50% + 2px)" : "4px",
+                  right: isShopMode ? "4px" : "calc(50% + 2px)",
+                  transition: "left 0.2s ease-in-out, right 0.2s ease-in-out",
+                }}
+              />
+              <button
+                className={`relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200 cursor-pointer select-none ${!isShopMode ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"}`}
+                onClick={() => switchMode("catalog")}
+                data-testid="button-mode-catalog"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" />
+                <span>{isAr ? "كتالوج المنتجات" : "Product Catalog"}</span>
+                {!isLoading && (
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${!isShopMode ? "bg-primary/10 text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
+                    {catalogCount}
+                  </span>
+                )}
+              </button>
+              <button
+                className={`relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200 cursor-pointer select-none ${isShopMode ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"}`}
+                onClick={() => switchMode("shop")}
+                data-testid="button-mode-shop"
+              >
+                <Store className="h-4 w-4 shrink-0" />
+                <span>{isAr ? "المتجر الإلكتروني" : "E-commerce Shop"}</span>
+                {!isLoading && (
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${isShopMode ? "bg-primary/10 text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
+                    {shopCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-4 mb-4 items-center">
             <div className="relative flex-1 max-w-lg w-full">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -501,10 +565,10 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
               onClick={() => { setSelectedCategory(null); setLocation(localePath(isShopMode ? "shop" : "products", lang)); }}
               data-testid="button-filter-all"
             >
-              {t("products.all")} ({products?.length || 0})
+              {t("products.all")} ({isShopMode ? shopCount : catalogCount})
             </Button>
             {allCategories.map((cat) => {
-              const count = products?.filter((p) => p.category === cat).length || 0;
+              const count = products?.filter((p) => p.category === cat && (isShopMode ? p.isForSale : !p.isForSale)).length || 0;
               if (count === 0) return null;
               const catLabel = isAr ? categoryMeta[cat]?.ar || cat : cat;
               const CatIcon = categoryMeta[cat]?.icon;
@@ -543,7 +607,15 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
               ))}
             </div>
           ) : filtered.length > 0 ? (
-            <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div
+              ref={gridRef}
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
+              style={{
+                transition: "opacity 0.16s ease, transform 0.16s ease",
+                opacity: isGridAnimating ? 0 : 1,
+                transform: isGridAnimating ? "scale(0.985) translateY(6px)" : "scale(1) translateY(0)",
+              }}
+            >
               {paginatedProducts.map((product) => {
                 const Icon = categoryMeta[product.category]?.icon || Package;
                 const isActive = product.status === "active";
@@ -684,7 +756,13 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
               })}
             </div>
           ) : (
-            <div className="text-center py-20">
+            <div
+              className="text-center py-20"
+              style={{
+                transition: "opacity 0.16s ease",
+                opacity: isGridAnimating ? 0 : 1,
+              }}
+            >
               <Package className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground">{isAr ? "لم يتم العثور على منتجات." : "No products found."}</p>
             </div>
