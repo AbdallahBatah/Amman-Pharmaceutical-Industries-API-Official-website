@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider, UrlLangSync } from "@/lib/i18n";
 import { CartProvider } from "@/lib/cart";
+import CartDrawer from "@/components/CartDrawer";
 import Layout from "@/components/layout/Layout";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
@@ -191,6 +192,7 @@ function App() {
           <I18nProvider>
             <CartProvider>
               <Toaster />
+              <CartDrawer />
               <AppRouter />
             </CartProvider>
           </I18nProvider>

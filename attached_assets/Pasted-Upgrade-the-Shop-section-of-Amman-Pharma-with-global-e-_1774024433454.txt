@@ -1,0 +1,56 @@
+Upgrade the "Shop" section of Amman Pharma with global e-commerce features and a premium shopping cart experience.
+
+1. Product Detail Page (PDP) Enhancements
+Quantity Selector: Add a sleek +/- quantity input field next to the "Add to Cart" button. Ensure it validates stock levels (if provided).
+
+Product Organization (Tabs/Accordion): Instead of a long scroll, organize content into professional tabs:
+
+Description: The main marketing and usage text.
+
+Specifications: Technical details (Volume, Concentration, Storage conditions).
+
+Usage & Dosage: Clear instructions for the patient.
+
+Trust Badges: Add a row of clean icons below the "Add to Cart" button:
+
+✅ GMP Certified | ✅ Quality Guaranteed | 🚚 Fast Delivery.
+
+Social Sharing: Subtle icons to share the product via WhatsApp, LinkedIn, or Email.
+
+2. "Related Products" Engine
+Logic: Implement a "You May Also Like" section at the bottom of each product page.
+
+Filtering: Automatically show 4 products from the same category (e.g., if viewing an Eye Care product, show other Eye Care items).
+
+UI: Use a responsive slider (Carousel) for these products.
+
+3. The Professional "Side-Drawer" Cart
+Instead of redirecting the user to a new page, implement a Sliding Cart Drawer (Slide-over):
+
+Trigger: When "Add to Cart" is clicked, the drawer slides in from the right (or left in Arabic).
+
+Features:
+
+Progress Bar: "Spend $X more for Free Shipping" (Optional).
+
+Item Management: Change quantity or remove items directly within the drawer.
+
+Order Summary: Clear subtotal calculation.
+
+Checkout Button: A prominent, wide Deep Maroon button.
+
+UX: The background should dim (Overlay) when the cart is open to focus the user's attention.
+
+4. Advanced Global Features
+Breadcrumbs: Navigation links at the top (e.g., Home > Shop > Eye Care > Apicort) for easy backtracking.
+
+Image Zoom: A "Hover to Zoom" feature on the product image to show medical packaging details clearly.
+
+Sticky "Add to Cart": On mobile, keep a small bar with the "Add to Cart" button fixed at the bottom of the screen as the user scrolls.
+
+5. Visual Styling
+Consistency: Maintain the Deep Maroon #8B1E2B for all primary buttons and links.
+
+Typography: Use bold weights for prices and product titles to ensure they stand out.
+
+Bilingual Sync: Ensure the "Cart" text, "Quantity" labels, and "Related Products" headers translate perfectly.

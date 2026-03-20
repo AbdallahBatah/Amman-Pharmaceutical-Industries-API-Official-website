@@ -70,7 +70,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const { getItemCount } = useCart();
+  const { getItemCount, openDrawer } = useCart();
   const cartCount = getItemCount();
   const megaRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -201,16 +201,20 @@ export default function Header() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 shrink-0">
-              <Link href={cartHref}>
-                <Button variant="outline" size="icon" className="relative" data-testid="button-cart">
-                  <ShoppingCart className="h-4 w-4" />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-1.5 -end-1.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center" data-testid="text-cart-count">
-                      {cartCount > 99 ? "99+" : cartCount}
-                    </span>
-                  )}
-                </Button>
-              </Link>
+              <Button
+                variant="outline"
+                size="icon"
+                className="relative"
+                onClick={openDrawer}
+                data-testid="button-cart"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -end-1.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center" data-testid="text-cart-count">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Button>
 
               <Button
                 variant="outline"
@@ -315,17 +319,20 @@ export default function Header() {
                     </div>
 
                     <div className="border-t mt-2 px-5 py-4">
-                      <Link href={cartHref} onClick={() => setMobileOpen(false)}>
-                        <Button className="w-full gap-2" variant="outline">
-                          <ShoppingCart className="h-4 w-4" />
-                          {t("nav.shop")} Cart
-                          {cartCount > 0 && (
-                            <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                              {cartCount}
-                            </span>
-                          )}
-                        </Button>
-                      </Link>
+                      <Button
+                        className="w-full gap-2"
+                        variant="outline"
+                        onClick={() => { setMobileOpen(false); openDrawer(); }}
+                        data-testid="mobile-button-cart"
+                      >
+                        <ShoppingCart className="h-4 w-4" />
+                        {isRTL ? "سلة التسوق" : "View Cart"}
+                        {cartCount > 0 && (
+                          <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                            {cartCount}
+                          </span>
+                        )}
+                      </Button>
                     </div>
                   </div>
                 </SheetContent>
