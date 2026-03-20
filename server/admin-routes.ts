@@ -250,14 +250,38 @@ export function registerAdminRoutes(app: Express): void {
   app.post("/api/admin/products", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
     const parsed = productSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const [p] = await db.insert(products).values(parsed.data).returning();
+    const { generateProductSlug } = await import("@shared/seo-utils");
+    const baseSlug = generateProductSlug(parsed.data.nameEn);
+    // Ensure uniqueness by appending suffix if needed
+    let slug = baseSlug;
+    let suffix = 1;
+    while (true) {
+      const [existing] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
+      if (!existing) break;
+      slug = `${baseSlug}-${suffix++}`;
+    }
+    const [p] = await db.insert(products).values({ ...parsed.data, slug }).returning();
     res.json(p);
   });
 
   app.put("/api/admin/products/:id", requireRole("super_admin", "editor", "shop_manager"), async (req, res) => {
     const parsed = productSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const [p] = await db.update(products).set(parsed.data).where(eq(products.id, req.params.id)).returning();
+    const { generateProductSlug } = await import("@shared/seo-utils");
+    // Only regenerate slug if nameEn changed and current slug would be different
+    const [existing] = await db.select().from(products).where(eq(products.id, req.params.id));
+    let slug = existing?.slug;
+    if (!slug || existing?.nameEn !== parsed.data.nameEn) {
+      const baseSlug = generateProductSlug(parsed.data.nameEn);
+      slug = baseSlug;
+      let suffix = 1;
+      while (true) {
+        const [conflict] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
+        if (!conflict || conflict.id === req.params.id) break;
+        slug = `${baseSlug}-${suffix++}`;
+      }
+    }
+    const [p] = await db.update(products).set({ ...parsed.data, slug }).where(eq(products.id, req.params.id)).returning();
     if (!p) return res.status(404).json({ message: "Product not found" });
     res.json(p);
   });

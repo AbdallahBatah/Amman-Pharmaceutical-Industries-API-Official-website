@@ -40,7 +40,7 @@ shared/
 
 ## Database Tables
 - **users** - Auth (varchar id, username, password, role: super_admin/editor/shop_manager)
-- **products** - 116 real pharmaceutical products scraped from ammanpharma.com. EN/AR names, categories, descriptions, detailsEn/detailsAr (rich HTML), price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields. Full-resolution product images (1600x1600px) at /uploads/products/. isForSale flag distinguishes shop items (34) from catalog-only (82).
+- **products** - 116 real pharmaceutical products scraped from ammanpharma.com. EN/AR names, categories, descriptions, detailsEn/detailsAr (rich HTML), price (cents), status (active/draft/out_of_stock/not_available/archived), stock, discountPercent, SEO fields, `slug` (unique, auto-generated). Full-resolution product images (1600x1600px) at /uploads/products/. isForSale flag distinguishes shop items (34) from catalog-only (82).
 - **product_categories** - Many-to-many join table (productId, categoryId) for multi-category assignment
 - **news_articles** - 35 company news articles scraped from ammanpharma.com with EN/AR titles, real content excerpts as summaries, and local images at /uploads/news/
 - **leaders** - Executive leadership team with EN/AR bios and qualifications
@@ -118,6 +118,7 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 ## API Endpoints
 ### Public
 - GET /api/products - All active/out_of_stock products (public storefront)
+- GET /api/products/slug/:slug - Get single product by slug (for ProductDetail page SEO URLs)
 - GET /sitemap.xml - Dynamic XML sitemap
 - GET /robots.txt - Crawler directives
 - GET /llms.txt - AI crawler summary

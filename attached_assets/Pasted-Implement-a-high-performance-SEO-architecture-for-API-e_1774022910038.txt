@@ -1,0 +1,47 @@
+Implement a high-performance SEO architecture for API, ensuring every product and page has a unique, indexable URL with optimized Meta Tags.
+
+1. Dynamic Routing & Indexing
+Individual Product Pages: Every product must have its own dedicated URL (e.g., /en/product/apicort and /ar/منتج/أبيسورت).
+
+Self-Generating Sitemap: Automatically generate a sitemap.xml that lists every individual product and news article to ensure Google crawls them immediately.
+
+2. Meta Tag Generation Logic (Strict Constraints)
+Implement a function to auto-generate Meta Tags based on the following templates:
+
+A. Meta Titles (Limit: 60 Characters)
+Pattern: [Product Name] | [Category/Indication] | Amman Pharma
+
+Examples:
+
+Apicort | Eye Drops | Amman Pharma
+
+Be Long | Hair Care | Amman Pharma
+
+Business Development | Amman Pharma
+
+B. Meta Descriptions (Limit: 160 Characters)
+Logic: Automatically "snippet" the first 160 characters from the product's "Indication" or "Description" field.
+
+Fallback Pattern: If no description exists, use: Discover [Product Name] by Amman Pharma. High-quality [Category] solutions manufactured in Jordan. Learn more about indications and safety.
+
+Examples:
+
+Apicort: Apicort | Eye drops. For the treatment of steroid-responsive inflammatory conditions of the palpebral and bulbar conjunctiva. High quality by Amman Pharma.
+
+Be Long: Be Long For Women and Men. Contains Dexpanthenol to support healthy hair and skin. Explore the BeLine range from Amman Pharma.
+
+3. SEO Admin Controls
+In the Admin Panel, add an "SEO Preview" section for every product and page where the user can:
+
+See a Google Search Preview (how the link will look on Google).
+
+Manual Override: The ability to manually rewrite the Meta Title or Description if the auto-generated one needs adjustment.
+
+Character Counter: Visual indicator (Green/Red) to show if the text exceeds 60/160 characters.
+
+4. Technical SEO Requirements
+Canonical Tags: Every product page must point to itself as the canonical version to avoid duplicate content.
+
+OpenGraph (OG) Tags: Automatically generate OG tags for social media sharing (Facebook/LinkedIn), using the product image as the og:image.
+
+Structured Data (JSON-LD): Add "Product" schema markup to every product page so Google can display "Rich Snippets" (like price or availability) in search results.

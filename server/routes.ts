@@ -104,6 +104,96 @@ export async function registerRoutes(
     res.json(result);
   });
 
+  // Single product by slug (public)
+  app.get("/api/products/slug/:slug", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { products } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+      const { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } = await import("@shared/seo-utils");
+
+      const [product] = await db.select().from(products).where(eq(products.slug, req.params.slug));
+      if (!product || (product.status !== "active" && product.status !== "out_of_stock")) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json({
+        ...product,
+        seoTitle: generateProductMetaTitle(product.nameEn, product.category, product.seoTitle),
+        seoDescription: generateProductMetaDescription(product.nameEn, product.category, product.descriptionEn, product.seoDescription),
+        imageAlt: generateProductImageAlt(product.nameEn, product.category, product.imageAlt),
+      });
+    } catch {
+      res.status(500).json({ message: "Failed to fetch product" });
+    }
+  });
+
+  // Dynamic sitemap.xml
+  app.get("/sitemap.xml", async (_req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { products, newsArticles } = await import("@shared/schema");
+
+      const [allProducts, allNews] = await Promise.all([
+        db.select().from(products),
+        db.select().from(newsArticles),
+      ]);
+
+      const activeProducts = allProducts.filter(p => p.status === "active" && p.slug);
+      const BASE = "https://ammanpharma.com";
+      const today = new Date().toISOString().split("T")[0];
+
+      const staticUrls = [
+        { loc: `${BASE}/en`, priority: "1.0", changefreq: "weekly" },
+        { loc: `${BASE}/ar`, priority: "1.0", changefreq: "weekly" },
+        { loc: `${BASE}/en/about`, priority: "0.9", changefreq: "monthly" },
+        { loc: `${BASE}/ar/%D8%B9%D9%86-%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9`, priority: "0.9", changefreq: "monthly" },
+        { loc: `${BASE}/en/products`, priority: "0.9", changefreq: "weekly" },
+        { loc: `${BASE}/ar/%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA`, priority: "0.9", changefreq: "weekly" },
+        { loc: `${BASE}/en/shop`, priority: "0.8", changefreq: "weekly" },
+        { loc: `${BASE}/ar/%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1`, priority: "0.8", changefreq: "weekly" },
+        { loc: `${BASE}/en/news`, priority: "0.8", changefreq: "weekly" },
+        { loc: `${BASE}/ar/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1`, priority: "0.8", changefreq: "weekly" },
+        { loc: `${BASE}/en/quality`, priority: "0.8", changefreq: "monthly" },
+        { loc: `${BASE}/en/facilities`, priority: "0.8", changefreq: "monthly" },
+        { loc: `${BASE}/en/markets`, priority: "0.8", changefreq: "monthly" },
+        { loc: `${BASE}/en/cmo`, priority: "0.8", changefreq: "monthly" },
+        { loc: `${BASE}/en/careers`, priority: "0.8", changefreq: "weekly" },
+        { loc: `${BASE}/en/contact`, priority: "0.8", changefreq: "monthly" },
+        { loc: `${BASE}/en/leadership`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/board-of-directors`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/journey`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/strategy`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/business-development`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/partnerships`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/safety`, priority: "0.7", changefreq: "monthly" },
+        { loc: `${BASE}/en/corporate-responsibility`, priority: "0.7", changefreq: "monthly" },
+      ];
+
+      const productUrls = activeProducts.map(p => [
+        `  <url>\n    <loc>${BASE}/en/product/${p.slug}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+        `  <url>\n    <loc>${BASE}/ar/%D9%85%D9%86%D8%AA%D8%AC/${p.slug}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+      ]).flat();
+
+      const newsUrls = allNews.filter(n => n.slugEn).map(n => [
+        `  <url>\n    <loc>${BASE}/en/news/${n.slugEn}</loc>\n    <lastmod>${n.publishedAt ? new Date(n.publishedAt).toISOString().split("T")[0] : today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+        n.slugAr ? `  <url>\n    <loc>${BASE}/ar/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/${n.slugAr}</loc>\n    <lastmod>${n.publishedAt ? new Date(n.publishedAt).toISOString().split("T")[0] : today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>` : null,
+      ]).flat().filter(Boolean);
+
+      const staticEntries = staticUrls.map(u =>
+        `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      );
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...staticEntries, ...productUrls, ...newsUrls].join("\n")}\n</urlset>`;
+
+      res.setHeader("Content-Type", "application/xml");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.send(xml);
+    } catch (err) {
+      console.error("Sitemap error:", err);
+      res.status(500).send("Failed to generate sitemap");
+    }
+  });
+
   app.get("/api/markets", async (_req, res) => {
     const allMarkets = await storage.getActiveMarkets();
     res.json(allMarkets);

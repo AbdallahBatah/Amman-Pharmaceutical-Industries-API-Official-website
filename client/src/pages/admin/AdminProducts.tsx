@@ -655,26 +655,76 @@ export default function AdminProducts() {
 
             <div className="space-y-2"><Label>Sort Order</Label><Input type="number" value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: parseInt(e.target.value) || 0 })} data-testid="input-product-sort-order" /></div>
 
-            <div className="border rounded-lg p-4 space-y-3">
-              <div className="flex items-center gap-2 mb-2"><Globe className="h-4 w-4 text-primary" /><Label className="font-semibold text-sm">SEO Settings</Label></div>
-              {!form.seoTitle && !form.seoDescription && form.nameEn && form.category && (
-                <div className="bg-muted/50 rounded-md p-3 space-y-1.5" data-testid="seo-auto-preview">
-                  <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Auto-generated preview (leave fields empty to use)</p>
-                  <p className="text-xs font-medium truncate" data-testid="text-auto-seo-title">{generateProductMetaTitle(form.nameEn, form.category)}</p>
-                  <p className="text-xs text-muted-foreground line-clamp-2" data-testid="text-auto-seo-description">{generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn)}</p>
+            <div className="border rounded-lg p-4 space-y-4">
+              <div className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /><Label className="font-semibold text-sm">SEO Settings</Label></div>
+
+              {/* Google Search Preview */}
+              {form.nameEn && (
+                <div className="rounded-lg border bg-white dark:bg-zinc-900 p-4 space-y-1" data-testid="seo-google-preview">
+                  <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Google Search Preview</p>
+                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-0.5">
+                    <div className="w-4 h-4 rounded-full bg-muted flex items-center justify-center text-[8px] font-bold">A</div>
+                    <span>ammanpharma.com › {form.nameEn ? `en › product › ${form.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : "products"}</span>
+                  </div>
+                  <p className="text-blue-600 dark:text-blue-400 text-base font-medium leading-snug truncate" data-testid="text-google-preview-title">
+                    {form.seoTitle || (form.nameEn && form.category ? generateProductMetaTitle(form.nameEn, form.category) : "Product Title | Amman Pharma")}
+                  </p>
+                  <p className="text-[13px] text-muted-foreground leading-snug line-clamp-2" data-testid="text-google-preview-description">
+                    {form.seoDescription || (form.nameEn && form.category ? generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn) : "Product description will appear here in Google search results.")}
+                  </p>
                 </div>
               )}
-              <div className="space-y-2">
-                <div className="flex justify-between"><Label className="text-xs">Meta Title</Label><span className="text-xs text-muted-foreground">{form.seoTitle.length}/60</span></div>
-                <Input value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value.slice(0, 60) })} placeholder={form.nameEn && form.category ? generateProductMetaTitle(form.nameEn, form.category) : "Auto-generated from product name"} maxLength={60} data-testid="input-product-seo-title" />
+
+              {/* Meta Title */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center">
+                  <Label className="text-xs">Meta Title</Label>
+                  <span className={`text-xs font-medium ${form.seoTitle.length > 55 ? "text-red-500" : form.seoTitle.length > 40 ? "text-amber-500" : "text-green-600"}`} data-testid="counter-seo-title">
+                    {form.seoTitle.length}/60
+                  </span>
+                </div>
+                <Input
+                  value={form.seoTitle}
+                  onChange={(e) => setForm({ ...form, seoTitle: e.target.value.slice(0, 60) })}
+                  placeholder={form.nameEn && form.category ? generateProductMetaTitle(form.nameEn, form.category) : "Auto-generated from product name"}
+                  maxLength={60}
+                  data-testid="input-product-seo-title"
+                />
+                {form.seoTitle.length > 55 && (
+                  <p className="text-xs text-red-500">Title is too long — Google may truncate it in search results.</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <div className="flex justify-between"><Label className="text-xs">Meta Description</Label><span className="text-xs text-muted-foreground">{form.seoDescription.length}/160</span></div>
-                <Textarea value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value.slice(0, 160) })} placeholder={form.nameEn && form.category ? generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn) : "Auto-generated from product description"} maxLength={160} rows={2} data-testid="input-product-seo-description" />
+
+              {/* Meta Description */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center">
+                  <Label className="text-xs">Meta Description</Label>
+                  <span className={`text-xs font-medium ${form.seoDescription.length > 150 ? "text-red-500" : form.seoDescription.length > 120 ? "text-amber-500" : form.seoDescription.length > 0 ? "text-green-600" : "text-muted-foreground"}`} data-testid="counter-seo-description">
+                    {form.seoDescription.length}/160
+                  </span>
+                </div>
+                <Textarea
+                  value={form.seoDescription}
+                  onChange={(e) => setForm({ ...form, seoDescription: e.target.value.slice(0, 160) })}
+                  placeholder={form.nameEn && form.category ? generateProductMetaDescription(form.nameEn, form.category, form.descriptionEn) : "Auto-generated from product description"}
+                  maxLength={160}
+                  rows={3}
+                  data-testid="input-product-seo-description"
+                />
+                {form.seoDescription.length > 150 && (
+                  <p className="text-xs text-red-500">Description is too long — Google may truncate it.</p>
+                )}
               </div>
+
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2"><Label className="text-xs">Focus Keyword</Label><Input value={form.focusKeyword} onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} placeholder={form.category || "Primary keyword"} data-testid="input-product-focus-keyword" /></div>
-                <div className="space-y-2"><Label className="text-xs">Image Alt Text</Label><Input value={form.imageAlt} onChange={(e) => setForm({ ...form, imageAlt: e.target.value })} placeholder={form.nameEn && form.category ? generateProductImageAlt(form.nameEn, form.category) : "Auto-generated from product name"} data-testid="input-product-image-alt" /></div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Focus Keyword</Label>
+                  <Input value={form.focusKeyword} onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} placeholder={form.category || "Primary keyword"} data-testid="input-product-focus-keyword" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Image Alt Text</Label>
+                  <Input value={form.imageAlt} onChange={(e) => setForm({ ...form, imageAlt: e.target.value })} placeholder={form.nameEn && form.category ? generateProductImageAlt(form.nameEn, form.category) : "Auto-generated from product name"} data-testid="input-product-image-alt" />
+                </div>
               </div>
             </div>
           </div>

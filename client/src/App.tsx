@@ -47,6 +47,7 @@ import AdminMarkets from "@/pages/admin/AdminMarkets";
 import AdminPageImages from "@/pages/admin/AdminPageImages";
 import AdminCertifications from "@/pages/admin/AdminCertifications";
 import NewsDetail from "@/pages/NewsDetail";
+import ProductDetail from "@/pages/ProductDetail";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -74,6 +75,7 @@ function Router() {
         <Route path="/en/cmo" component={CMO} />
         <Route path="/en/business-development" component={BusinessDev} />
         <Route path="/en/partnerships" component={Partnerships} />
+        <Route path="/en/product/:slug" component={ProductDetail} />
         <Route path="/en/news/:id" component={NewsDetail} />
         <Route path="/en/news" component={News} />
         <Route path="/en/products" component={Products} />
@@ -100,6 +102,7 @@ function Router() {
         <Route path="/ar/خدمات-التصنيع-التعاقدي" component={CMO} />
         <Route path="/ar/تطوير-الأعمال" component={BusinessDev} />
         <Route path="/ar/الشراكات" component={Partnerships} />
+        <Route path="/ar/منتج/:slug" component={ProductDetail} />
         <Route path="/ar/الأخبار/:id" component={NewsDetail} />
         <Route path="/ar/الأخبار" component={News} />
         <Route path="/ar/المنتجات" component={Products} />

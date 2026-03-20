@@ -33,6 +33,7 @@ export const products = pgTable("products", {
   seoDescription: text("seo_description"),
   focusKeyword: text("focus_keyword"),
   imageAlt: text("image_alt"),
+  slug: text("slug").unique(),
   sortOrder: integer("sort_order").default(0),
 });
 

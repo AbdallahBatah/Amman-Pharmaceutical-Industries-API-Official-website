@@ -720,12 +720,16 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                 const hasDiscount = (product.discountPercent ?? 0) > 0 && product.price;
                 const discountedPrice = hasDiscount ? getDiscountedPrice(product.price!, product.discountPercent!) : null;
 
+                const productDetailPath = product.slug
+                  ? (isAr ? `/ar/منتج/${product.slug}` : `/en/product/${product.slug}`)
+                  : null;
+
                 return (
                   <Card
                     key={product.id}
                     className="group overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
                     data-testid={`card-product-${product.id}`}
-                    onClick={() => setSelectedProduct(product)}
+                    onClick={() => productDetailPath ? setLocation(productDetailPath) : setSelectedProduct(product)}
                   >
                     <div className={`aspect-[4/3] bg-gradient-to-br from-primary/5 via-primary/8 to-primary/15 flex items-center justify-center relative overflow-hidden ${isOutOfStock ? "opacity-60" : ""}`}>
                       {product.image ? (
@@ -826,7 +830,14 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                               variant="outline"
                               className="h-8 text-xs gap-1"
                               data-testid={`button-read-more-${product.id}`}
-                              onClick={(e) => { e.stopPropagation(); setSelectedProduct(product); }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (productDetailPath) {
+                                  setLocation(productDetailPath);
+                                } else {
+                                  setSelectedProduct(product);
+                                }
+                              }}
                             >
                               <Eye className="h-3 w-3" />
                               {product.buttonTextOverride || (isAr ? "عرض التفاصيل" : "Read More")}

@@ -1,5 +1,15 @@
 const SITE_NAME = "Amman Pharmaceutical Industries";
 
+export function generateProductSlug(nameEn: string): string {
+  return nameEn
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export function generateProductMetaTitle(nameEn: string, category: string, seoTitle?: string | null): string {
   if (seoTitle) return seoTitle;
   return `${nameEn} — ${category} | ${SITE_NAME}`.slice(0, 60);
