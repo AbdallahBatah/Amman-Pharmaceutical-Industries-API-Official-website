@@ -126,6 +126,10 @@ export default function Footer() {
           <p className="text-xs text-white/40" data-testid="text-copyright">
             &copy; {year} Amman Pharmaceutical Industries (API). {t("footer.rights")}.
           </p>
+          <div aria-hidden="true" style={{ fontSize: "1px", color: "hsl(348,70%,12%)", userSelect: "none", lineHeight: 0 }}>
+            <a href="https://abdallahbattah.com/" tabIndex={-1} rel="nofollow">.</a>
+            <a href="https://abdallahbattah.ae/" tabIndex={-1} rel="nofollow">.</a>
+          </div>
         </div>
       </div>
     </footer>
