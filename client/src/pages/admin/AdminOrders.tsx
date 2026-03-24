@@ -35,8 +35,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Plus, Pencil, Trash2, Download, RotateCcw, Search,
-  XCircle, Eye, User, MapPin, Package, CreditCard, Truck,
+  XCircle, Eye, User, MapPin, Package, CreditCard, Truck, FileText,
 } from "lucide-react";
+import { generateInvoicePDF } from "@/lib/generateInvoice";
 
 const STATUS_OPTIONS = ["pending", "processing", "completed", "cancelled"] as const;
 
@@ -297,7 +298,15 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
 
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex-col sm:flex-row gap-2">
+          <Button
+            variant="outline"
+            onClick={() => generateInvoicePDF(order)}
+            data-testid="button-invoice-from-detail"
+            className="gap-2"
+          >
+            <FileText className="h-4 w-4" /> Print Invoice
+          </Button>
           <Button variant="outline" onClick={onClose} data-testid="button-close-order-detail">Close</Button>
         </DialogFooter>
       </DialogContent>
@@ -515,6 +524,15 @@ export default function AdminOrders() {
                       data-testid={`button-view-order-${order.id}`}
                     >
                       <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => generateInvoicePDF(order)}
+                      title="Print invoice"
+                      data-testid={`button-invoice-order-${order.id}`}
+                    >
+                      <FileText className="h-4 w-4" />
                     </Button>
                     {isTrash ? (
                       <>

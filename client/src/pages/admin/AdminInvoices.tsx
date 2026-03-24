@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FileText } from "lucide-react";
+import { generateInvoicePDF } from "@/lib/generateInvoice";
 
 const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   pending: "outline",
@@ -20,63 +21,9 @@ const statusVariant: Record<string, "default" | "secondary" | "destructive" | "o
   cancelled: "destructive",
 };
 
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function generateInvoicePDF(order: Order) {
-  const w = window.open("", "_blank");
-  if (!w) return;
-
-  const name = escapeHtml(order.customerName);
-  const email = order.customerEmail ? escapeHtml(order.customerEmail) : "";
-
-  const html = `<!DOCTYPE html>
-<html><head><title>Invoice - ${order.id.slice(0, 8)}</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
-  .header h1 { font-size: 28px; margin: 0; }
-  .header .meta { text-align: right; }
-  .meta p { margin: 4px 0; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-  th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
-  th { background: #f5f5f5; }
-  .total-row td { font-weight: bold; font-size: 16px; }
-  .footer { margin-top: 40px; font-size: 12px; color: #888; text-align: center; }
-  @media print { body { margin: 20px; } }
-</style></head><body>
-  <div class="header">
-    <div>
-      <h1>INVOICE</h1>
-      <p style="color:#666;">Invoice for Order</p>
-    </div>
-    <div class="meta">
-      <p><strong>Invoice #:</strong> ${order.id.slice(0, 8).toUpperCase()}</p>
-      <p><strong>Date:</strong> ${order.date ? new Date(order.date).toLocaleDateString() : new Date().toLocaleDateString()}</p>
-      <p><strong>Status:</strong> ${order.status.toUpperCase()}</p>
-    </div>
-  </div>
-  <div style="margin-bottom:20px;">
-    <h3 style="margin-bottom:8px;">Bill To:</h3>
-    <p style="margin:2px 0;">${name}</p>
-    ${email ? `<p style="margin:2px 0;">${email}</p>` : ""}
-  </div>
-  <table>
-    <thead><tr><th>Description</th><th>Amount</th></tr></thead>
-    <tbody>
-      <tr><td>Order Total</td><td>$${order.total.toLocaleString()}</td></tr>
-      <tr class="total-row"><td>Total Due</td><td>$${order.total.toLocaleString()}</td></tr>
-    </tbody>
-  </table>
-  <div class="footer">
-    <p>Thank you for your business.</p>
-  </div>
-  <script>window.onload=function(){window.print();}</script>
-</body></html>`;
-
-  w.document.write(html);
-  w.document.close();
+function fmt(cents: number | null | undefined) {
+  if (!cents) return "JD 0.00";
+  return `JD ${(cents / 100).toFixed(2)}`;
 }
 
 export default function AdminInvoices() {
@@ -97,7 +44,9 @@ export default function AdminInvoices() {
               <TableRow>
                 <TableHead>Order ID</TableHead>
                 <TableHead>Customer</TableHead>
+                <TableHead>Phone</TableHead>
                 <TableHead>Date</TableHead>
+                <TableHead>Items</TableHead>
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Invoice</TableHead>
@@ -106,40 +55,50 @@ export default function AdminInvoices() {
             <TableBody>
               {orders.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center text-muted-foreground">
                     No orders found
                   </TableCell>
                 </TableRow>
               ) : (
-                orders.map((order) => (
-                  <TableRow key={order.id} data-testid={`row-invoice-${order.id}`}>
-                    <TableCell className="font-mono text-xs" data-testid={`text-invoice-id-${order.id}`}>
-                      {order.id.slice(0, 8)}...
-                    </TableCell>
-                    <TableCell data-testid={`text-invoice-customer-${order.id}`}>
-                      {order.customerName}
-                    </TableCell>
-                    <TableCell>
-                      {order.date ? new Date(order.date).toLocaleDateString() : "-"}
-                    </TableCell>
-                    <TableCell>${order.total.toLocaleString()}</TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[order.status] ?? "outline"} data-testid={`badge-invoice-status-${order.id}`}>
-                        {order.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => generateInvoicePDF(order)}
-                        data-testid={`button-generate-invoice-${order.id}`}
-                      >
-                        <FileText className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
+                orders.map((order) => {
+                  const items = Array.isArray(order.items) ? order.items : [];
+                  return (
+                    <TableRow key={order.id} data-testid={`row-invoice-${order.id}`}>
+                      <TableCell className="font-mono text-xs" data-testid={`text-invoice-id-${order.id}`}>
+                        #{order.id.slice(0, 8).toUpperCase()}
+                      </TableCell>
+                      <TableCell data-testid={`text-invoice-customer-${order.id}`}>
+                        <div className="font-medium">{order.customerName}</div>
+                        {order.customerEmail && (
+                          <div className="text-xs text-muted-foreground">{order.customerEmail}</div>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">{order.customerPhone ?? "—"}</TableCell>
+                      <TableCell className="text-sm">
+                        {order.date ? new Date(order.date).toLocaleDateString() : "—"}
+                      </TableCell>
+                      <TableCell className="text-sm">{items.length} item{items.length !== 1 ? "s" : ""}</TableCell>
+                      <TableCell className="font-medium">{fmt(order.total)}</TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant[order.status] ?? "outline"} data-testid={`badge-invoice-status-${order.id}`}>
+                          {order.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => generateInvoicePDF(order)}
+                          className="gap-1.5"
+                          data-testid={`button-generate-invoice-${order.id}`}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Print
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>
