@@ -89,6 +89,17 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   registerHyperPayRoutes(app);
+
+  app.get("/belong-woman-package", (_req, res) => {
+    res.redirect(301, "/en/product/belong-woman-package");
+  });
+  app.get("/belong-women-package", (_req, res) => {
+    res.redirect(301, "/en/product/belong-woman-package");
+  });
+  app.get("/en/product/belong-women-package", (_req, res) => {
+    res.redirect(301, "/en/product/belong-woman-package");
+  });
+
   app.get("/api/products", async (_req, res) => {
     const now = Date.now();
     if (productsCache && now - productsCache.ts < PRODUCTS_CACHE_TTL) {
