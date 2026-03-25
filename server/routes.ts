@@ -90,6 +90,13 @@ export async function registerRoutes(
 ): Promise<Server> {
   registerHyperPayRoutes(app);
 
+  app.get("/product-category/all-products/beline-en/", (_req, res) => {
+    res.redirect(301, "/en/shop");
+  });
+  app.get("/product-category/all-products/beline-en", (_req, res) => {
+    res.redirect(301, "/en/shop");
+  });
+
   app.get("/belong-woman-package", (_req, res) => {
     res.redirect(301, "/en/product/belong-woman-package");
   });
