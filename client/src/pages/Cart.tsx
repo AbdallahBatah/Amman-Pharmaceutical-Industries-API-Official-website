@@ -173,7 +173,7 @@ export default function Cart() {
               </span>
             </div>
             <p className="text-xs text-muted-foreground mb-6">
-              {isAr ? "الشحن والضريبة سيتم احتسابها عند الدفع" : "Shipping and tax calculated at checkout"}
+              {isAr ? "الشحن سيتم احتسابه عند الدفع" : "Shipping calculated at checkout"}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Button

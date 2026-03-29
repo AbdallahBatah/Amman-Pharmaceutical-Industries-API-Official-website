@@ -445,7 +445,7 @@ export async function registerRoutes(
     const subtotal = verifiedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
     const zone = data.deliveryMethod === "delivery" ? getZoneForGovernorate(data.governorate!) : "zone1";
     const shippingFee = getShippingFee(config, data.deliveryMethod, data.deliverySpeed, zone, subtotal);
-    const tax = Math.round(subtotal * TAX_RATE);
+    const tax = 0;
 
     let discount = 0;
     let appliedCouponCode: string | null = null;

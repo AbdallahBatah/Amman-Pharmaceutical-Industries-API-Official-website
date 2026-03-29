@@ -188,7 +188,7 @@ export default function CartDrawer() {
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {isAr ? "الشحن والضريبة تُحتسب عند الدفع" : "Shipping & taxes calculated at checkout"}
+              {isAr ? "الشحن يُحتسب عند الدفع" : "Shipping calculated at checkout"}
             </p>
             <Link href={checkoutHref} onClick={closeDrawer}>
               <Button

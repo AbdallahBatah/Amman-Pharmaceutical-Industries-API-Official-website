@@ -105,7 +105,7 @@ export default function Checkout() {
 
   const isFreeShipping = shippingConfig?.freeShipping.enabled && subtotal >= shippingConfig.freeShipping.threshold && deliveryMethod === "delivery";
 
-  const tax = Math.round(subtotal * TAX_RATE);
+  const tax = 0;
 
   const discountAmount = useMemo(() => {
     if (!couponDiscount) return 0;
@@ -269,10 +269,6 @@ export default function Checkout() {
               isAr ? "اختر المنطقة" : "Select area"
             )}
           </span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span>{isAr ? "الضريبة (16%)" : "Tax (16%)"}</span>
-          <span data-testid="text-checkout-tax">{formatPrice(tax)} JOD</span>
         </div>
         {discountAmount > 0 && (
           <div className="flex justify-between text-sm text-green-600">

@@ -81,7 +81,6 @@ export default function ThankYou() {
   <div class="totals">
     <div><span>Subtotal:</span><span>${formatPrice(order.subtotal || 0)} JOD</span></div>
     <div><span>Shipping:</span><span>${formatPrice(order.shippingFee || 0)} JOD</span></div>
-    <div><span>Tax:</span><span>${formatPrice(order.tax || 0)} JOD</span></div>
     ${(order.discount || 0) > 0 ? `<div style="color:green;"><span>Discount:</span><span>-${formatPrice(order.discount || 0)} JOD</span></div>` : ""}
     <div class="total-final"><span>Total:</span><span>${formatPrice(order.total)} JOD</span></div>
   </div>
@@ -196,10 +195,6 @@ export default function ThankYou() {
             <div className="flex justify-between text-sm">
               <span>{isAr ? "الشحن" : "Shipping"}</span>
               <span>{formatPrice(order.shippingFee || 0)} JOD</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>{isAr ? "الضريبة" : "Tax"}</span>
-              <span>{formatPrice(order.tax || 0)} JOD</span>
             </div>
             {(order.discount || 0) > 0 && (
               <div className="flex justify-between text-sm text-green-600">
