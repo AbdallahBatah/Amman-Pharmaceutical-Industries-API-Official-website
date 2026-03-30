@@ -51,8 +51,8 @@ const translations: Record<string, Record<Language, string>> = {
     ar: "تأسست شركة عمّان للصناعات الدوائية عام 1989 كواحدة من أولى الشركات الدوائية في منطقة الشرق الأوسط وشمال افريقيا لتكون رائدة في إنتاج الأدوية المتخصصة ذات العلامة التجارية المسجلة في المجالات العلاجية لأمراض العيون، والأنف والأذن والحنجرة، والجهاز التنفسي والجلدية."
   },
   "about.desc2": {
-    en: "After many years of success, API is still focused on its differentiator and proud to be a leader in the MENA region having expanded into 7 production lines producing +140 registered products, exporting to +30 markets globally, and employing +200 employees in Jordan and the region.",
-    ar: "وبعد سنوات عديدة من النجاح، لا تزال شركة عمّان للصناعات الدوائية تصب اهتمامها على ما يميزها وتفتخر لكونها الرائدة في منطقة الشرق الأوسط وشمال أفريقيا إذ وسعّت أعمالها لتشمل ما يزيد عن 7 خطوط إنتاج منتجة لأكثر من 140 منتج مسجّل، ومصدّرة إلى أكثر من 30 سوق عالمي، وتوظف أكثر من 200 موظف."
+    en: "After many years of success, API is still focused on its differentiator and proud to be a leader in the MENA region having expanded into 8 production lines producing +200 registered products, exporting to +30 markets globally, and employing +300 employees in Jordan and the region.",
+    ar: "وبعد سنوات عديدة من النجاح، لا تزال شركة عمّان للصناعات الدوائية تصب اهتمامها على ما يميزها وتفتخر لكونها الرائدة في منطقة الشرق الأوسط وشمال أفريقيا إذ وسعّت أعمالها لتشمل ما يزيد عن 8 خطوط إنتاج منتجة لأكثر من 200 منتج مسجّل، ومصدّرة إلى أكثر من 30 سوق عالمي، وتوظف أكثر من 300 موظف."
   },
   "about.quality": {
     en: "Manufacturing high quality products under superior production conditions is of the utmost importance to Amman Pharma and our manufacturing facilities have an exceptional compliance history with national, regional, and international regulatory authorities.",

@@ -111,9 +111,9 @@ export default function Home() {
       <section className="py-4 bg-card border-b" data-testid="section-stats">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 divide-x rtl:divide-x-reverse">
-            <StatCounter value={140} label={t("stats.products")} />
+            <StatCounter value={200} label={t("stats.products")} />
             <StatCounter value={8} label={t("stats.lines")} />
-            <StatCounter value={250} label={t("stats.employees")} />
+            <StatCounter value={300} label={t("stats.employees")} />
             <StatCounter value={30} label={t("stats.markets")} />
           </div>
         </div>
