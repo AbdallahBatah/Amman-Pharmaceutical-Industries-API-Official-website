@@ -41,8 +41,8 @@ export default function About() {
       icon: Award,
       titleEn: "Certifications",
       titleAr: "الشهادات",
-      descEn: "Exceptional compliance history with JFDA, SFDA, WHO, MHRA, CE Mark, ISO 9001:2015, NSF GMP, and more.",
-      descAr: "سجل امتثال استثنائي مع JFDA وSFDA وWHO وMHRA وCE Mark وISO 9001:2015 وNSF GMP والمزيد.",
+      descEn: "Certified under EUMDR 2017/745, ISO 13485, and UNICEF / MSF / ICRC WHO GMP compliance standards.",
+      descAr: "معتمدون وفق EUMDR 2017/745 وISO 13485 ومعايير الامتثال لـ UNICEF / MSF / ICRC WHO GMP.",
     },
     {
       icon: Target,

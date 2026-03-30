@@ -5,16 +5,21 @@ import { Card } from "@/components/ui/card";
 import { Shield, CheckCircle } from "lucide-react";
 
 const certifications = [
-  { name: "JFDA", fullEn: "Jordan Food & Drug Administration", fullAr: "إدارة الغذاء والدواء الأردنية" },
-  { name: "SFDA", fullEn: "Saudi Food & Drug Authority", fullAr: "هيئة الغذاء والدواء السعودية" },
-  { name: "WHO", fullEn: "World Health Organization", fullAr: "منظمة الصحة العالمية" },
-  { name: "MHRA", fullEn: "Medicines and Healthcare Products Regulatory Agency", fullAr: "وكالة تنظيم الأدوية ومنتجات الرعاية الصحية" },
-  { name: "CE Mark", fullEn: "European Conformity Mark", fullAr: "علامة المطابقة الأوروبية" },
-  { name: "ISO 9001:2015", fullEn: "Quality Management Systems", fullAr: "أنظمة إدارة الجودة" },
-  { name: "GHC", fullEn: "Gulf Health Council", fullAr: "مجلس الصحة الخليجي" },
-  { name: "ICRC", fullEn: "International Committee of the Red Cross", fullAr: "اللجنة الدولية للصليب الأحمر" },
-  { name: "NSF GMP", fullEn: "NSF GMP 455-4 OTC Drugs", fullAr: "NSF GMP 455-4 للأدوية بدون وصفة" },
-  { name: "ISO 13485", fullEn: "Medical Devices Quality Management", fullAr: "إدارة جودة الأجهزة الطبية" },
+  {
+    name: "EUMDR 2017/745",
+    fullEn: "EU Medical Device Regulation — European regulatory framework for medical devices ensuring safety, performance, and quality standards.",
+    fullAr: "اللائحة الأوروبية للأجهزة الطبية — الإطار التنظيمي الأوروبي للأجهزة الطبية الذي يضمن معايير السلامة والأداء والجودة.",
+  },
+  {
+    name: "ISO 13485",
+    fullEn: "Medical Devices Quality Management Systems — International standard specifying requirements for a quality management system for medical devices.",
+    fullAr: "أنظمة إدارة جودة الأجهزة الطبية — المعيار الدولي الذي يحدد متطلبات نظام إدارة الجودة للأجهزة الطبية.",
+  },
+  {
+    name: "UNICEF / MSF / ICRC — WHO GMP",
+    fullEn: "WHO Good Manufacturing Practice compliance — Qualified and accredited supplier for UNICEF, Médecins Sans Frontières (MSF), and the International Committee of the Red Cross (ICRC).",
+    fullAr: "الامتثال لممارسات التصنيع الجيد وفق منظمة الصحة العالمية — مورد مؤهل ومعتمد لليونيسف وأطباء بلا حدود واللجنة الدولية للصليب الأحمر.",
+  },
 ];
 
 export default function Quality() {
