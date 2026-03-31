@@ -13,6 +13,7 @@ export const ROUTE_SLUGS: Record<string, { en: string; ar: string }> = {
   "cmo":                        { en: "cmo",                      ar: "خدمات-التصنيع-التعاقدي" },
   "business-development":       { en: "business-development",     ar: "تطوير-الأعمال" },
   "partnerships":               { en: "partnerships",             ar: "الشراكات" },
+  "product":                    { en: "product",                  ar: "منتج" },
   "news":                       { en: "news",                     ar: "الأخبار" },
   "products":                   { en: "products",                 ar: "المنتجات" },
   "shop":                       { en: "shop",                     ar: "المتجر" },
