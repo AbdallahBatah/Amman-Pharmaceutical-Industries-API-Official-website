@@ -40,7 +40,6 @@ const navGroups = [
       { key: "nav.facilities", slug: "facilities", icon: Factory,      descEn: "State-of-the-art production",    descAr: "إنتاج متطور" },
       { key: "nav.quality",    slug: "quality",    icon: Award,        descEn: "ISO, GMP & certifications",      descAr: "شهادات الجودة" },
       { key: "nav.markets",    slug: "markets",    icon: Globe2,       descEn: "MENA & global presence",         descAr: "الحضور الإقليمي" },
-      { key: "nav.cmo",        slug: "cmo",        icon: FlaskConical, descEn: "Contract manufacturing",         descAr: "التصنيع التعاقدي" },
     ],
   },
   {

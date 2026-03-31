@@ -18,7 +18,6 @@ import Journey from "@/pages/Journey";
 import Facilities from "@/pages/Facilities";
 import Quality from "@/pages/Quality";
 import Markets from "@/pages/Markets";
-import CMO from "@/pages/CMO";
 import BusinessDev from "@/pages/BusinessDev";
 import Partnerships from "@/pages/Partnerships";
 import News from "@/pages/News";
@@ -73,7 +72,7 @@ function Router() {
         <Route path="/en/facilities" component={Facilities} />
         <Route path="/en/quality" component={Quality} />
         <Route path="/en/markets" component={Markets} />
-        <Route path="/en/cmo" component={CMO} />
+        <Route path="/en/cmo">{() => <Redirect to="/en" />}</Route>
         <Route path="/en/business-development" component={BusinessDev} />
         <Route path="/en/partnerships" component={Partnerships} />
         <Route path="/en/product/:slug" component={ProductDetail} />
@@ -100,7 +99,7 @@ function Router() {
         <Route path="/ar/مرافق-الإنتاج" component={Facilities} />
         <Route path="/ar/شهادات-الجودة" component={Quality} />
         <Route path="/ar/أسواقنا" component={Markets} />
-        <Route path="/ar/خدمات-التصنيع-التعاقدي" component={CMO} />
+        <Route path="/ar/خدمات-التصنيع-التعاقدي">{() => <Redirect to="/ar" />}</Route>
         <Route path="/ar/تطوير-الأعمال" component={BusinessDev} />
         <Route path="/ar/الشراكات" component={Partnerships} />
         <Route path="/ar/منتج/:slug" component={ProductDetail} />
