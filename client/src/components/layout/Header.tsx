@@ -51,7 +51,6 @@ const navGroups = [
     items: [
       { key: "nav.bd",           slug: "business-development", icon: TrendingUp, descEn: "Licensing & registrations",   descAr: "التراخيص والتسجيل" },
       { key: "nav.partnerships", slug: "partnerships",         icon: Handshake,  descEn: "Strategic alliances",         descAr: "التحالفات الاستراتيجية" },
-      { key: "nav.news",         slug: "news",                 icon: Newspaper,  descEn: "Latest company news",         descAr: "أخبار الشركة" },
     ],
   },
 ];
@@ -59,6 +58,7 @@ const navGroups = [
 const directLinks = [
   { key: "nav.products", slug: "products", icon: Package },
   { key: "nav.shop",     slug: "shop",     icon: Store },
+  { key: "nav.news",     slug: "news",     icon: Newspaper },
   { key: "nav.contact",  slug: "contact",  icon: Phone },
   { key: "nav.careers",  slug: "careers",  icon: UserPlus },
 ];
