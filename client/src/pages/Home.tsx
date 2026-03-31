@@ -319,26 +319,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Country flags strip */}
-              {markets.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                  {markets.slice(0, 20).map(m => (
-                    <span
-                      key={m.id}
-                      className="text-xl"
-                      title={lang === "ar" ? m.nameAr : m.nameEn}
-                      data-testid={`home-flag-${m.isoCode}`}
-                    >
-                      {m.flag}
-                    </span>
-                  ))}
-                  {markets.length > 20 && (
-                    <span className="text-xs text-muted-foreground self-center">
-                      +{markets.length - 20} {lang === "en" ? "more" : "أخرى"}
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </div>
