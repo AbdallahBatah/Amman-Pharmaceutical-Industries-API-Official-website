@@ -33,7 +33,7 @@ const translations: Record<string, Record<Language, string>> = {
   "nav.csr": { en: "Corporate Responsibility", ar: "المسؤولية المجتمعية" },
   "nav.corporate": { en: "Corporate", ar: "الشركة" },
   "nav.operations": { en: "Operations", ar: "العمليات" },
-  "nav.growth": { en: "Growth", ar: "النمو" },
+  "nav.growth": { en: "Partnerships", ar: "الشراكات" },
 
   "hero.title": { en: "Amman Pharmaceutical Industries", ar: "شركة عمّان للصناعات الدوائية" },
   "hero.subtitle": { en: "Pioneering Pharmaceutical Excellence Since 1989", ar: "رائدة التميز الدوائي منذ 1989" },

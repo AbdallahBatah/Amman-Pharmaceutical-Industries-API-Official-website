@@ -45,8 +45,8 @@ const navGroups = [
   },
   {
     key: "nav.growth",
-    labelEn: "Growth",
-    labelAr: "النمو",
+    labelEn: "Partnerships",
+    labelAr: "الشراكات",
     color: "from-emerald-50 to-emerald-100/50",
     accentColor: "border-emerald-500",
     items: [
