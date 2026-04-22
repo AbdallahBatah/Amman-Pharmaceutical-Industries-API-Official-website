@@ -5,7 +5,12 @@ import PageHero from "@/components/ui/PageHero";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { GraduationCap } from "lucide-react";
 import type { Leader } from "@shared/schema";
+
+const UNIVERSITY_LOGOS: Record<string, string> = {
+  "university of gloucestershire": "/uni-gloucestershire-logo.png",
+};
 
 export default function Leadership() {
   const { t, lang } = useI18n();
@@ -68,12 +73,35 @@ export default function Leadership() {
                       </p>
                       {leader.qualificationsEn && (
                         <div className="mt-4 pt-4 border-t">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                             {lang === "en" ? "Qualifications" : "المؤهلات"}
                           </p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {lang === "ar" ? leader.qualificationsAr : leader.qualificationsEn}
-                          </p>
+                          <ul className="space-y-2">
+                            {(lang === "ar" ? leader.qualificationsAr : leader.qualificationsEn)
+                              ?.split("|")
+                              .map((q, i) => {
+                                const text = q.trim();
+                                const lowerText = text.toLowerCase();
+                                const uniKey = Object.keys(UNIVERSITY_LOGOS).find(k => lowerText.includes(k));
+                                const logoSrc = uniKey ? UNIVERSITY_LOGOS[uniKey] : null;
+                                return (
+                                  <li key={i} className={uniKey ? "flex items-start gap-2 bg-muted/40 rounded-md p-2" : "flex items-start gap-2"}>
+                                    {uniKey ? (
+                                      logoSrc ? (
+                                        <img src={logoSrc} alt="University logo" className="h-5 w-auto mt-0.5 shrink-0" />
+                                      ) : (
+                                        <GraduationCap className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                                      )
+                                    ) : (
+                                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary/50 shrink-0" />
+                                    )}
+                                    <span className={`text-xs leading-relaxed ${uniKey ? "font-medium text-foreground" : "text-muted-foreground"}`}>
+                                      {text}
+                                    </span>
+                                  </li>
+                                );
+                              })}
+                          </ul>
                         </div>
                       )}
                     </div>
