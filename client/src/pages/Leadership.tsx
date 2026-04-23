@@ -8,9 +8,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { GraduationCap } from "lucide-react";
 import type { Leader } from "@shared/schema";
 
-const UNIVERSITY_LOGOS: Record<string, string> = {
-  "university of gloucestershire": "/uni-gloucestershire-logo.png",
-};
+const UNIVERSITY_NAMES: string[] = [
+  "university of gloucestershire",
+];
 
 export default function Leadership() {
   const { t, lang } = useI18n();
@@ -81,21 +81,15 @@ export default function Leadership() {
                               ?.split("|")
                               .map((q, i) => {
                                 const text = q.trim();
-                                const lowerText = text.toLowerCase();
-                                const uniKey = Object.keys(UNIVERSITY_LOGOS).find(k => lowerText.includes(k));
-                                const logoSrc = uniKey ? UNIVERSITY_LOGOS[uniKey] : null;
+                                const isUni = UNIVERSITY_NAMES.some(k => text.toLowerCase().includes(k));
                                 return (
-                                  <li key={i} className={uniKey ? "flex items-start gap-2 bg-muted/40 rounded-md p-2" : "flex items-start gap-2"}>
-                                    {uniKey ? (
-                                      logoSrc ? (
-                                        <img src={logoSrc} alt="University logo" className="h-5 w-auto mt-0.5 shrink-0" />
-                                      ) : (
-                                        <GraduationCap className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
-                                      )
+                                  <li key={i} className={isUni ? "flex items-start gap-2 bg-muted/40 rounded-md p-2" : "flex items-start gap-2"}>
+                                    {isUni ? (
+                                      <GraduationCap className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                                     ) : (
                                       <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary/50 shrink-0" />
                                     )}
-                                    <span className={`text-xs leading-relaxed ${uniKey ? "font-medium text-foreground" : "text-muted-foreground"}`}>
+                                    <span className={`text-xs leading-relaxed ${isUni ? "font-medium text-foreground" : "text-muted-foreground"}`}>
                                       {text}
                                     </span>
                                   </li>
