@@ -10,6 +10,7 @@ import type { Leader } from "@shared/schema";
 
 const UNIVERSITY_NAMES: string[] = [
   "university of gloucestershire",
+  "university of jordan",
 ];
 
 export default function Leadership() {
