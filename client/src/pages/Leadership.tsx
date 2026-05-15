@@ -11,6 +11,14 @@ import type { Leader } from "@shared/schema";
 const UNIVERSITY_NAMES: string[] = [
   "university of gloucestershire",
   "university of jordan",
+  "applied science university",
+  "cairo university",
+  "amman ahliyah university",
+  "mcgill university",
+  "city university",
+  "cass business school",
+  "al-zaytoonah university",
+  "zaytoonah university",
 ];
 
 export default function Leadership() {
