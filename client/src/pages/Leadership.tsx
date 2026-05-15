@@ -8,18 +8,17 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { GraduationCap } from "lucide-react";
 import type { Leader } from "@shared/schema";
 
-const UNIVERSITY_NAMES: string[] = [
-  "university of gloucestershire",
-  "university of jordan",
-  "applied science university",
-  "cairo university",
-  "amman ahliyah university",
-  "mcgill university",
-  "city university",
-  "cass business school",
-  "al-zaytoonah university",
-  "zaytoonah university",
+const EDUCATION_KEYWORDS: string[] = [
+  "university", "college", "school", "institute", "academy",
+  "bachelor", "master", "phd", "ph.d", "doctorate", "mba",
+  "bpharm", "ll.b", "b.sc", "m.sc", "b.a", "m.a", "degree",
+  "جامعة", "كلية", "معهد", "بكالوريوس", "ماجستير", "دكتوراه",
 ];
+
+function isEducationEntry(text: string): boolean {
+  const lower = text.toLowerCase();
+  return EDUCATION_KEYWORDS.some(k => lower.includes(k));
+}
 
 export default function Leadership() {
   const { t, lang } = useI18n();
@@ -90,7 +89,7 @@ export default function Leadership() {
                               ?.split("|")
                               .map((q, i) => {
                                 const text = q.trim();
-                                const isUni = UNIVERSITY_NAMES.some(k => text.toLowerCase().includes(k));
+                                const isUni = isEducationEntry(text);
                                 return (
                                   <li key={i} className={isUni ? "flex items-start gap-2 bg-muted/40 rounded-md p-2" : "flex items-start gap-2"}>
                                     {isUni ? (
