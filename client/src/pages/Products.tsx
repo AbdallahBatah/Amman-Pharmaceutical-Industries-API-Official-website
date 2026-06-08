@@ -260,12 +260,15 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
   const [smartSearchUsed, setSmartSearchUsed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState<"catalog" | "shop">(mode);
-  const [isGridAnimating, setIsGridAnimating] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (mode !== viewMode) setViewMode(mode);
+    setViewMode(mode);
+    setCurrentPage(1);
+    setSelectedCategory(null);
+    setSmartResult(null);
+    setSmartSearchUsed(false);
   }, [mode]);
 
   const ITEMS_PER_PAGE = 60;
@@ -347,16 +350,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
 
   function switchMode(next: "catalog" | "shop") {
     if (next === viewMode) return;
-    setIsGridAnimating(true);
-    setTimeout(() => {
-      setViewMode(next);
-      setCurrentPage(1);
-      setSelectedCategory(null);
-      setSmartResult(null);
-      setSmartSearchUsed(false);
-      setIsGridAnimating(false);
-      setLocation(localePath(next === "shop" ? "shop" : "products", lang));
-    }, 160);
+    setLocation(localePath(next === "shop" ? "shop" : "products", lang));
   }
 
   const filtered = useMemo(() => {
@@ -610,11 +604,6 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
             <div
               ref={gridRef}
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-              style={{
-                transition: "opacity 0.16s ease, transform 0.16s ease",
-                opacity: isGridAnimating ? 0 : 1,
-                transform: isGridAnimating ? "scale(0.985) translateY(6px)" : "scale(1) translateY(0)",
-              }}
             >
               {paginatedProducts.map((product) => {
                 const Icon = categoryMeta[product.category]?.icon || Package;
@@ -756,13 +745,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
               })}
             </div>
           ) : (
-            <div
-              className="text-center py-20"
-              style={{
-                transition: "opacity 0.16s ease",
-                opacity: isGridAnimating ? 0 : 1,
-              }}
-            >
+            <div className="text-center py-20">
               <Package className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground">{isAr ? "لم يتم العثور على منتجات." : "No products found."}</p>
             </div>
