@@ -383,11 +383,11 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
       }
       return false;
     });
-  }, [products, selectedCategory, search, smartResult]);
+  }, [products, selectedCategory, search, smartResult, isShopMode]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedCategory, smartResult]);
+  }, [search, selectedCategory, smartResult, isShopMode]);
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginatedProducts = useMemo(() => {
