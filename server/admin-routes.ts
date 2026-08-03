@@ -26,6 +26,30 @@ if (!fs.existsSync(pageImagesDir)) {
   fs.mkdirSync(pageImagesDir, { recursive: true });
 }
 
+const newsImagesDir = path.join(process.cwd(), "public", "uploads", "news");
+if (!fs.existsSync(newsImagesDir)) {
+  fs.mkdirSync(newsImagesDir, { recursive: true });
+}
+
+const newsImageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, newsImagesDir),
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
+    cb(null, `news-${uniqueSuffix}${ext}`);
+  },
+});
+
+const newsImageUpload = multer({
+  storage: newsImageStorage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error("Only image files are allowed"));
+  },
+});
+
 const pageImageStorage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, pageImagesDir),
   filename: (req, file, cb) => {
@@ -479,6 +503,16 @@ export function registerAdminRoutes(app: Express): void {
   app.get("/api/admin/news", requireAuth, async (_req, res) => {
     const all = await db.select().from(newsArticles).orderBy(desc(newsArticles.publishedAt));
     res.json(all);
+  });
+
+  // ── News image upload ────────────────────────────────────────────────
+  app.post("/api/admin/news/upload-image", requireRole("super_admin", "editor"), (req, res) => {
+    newsImageUpload.single("image")(req, res, (err) => {
+      if (err) return res.status(400).json({ message: err.message });
+      if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+      const publicPath = `/uploads/news/${req.file.filename}`;
+      return res.json({ path: publicPath });
+    });
   });
 
   app.post("/api/admin/news", requireRole("super_admin", "editor"), async (req, res) => {

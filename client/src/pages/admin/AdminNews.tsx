@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -22,7 +22,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Sparkles, RotateCcw, Eye, Globe, CheckCircle2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Sparkles, RotateCcw, Eye, Globe, CheckCircle2, Upload, X, ImageIcon } from "lucide-react";
 
 type FormData = {
   titleEn: string;
@@ -68,6 +68,32 @@ export default function AdminNews() {
   const [form, setForm] = useState<FormData>(emptyForm);
   const [isSyncing, setIsSyncing] = useState(false);
   const [activeTab, setActiveTab] = useState("english");
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleImageUpload(file: File) {
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch("/api/admin/news/upload-image", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Upload failed");
+      }
+      const { path } = await res.json();
+      setForm((f) => ({ ...f, image: path }));
+      toast({ title: "Image uploaded successfully" });
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   const { data: articles, isLoading } = useQuery<NewsArticle[]>({
     queryKey: ["/api/admin/news"],
@@ -339,22 +365,67 @@ export default function AdminNews() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="image">Image URL</Label>
-                <Input
-                  id="image"
-                  value={form.image}
-                  placeholder="https:// or /uploads/news/..."
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  data-testid="input-image"
+                <Label>Article Image</Label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleImageUpload(file);
+                    e.target.value = "";
+                  }}
                 />
+                {form.image ? (
+                  <div className="relative rounded-lg overflow-hidden border bg-muted">
+                    <img src={form.image} alt="preview" className="w-full h-32 object-cover" />
+                    <div className="absolute top-1.5 right-1.5 flex gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="h-7 px-2 text-xs gap-1 shadow"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                      >
+                        <Upload className="h-3 w-3" />
+                        {isUploading ? "Uploading..." : "Change"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="destructive"
+                        className="h-7 w-7 shadow"
+                        onClick={() => setForm((f) => ({ ...f, image: "" }))}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="w-full h-32 border-2 border-dashed border-muted-foreground/30 rounded-lg flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUploading ? (
+                      <>
+                        <RotateCcw className="h-6 w-6 animate-spin" />
+                        <span className="text-sm">Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon className="h-8 w-8" />
+                        <span className="text-sm font-medium">Click to upload image</span>
+                        <span className="text-xs">JPEG, PNG, WebP, GIF — max 20MB</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
-
-            {form.image && (
-              <div className="aspect-video max-h-40 overflow-hidden rounded-lg bg-muted">
-                <img src={form.image} alt="preview" className="w-full h-full object-cover" />
-              </div>
-            )}
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid grid-cols-2 w-full">
