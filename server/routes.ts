@@ -249,6 +249,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/news", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const news = await storage.getNews();
     res.json(news);
   });
