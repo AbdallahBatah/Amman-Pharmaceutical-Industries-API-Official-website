@@ -516,24 +516,40 @@ export function registerAdminRoutes(app: Express): void {
   });
 
   app.post("/api/admin/news", requireRole("super_admin", "editor"), async (req, res) => {
-    const parsed = newsSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const data = { ...parsed.data };
-    if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
-    if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
-    const [n] = await db.insert(newsArticles).values(data).returning();
-    res.json(n);
+    try {
+      const parsed = newsSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+      const data = {
+        ...parsed.data,
+        publishedAt: parsed.data.publishedAt ? new Date(`${parsed.data.publishedAt}T00:00:00`) : new Date(),
+      };
+      if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
+      if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
+      const [n] = await db.insert(newsArticles).values(data).returning();
+      res.json(n);
+    } catch (error: any) {
+      console.error("Failed to create news article:", error);
+      res.status(500).json({ message: error.message || "Failed to create article" });
+    }
   });
 
   app.put("/api/admin/news/:id", requireRole("super_admin", "editor"), async (req, res) => {
-    const parsed = newsSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
-    const data = { ...parsed.data };
-    if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
-    if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
-    const [n] = await db.update(newsArticles).set(data).where(eq(newsArticles.id, req.params.id)).returning();
-    if (!n) return res.status(404).json({ message: "Article not found" });
-    res.json(n);
+    try {
+      const parsed = newsSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+      const data = {
+        ...parsed.data,
+        publishedAt: parsed.data.publishedAt ? new Date(`${parsed.data.publishedAt}T00:00:00`) : new Date(),
+      };
+      if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
+      if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
+      const [n] = await db.update(newsArticles).set(data).where(eq(newsArticles.id, req.params.id)).returning();
+      if (!n) return res.status(404).json({ message: "Article not found" });
+      res.json(n);
+    } catch (error: any) {
+      console.error("Failed to update news article:", error);
+      res.status(500).json({ message: error.message || "Failed to update article" });
+    }
   });
 
   app.delete("/api/admin/news/:id", requireRole("super_admin", "editor"), async (req, res) => {
