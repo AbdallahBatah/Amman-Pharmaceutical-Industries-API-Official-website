@@ -15,6 +15,8 @@ import ExcelJS from "exceljs";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import sharp from "sharp";
+import { publicNewsArticle, isStoredNewsImage } from "./news-images";
 
 const productImagesDir = path.join(process.cwd(), "public", "uploads", "products");
 if (!fs.existsSync(productImagesDir)) {
@@ -26,22 +28,8 @@ if (!fs.existsSync(pageImagesDir)) {
   fs.mkdirSync(pageImagesDir, { recursive: true });
 }
 
-const newsImagesDir = path.join(process.cwd(), "public", "uploads", "news");
-if (!fs.existsSync(newsImagesDir)) {
-  fs.mkdirSync(newsImagesDir, { recursive: true });
-}
-
-const newsImageStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, newsImagesDir),
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
-    cb(null, `news-${uniqueSuffix}${ext}`);
-  },
-});
-
 const newsImageUpload = multer({
-  storage: newsImageStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -502,16 +490,29 @@ export function registerAdminRoutes(app: Express): void {
 
   app.get("/api/admin/news", requireAuth, async (_req, res) => {
     const all = await db.select().from(newsArticles).orderBy(desc(newsArticles.publishedAt));
-    res.json(all);
+    res.json(all.map(publicNewsArticle));
   });
 
   // ── News image upload ────────────────────────────────────────────────
   app.post("/api/admin/news/upload-image", requireRole("super_admin", "editor"), (req, res) => {
-    newsImageUpload.single("image")(req, res, (err) => {
+    newsImageUpload.single("image")(req, res, async (err) => {
       if (err) return res.status(400).json({ message: err.message });
       if (!req.file) return res.status(400).json({ message: "No file uploaded" });
-      const publicPath = `/uploads/news/${req.file.filename}`;
-      return res.json({ path: publicPath });
+      try {
+        const bytes = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
+          .rotate()
+          .resize({ width: 1600, height: 1200, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 75, effort: 4 })
+          .toBuffer();
+        if (bytes.length > 1_500_000) {
+          return res.status(400).json({ message: "Image is too large after compression" });
+        }
+        // This data URL is submitted with the article and stored in the DB.
+        return res.json({ path: `data:image/webp;base64,${bytes.toString("base64")}` });
+      } catch (error) {
+        console.error("News image processing failed:", error);
+        return res.status(400).json({ message: "Could not process image" });
+      }
     });
   });
 
@@ -519,6 +520,9 @@ export function registerAdminRoutes(app: Express): void {
     try {
       const parsed = newsSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+      if (parsed.data.image?.startsWith("data:") && (!isStoredNewsImage(parsed.data.image) || parsed.data.image.length > 2_100_000)) {
+        return res.status(400).json({ message: "Invalid or oversized image" });
+      }
       const data = {
         ...parsed.data,
         publishedAt: parsed.data.publishedAt ? new Date(`${parsed.data.publishedAt}T00:00:00`) : new Date(),
@@ -526,7 +530,7 @@ export function registerAdminRoutes(app: Express): void {
       if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
       if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
       const [n] = await db.insert(newsArticles).values(data).returning();
-      res.json(n);
+      res.json(publicNewsArticle(n));
     } catch (error: any) {
       console.error("Failed to create news article:", error);
       res.status(500).json({ message: error.message || "Failed to create article" });
@@ -535,17 +539,30 @@ export function registerAdminRoutes(app: Express): void {
 
   app.put("/api/admin/news/:id", requireRole("super_admin", "editor"), async (req, res) => {
     try {
+      const id = String(req.params.id);
       const parsed = newsSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.flatten() });
+      if (parsed.data.image?.startsWith("data:") && (!isStoredNewsImage(parsed.data.image) || parsed.data.image.length > 2_100_000)) {
+        return res.status(400).json({ message: "Invalid or oversized image" });
+      }
+      // The admin API exposes a short URL, not the stored bytes. Preserve the
+      // image when editing an article without selecting a replacement.
+      const [existing] = await db.select({ image: newsArticles.image })
+        .from(newsArticles).where(eq(newsArticles.id, id));
+      if (!existing) return res.status(404).json({ message: "Article not found" });
+      const image = parsed.data.image === `/uploads/news/stored/${id}`
+        ? existing.image
+        : parsed.data.image;
       const data = {
         ...parsed.data,
+        image,
         publishedAt: parsed.data.publishedAt ? new Date(`${parsed.data.publishedAt}T00:00:00`) : new Date(),
       };
       if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
       if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
-      const [n] = await db.update(newsArticles).set(data).where(eq(newsArticles.id, req.params.id)).returning();
+      const [n] = await db.update(newsArticles).set(data).where(eq(newsArticles.id, id)).returning();
       if (!n) return res.status(404).json({ message: "Article not found" });
-      res.json(n);
+      res.json(publicNewsArticle(n));
     } catch (error: any) {
       console.error("Failed to update news article:", error);
       res.status(500).json({ message: error.message || "Failed to update article" });

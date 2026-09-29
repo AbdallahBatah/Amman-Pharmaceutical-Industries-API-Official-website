@@ -14,6 +14,7 @@ import { products, productCategories, newsArticles, shippingSettings } from "@sh
 import { eq } from "drizzle-orm";
 import { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } from "@shared/seo-utils";
 import { DEFAULT_SHIPPING_CONFIG } from "@shared/shipping";
+import { publicNewsArticle, isStoredNewsImage, storedNewsImageBytes } from "./news-images";
 
 let productsCache: { data: unknown[]; ts: number } | null = null;
 const PRODUCTS_CACHE_TTL = 5 * 60 * 1000;
@@ -251,7 +252,7 @@ export async function registerRoutes(
   app.get("/api/news", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const news = await storage.getNews();
-    res.json(news);
+    res.json(news.map(publicNewsArticle));
   });
 
   app.get("/api/news/:idOrSlug", async (req, res) => {
@@ -264,7 +265,7 @@ export async function registerRoutes(
         or(eq(newsArticles.id, param), eq(newsArticles.slugEn, param), eq(newsArticles.slugAr, param))
       );
       if (!article) return res.status(404).json({ message: "Article not found" });
-      res.json(article);
+      res.json(publicNewsArticle(article));
     } catch {
       res.status(500).json({ message: "Failed to fetch article" });
     }
@@ -334,6 +335,19 @@ export async function registerRoutes(
   });
 
   app.use("/uploads/products", express.static(path.join(process.cwd(), "public", "uploads", "products")));
+  app.get("/uploads/news/stored/:id", async (req, res) => {
+    try {
+      const [article] = await db.select({ image: newsArticles.image })
+        .from(newsArticles).where(eq(newsArticles.id, String(req.params.id)));
+      if (!article || !isStoredNewsImage(article.image)) return res.sendStatus(404);
+      res.setHeader("Content-Type", "image/webp");
+      res.setHeader("Cache-Control", "public, max-age=60");
+      return res.send(storedNewsImageBytes(article.image));
+    } catch (error) {
+      console.error("Failed to serve news image:", error);
+      return res.sendStatus(500);
+    }
+  });
   app.use("/uploads/news", express.static(path.join(process.cwd(), "public", "uploads", "news")));
   app.use("/uploads/pages", express.static(path.join(process.cwd(), "public", "uploads", "pages")));
   app.use("/uploads/certifications", express.static(path.join(process.cwd(), "public", "uploads", "certifications")));

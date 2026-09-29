@@ -34,6 +34,7 @@ app.get("/product-category/all-products/beline-", (_req: Request, res: Response)
 
 app.use(
   express.json({
+    limit: "3mb",
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     },

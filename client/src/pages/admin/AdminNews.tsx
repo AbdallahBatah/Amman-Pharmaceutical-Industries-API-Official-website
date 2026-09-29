@@ -169,6 +169,7 @@ export default function AdminNews() {
   }
 
   function handleSubmit() {
+    if (isUploading) return;
     const data = { ...form };
     if (!data.slugEn && data.titleEn) data.slugEn = makeSlugEn(data.titleEn);
     if (!data.slugAr && data.titleAr) data.slugAr = makeSlugAr(data.titleAr);
@@ -585,7 +586,7 @@ export default function AdminNews() {
 
           <DialogFooter className="gap-2 pt-2">
             <Button variant="outline" onClick={closeDialog} data-testid="button-cancel">Cancel</Button>
-            <Button onClick={handleSubmit} disabled={isPending || !form.titleEn} data-testid="button-save">
+            <Button onClick={handleSubmit} disabled={isPending || isUploading || !form.titleEn} data-testid="button-save">
               {isPending ? "Saving..." : editingId ? "Save Changes" : "Create Article"}
             </Button>
           </DialogFooter>

@@ -1,0 +1,1 @@
+- [Uploaded news image persistence](news-image-persistence.md) — persist admin-uploaded news images outside instance disks; keep legacy packaged images working.
