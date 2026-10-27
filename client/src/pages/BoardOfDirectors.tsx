@@ -83,9 +83,7 @@ export default function BoardOfDirectors() {
               </span>
             </div>
             <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              {lang === "en"
-                ? "Amman Pharmaceutical Industries (API) was established in 1989 as one of the first pharmaceutical companies in the MENA region to pioneer the production of niche branded generics in the therapeutic areas of Ophthalmology, ENT, Respiratory, and Dermatology."
-                : "تأسست شركة عمّان للصناعات الدوائية عام 1989 كواحدة من أوائل شركات الأدوية في منطقة الشرق الأوسط وشمال أفريقيا الرائدة في إنتاج الأدوية الجنيسة ذات العلامات التجارية المتخصصة في مجالات طب العيون والأنف والأذن والحنجرة والجهاز التنفسي والأمراض الجلدية."}
+              {t("about.desc")}
             </p>
           </div>
 

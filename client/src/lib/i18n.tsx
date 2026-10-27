@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
 import { getLangFromPath } from "./routes";
+import { companyFounding } from "@shared/company-history";
 
 type Language = "en" | "ar";
 
@@ -46,10 +47,7 @@ const translations: Record<string, Record<Language, string>> = {
   "stats.markets": { en: "Global Markets", ar: "سوق عالمي" },
 
   "about.title": { en: "About API", ar: "عن الشركة" },
-  "about.desc": {
-    en: "Amman Pharmaceutical Industries (API) was established in 1989 as one of the first pharmaceutical companies in the MENA region to pioneer the production of niche branded generics in the therapeutic areas of Ophthalmology, ENT (Ear, Nose & Throat), respiratory, and Dermatology.",
-    ar: "تأسست شركة عمّان للصناعات الدوائية عام 1989 كواحدة من أولى الشركات الدوائية في منطقة الشرق الأوسط وشمال افريقيا لتكون رائدة في إنتاج الأدوية المتخصصة ذات العلامة التجارية المسجلة في المجالات العلاجية لأمراض العيون، والأنف والأذن والحنجرة، والجهاز التنفسي والجلدية."
-  },
+  "about.desc": companyFounding,
   "about.desc2": {
     en: "After many years of success, API is still focused on its differentiator and proud to be a leader in the MENA region having expanded into 8 production lines producing +200 registered products, exporting to +30 markets globally, and employing +300 employees in Jordan and the region.",
     ar: "وبعد سنوات عديدة من النجاح، لا تزال شركة عمّان للصناعات الدوائية تصب اهتمامها على ما يميزها وتفتخر لكونها الرائدة في منطقة الشرق الأوسط وشمال أفريقيا إذ وسعّت أعمالها لتشمل ما يزيد عن 8 خطوط إنتاج منتجة لأكثر من 200 منتج مسجّل، ومصدّرة إلى أكثر من 30 سوق عالمي، وتوظف أكثر من 300 موظف."

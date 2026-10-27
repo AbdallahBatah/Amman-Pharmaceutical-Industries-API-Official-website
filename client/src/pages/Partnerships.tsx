@@ -9,16 +9,16 @@ import { Star, ArrowRight, ArrowLeft } from "lucide-react";
 
 const advantages = {
   en: [
-    { title: "Pioneer in the Regional Pharmaceutical Industry", desc: "API is the leading pharmaceutical manufacturer specializing in sterile ophthalmic drops and ointments. First company in the Middle East to introduce metered dose nasal sprays." },
-    { title: "High Quality Products", desc: "Our products conform to all regional and international regulations, standards, and guidelines. Our Nasal Sprays line has been classified as class I medical device by MHRA." },
+    { title: "Pioneer in the Regional Pharmaceutical Industry", desc: "API introduced innovative metered-dose and jet BOV nasal sprays during 2005–2010, and launched the region's first multidose preservative-free eye drops during 2018–2021." },
+    { title: "High Quality Products", desc: "Our quality milestones include local and regional GMP certification, CE Mark certification, EU MDR 2017/745 certification, and accreditation from a PIC/S member country." },
     { title: "Affordability", desc: "Our products are high in quality and more affordable and attainable for patients worldwide." },
     { title: "Well Established Distribution Network", desc: "Strong distribution network locally and regionally through offices/branches, agents and distributors in all export markets." },
     { title: "Longer Term Thinking", desc: "We are committed to conduct our business with a long term approach which suits the expansion and profitability ambitions of our partners." },
     { title: "Entrepreneurial Mind-set", desc: "API ensures continuous, successive revival of entrepreneurial initiative and continuity and growth of this philosophy throughout the organization." },
   ],
   ar: [
-    { title: "رائدة في صناعة الأدوية الإقليمية", desc: "الشركة الرائدة في تصنيع قطرات ومراهم العيون المعقمة. أول شركة في الشرق الأوسط تقدم بخاخات الأنف المقننة." },
-    { title: "منتجات عالية الجودة", desc: "منتجاتنا تتوافق مع جميع اللوائح والمعايير الإقليمية والدولية. خط بخاخات الأنف لدينا تم تصنيفه كجهاز طبي من الدرجة الأولى." },
+    { title: "رائدة في صناعة الأدوية الإقليمية", desc: "قدّمت الشركة بخاخات أنف مبتكرة ذات جرعات مقننة ونفاثة بتقنية BOV خلال الفترة من 2005 إلى 2010، وأطلقت أول قطرات عيون متعددة الجرعات خالية من المواد الحافظة في المنطقة خلال الفترة من 2018 إلى 2021." },
+    { title: "منتجات عالية الجودة", desc: "تشمل محطات الجودة شهادات ممارسات التصنيع الجيد (GMP) المحلية والإقليمية، وشهادة علامة CE، وشهادة وفق EU MDR 2017/745، واعتماداً من دولة عضو في PIC/S." },
     { title: "أسعار معقولة", desc: "منتجاتنا عالية الجودة وبأسعار أكثر معقولة ومتاحة للمرضى في جميع أنحاء العالم." },
     { title: "شبكة توزيع راسخة", desc: "شبكة توزيع قوية محليًا وإقليميًا من خلال المكاتب والوكلاء والموزعين." },
     { title: "تفكير طويل الأمد", desc: "نلتزم بإدارة أعمالنا بنهج طويل الأمد يناسب طموحات التوسع والربحية لشركائنا." },
@@ -48,6 +48,12 @@ export default function Partnerships() {
             {lang === "en"
               ? "We are determined to expand our presence and introduce our unique product portfolio worldwide by exploring new business opportunities, penetrating new regional and international markets, and forming new strategic partnerships and alliances."
               : "نحن مصممون على توسيع حضورنا وتقديم محفظة منتجاتنا الفريدة في جميع أنحاء العالم من خلال استكشاف فرص أعمال جديدة واختراق أسواق إقليمية ودولية جديدة وتكوين شراكات وتحالفات استراتيجية جديدة."}
+          </p>
+
+          <p className="text-muted-foreground leading-relaxed max-w-4xl mb-10" data-testid="text-partnerships-biosimilars">
+            {lang === "en"
+              ? "The 2022–2026 phase includes exclusive biosimilar licenses across the MENA region and regional manufacturing expansion in Saudi Arabia and Algeria."
+              : "تشمل المرحلة من 2022 إلى 2026 الحصول على تراخيص حصرية للمستحضرات الحيوية المشابهة في منطقة الشرق الأوسط وشمال أفريقيا، والتوسع في التصنيع الإقليمي في المملكة العربية السعودية والجزائر."}
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">

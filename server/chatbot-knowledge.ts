@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { products, leaders, newsArticles } from "@shared/schema";
+import { companyFounding, companyMilestones } from "@shared/company-history";
 
 export async function buildKnowledgeBase(): Promise<string> {
   const [allProducts, allLeaders, allNews] = await Promise.all([
@@ -24,7 +25,9 @@ export async function buildKnowledgeBase(): Promise<string> {
 === AMMAN PHARMACEUTICAL INDUSTRIES (API) - CORPORATE KNOWLEDGE BASE ===
 
 COMPANY OVERVIEW:
-Amman Pharmaceutical Industries (API) was established in 1989 in Amman, Jordan as one of the first pharmaceutical companies in the MENA region to pioneer the production of niche branded generics in the therapeutic areas of Ophthalmology, ENT (Ear, Nose & Throat), Respiratory, and Dermatology. API is a leading pharmaceutical company in the MENA region with over 35 years of experience.
+${companyFounding.en}
+${companyFounding.ar}
+API's current product portfolio also includes dermatology and personal care; these should not be presented as founding specializations.
 
 MISSION & VISION:
 API's mission is to be a leading pharmaceutical company dedicated to improving lives through high-quality, innovative healthcare products. The company's vision is to expand its reach and impact across the MENA region and beyond, while maintaining the highest standards of pharmaceutical excellence.
@@ -33,15 +36,16 @@ STRATEGY:
 API focuses on four strategic pillars: Innovation, Quality, Market Expansion, and Partnerships. The company invests in R&D, maintains international quality certifications, expands into new markets, and forms strategic partnerships with global pharmaceutical companies.
 
 PRODUCTION FACILITIES:
-API operates state-of-the-art manufacturing facilities in Sahab Industrial City, Amman, Jordan. The facilities include multiple production lines for sterile and non-sterile products, including eye drops, nasal sprays, ear drops, inhalers, creams, and personal care products. The production facility covers over 10,000 sqm and employs advanced automated systems.
+API operates manufacturing facilities in Sahab Industrial City, Amman, Jordan, with around 5,000 m² of production space and around 500 m² of laboratory space. The facilities include production lines for sterile and non-sterile products. New state-of-the-art warehouses and land for future expansion were established/acquired during 2018–2021. Regional manufacturing expansion in Saudi Arabia and Algeria is part of the 2022–2026 phase.
 
 QUALITY & CERTIFICATIONS:
 API maintains the highest quality standards with certifications including:
-- Jordan Food and Drug Administration (JFDA) GMP
-- ISO 9001:2015 Quality Management System
-- ISO 14001:2015 Environmental Management System
-- ISO 45001:2018 Occupational Health & Safety
-- Current Good Manufacturing Practices (cGMP)
+- Local and regional GMP certification obtained during 1992–1999, with regional renewals during 2022–2026
+- CE Mark certification during 2011–2017
+- ICRC approved supplier during 2011–2017
+- EU Medical Device Regulation (EU MDR) 2017/745 certification during 2022–2026
+- Accreditation from a PIC/S member country during 2022–2026 (not PIC/S membership for API)
+- ISO 13485, as listed on the quality page
 The company follows USP (United States Pharmacopeia) standards and partners with USP for quality assurance.
 
 MARKETS (30+ countries):
@@ -90,22 +94,16 @@ CONTACT INFORMATION:
 - Website: https://ammanpharma.com
 
 COMPANY JOURNEY / MILESTONES:
-- 1989: Company established in Amman, Jordan
-- 1991: First production line operational
-- 1995: Expanded to regional markets
-- 2000: ISO certifications obtained
-- 2005: Expanded product portfolio to include personal care
-- 2010: New state-of-the-art production facility
-- 2015: Expanded to 25+ international markets
-- 2020: Launched BeLine personal care brand and Apisal line
-- 2023: Reached 30+ export markets
-- 2025: Continued expansion and partnerships with international organizations
+${companyMilestones.map(m => `- ${m.year}: ${m.title.en} / ${m.title.ar}\n${m.points.map(p => `  • ${p.en}\n    ${p.ar}`).join("\n")}`).join("\n")}
+
+Use these date ranges as supplied. Do not invent exact years within them. The source's "IIPC - LOGO" is an unexplained placeholder, not a confirmed accreditation or partnership.
 
 PARTNERSHIPS:
 API has strategic partnerships with:
 - USP (United States Pharmacopeia) for quality standards
 - Various international pharmaceutical companies for CMO services
 - Regional distributors across the MENA region and Africa
+- Exclusive biosimilar licenses across the MENA region during 2022–2026
 
 PHARMACOVIGILANCE & SAFETY:
 API is committed to patient safety and the effective implementation of the Pharmacovigilance (PV) system. Pharmacovigilance, as defined by the WHO, is "the science and activities relating to the detection, assessment, understanding and prevention of adverse effects or any other drug-related problems."

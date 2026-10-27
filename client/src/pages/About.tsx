@@ -41,8 +41,8 @@ export default function About() {
       icon: Award,
       titleEn: "Certifications",
       titleAr: "الشهادات",
-      descEn: "Certified under EUMDR 2017/745, ISO 13485, and UNICEF / MSF / ICRC WHO GMP compliance standards.",
-      descAr: "معتمدون وفق EUMDR 2017/745 وISO 13485 ومعايير الامتثال لـ UNICEF / MSF / ICRC WHO GMP.",
+      descEn: "Our quality milestones include local and regional GMP certification, CE Mark certification, EU MDR 2017/745 certification, accreditation from a PIC/S member country, and ICRC approved-supplier status.",
+      descAr: "تشمل محطات الجودة لدينا شهادات ممارسات التصنيع الجيد (GMP) المحلية والإقليمية، وشهادة علامة CE، وشهادة وفق EU MDR 2017/745، واعتماداً من دولة عضو في PIC/S، والاعتماد كمورّد لدى اللجنة الدولية للصليب الأحمر.",
     },
     {
       icon: Target,

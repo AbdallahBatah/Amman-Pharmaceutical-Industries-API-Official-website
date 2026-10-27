@@ -16,6 +16,24 @@ const certifications = [
     fullAr: "أنظمة إدارة جودة الأجهزة الطبية — المعيار الدولي الذي يحدد متطلبات نظام إدارة الجودة للأجهزة الطبية.",
   },
   {
+    name: "Local & Regional GMP",
+    nameAr: "GMP المحلي والإقليمي",
+    fullEn: "Local and regional GMP certification was obtained during 1992–1999, with regional renewals during 2022–2026.",
+    fullAr: "الحصول على شهادات ممارسات التصنيع الجيد (GMP) محلياً وإقليمياً خلال الفترة من 1992 إلى 1999، وتجديد الشهادات الإقليمية خلال الفترة من 2022 إلى 2026.",
+  },
+  {
+    name: "CE Mark",
+    nameAr: "علامة CE",
+    fullEn: "CE Mark certification was obtained during the 2011–2017 phase of capability expansion and accreditations.",
+    fullAr: "الحصول على شهادة علامة CE خلال مرحلة توسيع القدرات والاعتمادات في الفترة من 2011 إلى 2017.",
+  },
+  {
+    name: "PIC/S Member Country Accreditation",
+    nameAr: "اعتماد من دولة عضو في PIC/S",
+    fullEn: "Accreditation from a PIC/S member country was obtained during 2022–2026. This refers to the member country's accreditation, not PIC/S membership for the company.",
+    fullAr: "الحصول على اعتماد من دولة عضو في نظام التعاون في التفتيش الصيدلاني (PIC/S) خلال الفترة من 2022 إلى 2026. يشير ذلك إلى اعتماد من الدولة العضو، وليس إلى عضوية الشركة في PIC/S.",
+  },
+  {
     name: "UNICEF / MSF / ICRC — WHO GMP",
     fullEn: "WHO Good Manufacturing Practice compliance — Qualified and accredited supplier for UNICEF, Médecins Sans Frontières (MSF), and the International Committee of the Red Cross (ICRC).",
     fullAr: "الامتثال لممارسات التصنيع الجيد وفق منظمة الصحة العالمية — مورد مؤهل ومعتمد لليونيسف وأطباء بلا حدود واللجنة الدولية للصليب الأحمر.",
@@ -53,7 +71,7 @@ export default function Quality() {
                     <Shield className="h-6 w-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg mb-1">{cert.name}</h3>
+                    <h3 className="font-bold text-lg mb-1">{lang === "ar" && cert.nameAr ? cert.nameAr : cert.name}</h3>
                     <p className="text-sm text-muted-foreground">
                       {lang === "ar" ? cert.fullAr : cert.fullEn}
                     </p>

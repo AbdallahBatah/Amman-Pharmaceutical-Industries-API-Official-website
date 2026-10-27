@@ -46,6 +46,12 @@ export default function Facilities() {
               : "تمتلك شركة عمّان للصناعات الدوائية مصنعًا حديثًا يقع في عمّان، الأردن بمساحة إنتاج إجمالية تبلغ حوالي 5,000 متر مربع، ومساحة مختبرات إجمالية تبلغ حوالي 500 متر مربع."}
           </p>
 
+          <p className="text-muted-foreground leading-relaxed max-w-4xl mb-10" data-testid="text-facilities-expansion">
+            {lang === "en"
+              ? "During 2018–2021, API acquired new land for future expansion and established new state-of-the-art warehouses. During 2022–2026, the company's growth included regional manufacturing expansion in Saudi Arabia and Algeria."
+              : "خلال الفترة من 2018 إلى 2021، اقتنت الشركة أرضاً جديدة للتوسع المستقبلي وأنشأت مستودعات جديدة متطورة. وخلال الفترة من 2022 إلى 2026، شمل نمو الشركة التوسع في التصنيع الإقليمي في المملكة العربية السعودية والجزائر."}
+          </p>
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20">
             {facilityStats.map((stat, i) => (
               <Card key={i} className="p-6 text-center" data-testid={`card-stat-${i}`}>

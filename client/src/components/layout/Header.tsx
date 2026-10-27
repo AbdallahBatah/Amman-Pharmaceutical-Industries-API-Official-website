@@ -27,7 +27,7 @@ const navGroups = [
       { key: "nav.board",        slug: "board-of-directors",      icon: Briefcase, descEn: "Board of directors",                descAr: "مجلس الإدارة" },
       { key: "nav.csr",          slug: "corporate-responsibility", icon: Heart,     descEn: "Community responsibility",          descAr: "المسؤولية المجتمعية" },
       { key: "nav.safety",       slug: "safety",                  icon: Shield,    descEn: "Pharmacovigilance & reporting",     descAr: "اليقظة الدوائية" },
-      { key: "nav.journey",      slug: "journey",                 icon: MapPin,    descEn: "Our 35-year journey",               descAr: "مسيرة 35 عاماً" },
+      { key: "nav.journey",      slug: "journey",                 icon: MapPin,    descEn: "Our story since 1989",              descAr: "مسيرتنا منذ 1989" },
     ],
   },
   {
