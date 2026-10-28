@@ -1,1 +1,2 @@
 - [Uploaded news image persistence](news-image-persistence.md) — persist admin-uploaded news images outside instance disks; keep legacy packaged images working.
+- [IIPC clarification](iipc.md) — the history document's IIPC refers to a new company in Saudi Arabia, not an accreditation.

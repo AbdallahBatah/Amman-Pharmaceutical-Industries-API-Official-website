@@ -96,7 +96,7 @@ CONTACT INFORMATION:
 COMPANY JOURNEY / MILESTONES:
 ${companyMilestones.map(m => `- ${m.year}: ${m.title.en} / ${m.title.ar}\n${m.points.map(p => `  • ${p.en}\n    ${p.ar}`).join("\n")}`).join("\n")}
 
-Use these date ranges as supplied. Do not invent exact years within them. The source's "IIPC - LOGO" is an unexplained placeholder, not a confirmed accreditation or partnership.
+Use these date ranges as supplied. Do not invent exact years within them. IIPC is a new company in Saudi Arabia, as clarified by the project owner. Do not invent its full name, ownership structure, or legal relationship to API, and do not describe it as an accreditation.
 
 PARTNERSHIPS:
 API has strategic partnerships with:

@@ -64,6 +64,7 @@ export const companyMilestones = [
       { en: "Achieved certification under the EU Medical Device Regulation (EU MDR) 2017/745.", ar: "الحصول على شهادة وفق اللائحة الأوروبية للأجهزة الطبية (EU MDR) 2017/745." },
       { en: "Obtained accreditation from a PIC/S member country.", ar: "الحصول على اعتماد من دولة عضو في نظام التعاون في التفتيش الصيدلاني (PIC/S)." },
       { en: "Secured exclusive biosimilar licenses across the MENA region.", ar: "الحصول على تراخيص حصرية للمستحضرات الحيوية المشابهة في منطقة الشرق الأوسط وشمال أفريقيا." },
+      { en: "IIPC — a new company in Saudi Arabia.", ar: "IIPC — شركة جديدة في المملكة العربية السعودية." },
       { en: "Expanded regional manufacturing in Saudi Arabia and Algeria.", ar: "التوسع في التصنيع الإقليمي في المملكة العربية السعودية والجزائر." },
     ],
   },
