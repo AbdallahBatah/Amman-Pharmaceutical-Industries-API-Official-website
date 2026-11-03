@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { products, leaders, newsArticles } from "@shared/schema";
 import { companyFounding, companyMilestones } from "@shared/company-history";
+import { isPublicContent } from "@shared/public-content";
 
 export async function buildKnowledgeBase(): Promise<string> {
   const [allProducts, allLeaders, allNews] = await Promise.all([
@@ -9,15 +10,15 @@ export async function buildKnowledgeBase(): Promise<string> {
     db.select().from(newsArticles),
   ]);
 
-  const productList = allProducts.map(p =>
+  const productList = allProducts.filter(isPublicContent).map(p =>
     `- ${p.nameEn} (${p.nameAr}): ${p.category}. ${p.descriptionEn || ""}`
   ).join("\n");
 
-  const leaderList = allLeaders.map(l =>
+  const leaderList = allLeaders.filter(isPublicContent).map(l =>
     `- ${l.nameEn} (${l.nameAr}): ${l.titleEn}. ${l.bioEn || ""} Qualifications: ${l.qualificationsEn || ""}`
   ).join("\n");
 
-  const newsList = allNews.map(n =>
+  const newsList = allNews.filter(isPublicContent).map(n =>
     `- ${n.titleEn}: ${n.summaryEn || ""}`
   ).join("\n");
 
@@ -72,7 +73,7 @@ BOARD OF DIRECTORS:
 - Dr. Rima Farah: Director. Gynecologist and Obstetrician. MD, MBBS.
 - Eng. Jawdat Al Halabi: Director. Former CEO, NCB Capital. BSc Industrial Engineering.
 
-PRODUCT CATALOG (${allProducts.length} products across categories):
+PRODUCT CATALOG (${allProducts.filter(isPublicContent).length} products across categories):
 Categories: Eye Care, Skin Care, Respiratory Care, Nasal Care, Medical Device, Ear Care, Personal Care, BeLine, Apisal Line
 ${productList}
 

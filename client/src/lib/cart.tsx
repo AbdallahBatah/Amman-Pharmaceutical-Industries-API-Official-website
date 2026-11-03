@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import { isPublicContent } from "@shared/public-content";
 
 export interface CartItem {
   productId: string;
@@ -31,7 +32,7 @@ const CART_KEY = "api_cart";
 function loadCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_KEY);
-    return raw ? JSON.parse(raw) : [];
+    return raw ? JSON.parse(raw).filter(isPublicContent) : [];
   } catch {
     return [];
   }
@@ -62,6 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   const addToCart = useCallback((item: Omit<CartItem, "quantity">, qty = 1) => {
+    if (!isPublicContent(item)) return;
     setItems((prev) => {
       const existing = prev.find((i) => i.productId === item.productId);
       if (existing) {

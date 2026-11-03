@@ -15,6 +15,8 @@ import { eq } from "drizzle-orm";
 import { generateProductMetaTitle, generateProductMetaDescription, generateProductImageAlt } from "@shared/seo-utils";
 import { DEFAULT_SHIPPING_CONFIG } from "@shared/shipping";
 import { publicNewsArticle, isStoredNewsImage, storedNewsImageBytes } from "./news-images";
+import { isHiddenPublicContent, isPublicContent } from "@shared/public-content";
+import { guardPublicContent } from "./public-content";
 
 let productsCache: { data: unknown[]; ts: number } | null = null;
 const PRODUCTS_CACHE_TTL = 5 * 60 * 1000;
@@ -89,6 +91,7 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  app.use(guardPublicContent);
   registerHyperPayRoutes(app);
 
   app.get("/product-category/all-products/beline-en/", (_req, res) => {
@@ -120,7 +123,7 @@ export async function registerRoutes(
       db.select().from(products),
       db.select().from(productCategories),
     ]);
-    const activeProducts = allProducts.filter(p => p.status === "active" || p.status === "out_of_stock");
+    const activeProducts = allProducts.filter(p => isPublicContent(p) && (p.status === "active" || p.status === "out_of_stock"));
     const categoryMap = new Map<string, string[]>();
     for (const pc of allPc) {
       if (!categoryMap.has(pc.productId)) categoryMap.set(pc.productId, []);
@@ -158,7 +161,7 @@ export async function registerRoutes(
   app.get("/api/products/slug/:slug", async (req, res) => {
     try {
       const [product] = await db.select().from(products).where(eq(products.slug, req.params.slug));
-      if (!product || (product.status !== "active" && product.status !== "out_of_stock")) {
+      if (!product || isHiddenPublicContent(product) || (product.status !== "active" && product.status !== "out_of_stock")) {
         return res.status(404).json({ message: "Product not found" });
       }
       res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
@@ -181,7 +184,7 @@ export async function registerRoutes(
         db.select().from(newsArticles),
       ]);
 
-      const activeProducts = allProducts.filter(p => p.status === "active" && p.slug);
+      const activeProducts = allProducts.filter(p => isPublicContent(p) && p.status === "active" && p.slug);
       const BASE = "https://ammanpharma.com";
       const today = new Date().toISOString().split("T")[0];
 
@@ -217,7 +220,7 @@ export async function registerRoutes(
         `  <url>\n    <loc>${BASE}/ar/%D9%85%D9%86%D8%AA%D8%AC/${p.slug}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
       ]).flat();
 
-      const newsUrls = allNews.filter(n => n.slugEn).map(n => [
+      const newsUrls = allNews.filter(n => isPublicContent(n) && n.slugEn).map(n => [
         `  <url>\n    <loc>${BASE}/en/news/${n.slugEn}</loc>\n    <lastmod>${n.publishedAt ? new Date(n.publishedAt).toISOString().split("T")[0] : today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
         n.slugAr ? `  <url>\n    <loc>${BASE}/ar/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/${n.slugAr}</loc>\n    <lastmod>${n.publishedAt ? new Date(n.publishedAt).toISOString().split("T")[0] : today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>` : null,
       ]).flat().filter(Boolean);
@@ -239,20 +242,20 @@ export async function registerRoutes(
 
   app.get("/api/markets", async (_req, res) => {
     const allMarkets = await storage.getActiveMarkets();
-    res.json(allMarkets);
+    res.json(allMarkets.filter(isPublicContent));
   });
 
   app.get("/api/page-images", async (_req, res) => {
     const rows = await storage.getPageImages();
     const map: Record<string, string | null> = {};
-    rows.forEach((r) => { map[r.pageKey] = r.imagePath; });
+    rows.filter(isPublicContent).forEach((r) => { map[r.pageKey] = r.imagePath; });
     res.json(map);
   });
 
   app.get("/api/news", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const news = await storage.getNews();
-    res.json(news.map(publicNewsArticle));
+    res.json(news.filter(isPublicContent).map(publicNewsArticle));
   });
 
   app.get("/api/news/:idOrSlug", async (req, res) => {
@@ -264,7 +267,7 @@ export async function registerRoutes(
       const [article] = await db.select().from(newsArticles).where(
         or(eq(newsArticles.id, param), eq(newsArticles.slugEn, param), eq(newsArticles.slugAr, param))
       );
-      if (!article) return res.status(404).json({ message: "Article not found" });
+      if (!article || isHiddenPublicContent(article)) return res.status(404).json({ message: "Article not found" });
       res.json(publicNewsArticle(article));
     } catch {
       res.status(500).json({ message: "Failed to fetch article" });
@@ -274,7 +277,7 @@ export async function registerRoutes(
 
   app.get("/api/leaders", async (_req, res) => {
     const leaders = await storage.getLeaders();
-    res.json(leaders);
+    res.json(leaders.filter(isPublicContent));
   });
 
   app.post("/api/contact", async (req, res) => {
@@ -337,9 +340,9 @@ export async function registerRoutes(
   app.use("/uploads/products", express.static(path.join(process.cwd(), "public", "uploads", "products")));
   app.get("/uploads/news/stored/:id", async (req, res) => {
     try {
-      const [article] = await db.select({ image: newsArticles.image })
+      const [article] = await db.select()
         .from(newsArticles).where(eq(newsArticles.id, String(req.params.id)));
-      if (!article || !isStoredNewsImage(article.image)) return res.sendStatus(404);
+      if (!article || isHiddenPublicContent(article) || !isStoredNewsImage(article.image)) return res.sendStatus(404);
       res.setHeader("Content-Type", "image/webp");
       res.setHeader("Cache-Control", "public, max-age=60");
       return res.send(storedNewsImageBytes(article.image));
@@ -567,7 +570,7 @@ export async function registerRoutes(
   app.get("/api/certifications", async (_req, res) => {
     try {
       const certs = await storage.getActiveCertifications();
-      res.json(certs);
+      res.json(certs.filter(isPublicContent));
     } catch {
       res.status(500).json({ message: "Failed to load certifications" });
     }
@@ -607,15 +610,15 @@ export async function registerRoutes(
       xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}${page}"/>\n    <xhtml:link rel="alternate" hreflang="ar" href="${baseUrl}${page}"/>\n    <changefreq>weekly</changefreq>\n    <priority>${page === "/" ? "1.0" : "0.8"}</priority>\n  </url>\n`;
     }
 
-    for (const product of activeProducts) {
+    for (const product of activeProducts.filter(isPublicContent)) {
       xml += `  <url>\n    <loc>${baseUrl}/products/${product.id}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
     }
 
-    for (const category of allCategories) {
+    for (const category of allCategories.filter(isPublicContent)) {
       xml += `  <url>\n    <loc>${baseUrl}/products?category=${category.slug}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
     }
 
-    for (const a of allNews) {
+    for (const a of allNews.filter(isPublicContent)) {
       const slugEn = a.slugEn || a.id;
       const slugAr = a.slugAr || a.id;
       const date = a.publishedAt ? new Date(a.publishedAt).toISOString().split("T")[0] : "";
@@ -643,12 +646,12 @@ export async function registerRoutes(
 
     const allCategories = await db.select().from(categories);
     const activeProducts = await db.select().from(products).where(eq(products.status, "active"));
-    const topProducts = activeProducts.slice(0, 20);
+    const topProducts = activeProducts.filter(isPublicContent).slice(0, 20);
 
     let content = `# Amman Pharmaceutical Industries (API)\n\n`;
     content += `Amman Pharmaceutical Industries (API) is a leading pharmaceutical manufacturing company based in Amman, Jordan. API specializes in the development, manufacturing, and marketing of high-quality pharmaceutical products including generics, branded generics, and contract manufacturing services.\n\n`;
     content += `## Product Categories\n\n`;
-    for (const cat of allCategories) {
+    for (const cat of allCategories.filter(isPublicContent)) {
       content += `- ${cat.nameEn}\n`;
     }
     content += `\n## Top Products\n\n`;
@@ -681,12 +684,12 @@ export async function registerRoutes(
     content += `## Markets\n\n`;
     content += `API serves markets across the Middle East, North Africa, and beyond, delivering pharmaceutical products to patients who need them.\n\n`;
     content += `## Product Categories\n\n`;
-    for (const cat of allCategories) {
+    for (const cat of allCategories.filter(isPublicContent)) {
       const desc = cat.seoDescription || generateCategoryMetaDescription(cat.nameEn);
       content += `### ${cat.nameEn}\n${desc}\n\n`;
     }
     content += `## All Active Products\n\n`;
-    for (const product of activeProducts) {
+    for (const product of activeProducts.filter(isPublicContent)) {
       content += `### ${product.nameEn}\n`;
       const desc = product.seoDescription || generateProductMetaDescription(product.nameEn, product.category, product.descriptionEn);
       content += `${desc}\n`;

@@ -4,6 +4,7 @@ import { buildKnowledgeBase, getSystemPrompt } from "./chatbot-knowledge";
 import { db } from "./db";
 import { conversations, messages } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
+import { isHiddenPublicContent, isPublicContent } from "@shared/public-content";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
@@ -37,6 +38,12 @@ export function registerChatbotRoutes(app: Express): void {
         return res.status(400).json({ error: "Message is required" });
       }
 
+      const unavailable = lang === "ar" ? "هذه المعلومات غير متاحة على الموقع. يرجى التواصل مع الشركة للمساعدة." : "This information is not available on the website. Please contact the company for assistance.";
+      if (isHiddenPublicContent(message) || isHiddenPublicContent(productContext)) {
+        res.setHeader("Content-Type", "text/event-stream");
+        res.setHeader("Cache-Control", "no-store");
+        return res.end(`data: ${JSON.stringify({ content: unavailable })}\n\ndata: {"done":true}\n\n`);
+      }
       const knowledgeBase = await getKnowledgeBase();
       const isAr = (lang || "en") === "ar";
       let systemInstruction: string;
@@ -137,7 +144,8 @@ Instructions:
         systemInstruction = `${systemPrompt}\n\n--- KNOWLEDGE BASE ---\n${knowledgeBase}`;
       }
 
-      const chatHistory = (history || []).map(m => ({
+      systemInstruction += "\nDo not discuss Clasgen, كلاسجين, or Huons (هيونز). Their information is not publicly available. Offer company contact assistance instead, without repeating their names.";
+      const chatHistory = (history || []).filter(isPublicContent).map(m => ({
         role: m.role === "user" ? "user" as const : "model" as const,
         parts: [{ text: m.content }],
       }));
@@ -166,9 +174,12 @@ Instructions:
         const text = chunk.text || "";
         if (text) {
           fullResponse += text;
-          res.write(`data: ${JSON.stringify({ content: text })}\n\n`);
         }
       }
+      // Check the complete response before exposing text, including names split
+      // across model chunks.
+      if (isHiddenPublicContent(fullResponse)) fullResponse = unavailable;
+      res.write(`data: ${JSON.stringify({ content: fullResponse })}\n\n`);
 
       try {
         const [conv] = await db.insert(conversations).values({ title: message.slice(0, 100) }).returning();
@@ -196,7 +207,7 @@ Instructions:
   app.post("/api/search/smart", async (req: Request, res: Response) => {
     try {
       const { query, lang } = req.body as { query: string; lang?: string };
-      if (!query || typeof query !== "string" || query.trim().length < 2) {
+      if (!query || typeof query !== "string" || query.trim().length < 2 || isHiddenPublicContent(query)) {
         return res.json({ translatedQuery: "", keywords: [], categories: [], matchedProductNames: [] });
       }
 
@@ -211,7 +222,7 @@ Instructions:
         descriptionAr: productsTable.descriptionAr,
       }).from(productsTable);
 
-      const productList = allProducts.map(p => `${p.nameEn} | ${p.nameAr} | ${p.category}`).join("\n");
+      const productList = allProducts.filter(isPublicContent).map(p => `${p.nameEn} | ${p.nameAr} | ${p.category}`).join("\n");
 
       const prompt = `You are a pharmaceutical product search assistant for Amman Pharmaceutical Industries.
 
@@ -245,6 +256,7 @@ Example: {"translatedQuery":"eye drops","keywords":["eye","drops","ophthalmic"],
 
       try {
         const parsed = JSON.parse(jsonMatch);
+        if (isHiddenPublicContent(parsed)) return res.json({ translatedQuery: "", keywords: [], categories: [], matchedProductNames: [] });
         return res.json({
           translatedQuery: parsed.translatedQuery || "",
           keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
