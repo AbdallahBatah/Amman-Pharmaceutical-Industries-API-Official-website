@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, MoveHorizontal } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
-import DotField, { type DotFieldHandle } from "@/components/liquid/DotField";
+import { DROP_RIPPLE } from "@/components/liquid/DotField";
 import ProductStudio from "@/components/studio/ProductStudio";
 import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 
@@ -16,7 +16,7 @@ import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
  *   No logo stays on the page: the header logo is the only one.
  * - ProductStudio: a turntable of real products per category (eye, nose, hair, lashes). The front
  *   product is applied to a drawn illustration that shows the problem and then the result; each
- *   application ripples the dot field behind, like a tear film.
+ *   application ripples the page-wide drop field behind it.
  */
 export default function HomeHero({ backgroundImage }: { backgroundImage?: string | null }) {
   const { t, lang } = useI18n();
@@ -28,7 +28,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
   const [coarse, setCoarse] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const dotsRef = useRef<DotFieldHandle>(null);
+  const ripple = (x: number, y: number, s = 1) => window.dispatchEvent(new CustomEvent(DROP_RIPPLE, { detail: { x, y, s } }));
   const hintRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
   }, [reduce]);
 
   // ripple the dot field wherever the visitor clicks in the hero
-  const onHeroClick = (e: React.MouseEvent) => dotsRef.current?.ripple(e.clientX, e.clientY, 0.8);
+  const onHeroClick = (e: React.MouseEvent) => ripple(e.clientX, e.clientY, 0.8);
 
   // fade the scroll hint once the visitor scrolls
   useEffect(() => {
@@ -50,9 +50,8 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
     reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: phase >= 3 ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] } };
 
   return (
-    <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden liquid-bg" data-testid="hero-section-home">
+    <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden" data-testid="hero-section-home">
       {intro === "playing" && <LogoIntro onDone={() => setIntro("done")} />}
-      <DotField ref={dotsRef} className="absolute inset-0" />
       {backgroundImage && (
         <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: `url(${backgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }} />
       )}
@@ -103,7 +102,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
           onClick={(e) => e.stopPropagation()}
         >
           {phase >= 3 || reduce ? (
-            <ProductStudio variant="hero" onSplash={(x, y) => dotsRef.current?.ripple(x, y, 1)} />
+            <ProductStudio variant="hero" onSplash={(x, y) => ripple(x, y, 1)} />
           ) : (
             <div className="aspect-[1/1.15] w-full" />
           )}

@@ -9,13 +9,17 @@ export interface DotFieldHandle {
 
 interface Ripple { x: number; y: number; t0: number; s: number }
 
-const RED = "#C21F45";
-const LINE = "rgba(139, 26, 58, 0.22)";
+const RED = "rgba(194, 31, 69, 0.55)";
+const LINE = "rgba(139, 26, 58, 0.11)";
+
+/** fire a ripple on the page-wide drop field from anywhere: window.dispatchEvent(new CustomEvent(DROP_RIPPLE, { detail: { x, y, s } })) */
+export const DROP_RIPPLE = "api:drop-ripple";
 
 /**
- * Background field of small outlined logo drops. A drop fills with red from the bottom up when the
- * cursor comes near or a ripple passes over it, then slowly empties again. Canvas 2D with
- * pre-rendered sprites; pauses when idle or off-screen.
+ * Page-wide background of small, faint outlined logo drops in a regular grid (rendered once in Layout,
+ * fixed behind the content, visible in the page's empty spaces). A drop fills with soft red from the
+ * bottom up when the cursor comes near or a ripple passes over it, then slowly empties again.
+ * Canvas 2D with pre-rendered sprites; pauses when idle.
  */
 const DotField = forwardRef<DotFieldHandle, { className?: string }>(function DotField({ className = "" }, ref) {
   const reduce = useReducedMotion();
@@ -64,15 +68,14 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
       W = r.width; H = r.height;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       const small = W < 640;
-      gap = small ? 28 : 36; dh = small ? 11 : 14; dw = dh * (48 / 74);
+      gap = small ? 34 : 42; dh = small ? 11 : 13; dw = dh * (48 / 74);
       outline = sprite("line"); solid = sprite("fill");
       const cols = Math.max(1, Math.floor(W / gap)), rows = Math.max(1, Math.floor(H / gap));
       const ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2;
       xs = new Float32Array(cols * rows); ys = new Float32Array(cols * rows); fill = new Float32Array(cols * rows);
       let i = 0;
       for (let rr = 0; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) {
-        const shift = rr % 2 ? gap / 2 : 0;
-        xs[i] = ox + cc * gap + (cc === cols - 1 && shift ? -gap / 2 : shift);
+        xs[i] = ox + cc * gap;
         ys[i] = oy + rr * gap; i++;
       }
       draw(performance.now());
@@ -142,6 +145,16 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
     };
     const onLeave = () => { mouse.active = false; kick.current(); };
 
+    const onRipple = (e: Event) => {
+      const d = (e as CustomEvent<{ x: number; y: number; s?: number }>).detail;
+      if (!d || reduce) return;
+      const r = canvas.getBoundingClientRect();
+      ripples.current.push({ x: d.x - r.left, y: d.y - r.top, t0: performance.now(), s: d.s ?? 1 });
+      if (ripples.current.length > 8) ripples.current.shift();
+      kick.current();
+    };
+    window.addEventListener(DROP_RIPPLE, onRipple);
+
     layout();
     const ro = new ResizeObserver(layout);
     ro.observe(canvas);
@@ -155,6 +168,7 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
       cancelAnimationFrame(frame);
       ro.disconnect(); io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener(DROP_RIPPLE, onRipple);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [reduce]);

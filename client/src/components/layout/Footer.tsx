@@ -22,7 +22,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative overflow-hidden bg-wine text-white" data-testid="footer">
+    <footer className="relative z-[1] overflow-hidden bg-wine text-white" data-testid="footer">
       <WaveDivider flip color="hsl(var(--background))" height={60} />
       {/* watermark mark */}
       <BrandLogo markOnly tone="light" className="pointer-events-none absolute -bottom-16 end-[-4rem] h-80 w-auto opacity-[0.04]" title="" />
