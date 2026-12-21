@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { localePath } from "@/lib/routes";
 import PageHero from "@/components/ui/PageHero";
+import ProductStudio from "@/components/studio/ProductStudio";
 import SEOHead from "@/components/SEOHead";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -467,6 +468,20 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
         jsonLd={productJsonLd}
       />
       <PageHero title={pageTitle} subtitle={pageSubtitle} pageKey="products" />
+
+      {/* interactive product studio: turn the products, see what each one does */}
+      {!isShopMode && (
+        <section className="relative py-14 sm:py-20" data-testid="section-product-studio">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mx-auto mb-8 max-w-2xl text-center">
+              <p className="eyebrow mb-3">{isAr ? "ستوديو المنتجات" : "Product studio"}</p>
+              <h2 className="text-3xl font-semibold text-wine sm:text-4xl">{isAr ? "شوف كيف يعمل كل منتج" : "See what each product does"}</h2>
+              <p className="mt-3 text-muted-foreground">{isAr ? "اختر الفئة، لِفّ المنتجات، وشاهد تأثير كل منتج على العين أو الأنف أو الشعر أو الرموش." : "Pick a category, turn the products, and watch each one work on the eye, nose, hair or lashes."}</p>
+            </div>
+            <ProductStudio variant="page" />
+          </div>
+        </section>
+      )}
 
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">

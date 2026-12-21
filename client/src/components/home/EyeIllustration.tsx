@@ -23,8 +23,14 @@ function lidPoint(t: number) {
   return { x, y, nx: dy / len, ny: -dx / len };
 }
 
-/** A fine-line eye illustration whose iris follows the cursor. */
-const EyeIllustration = forwardRef<EyeHandle, { className?: string }>(function EyeIllustration({ className = "" }, ref) {
+export type EyeCondition = "dry" | "red" | "allergy" | null;
+
+/**
+ * A fine-line eye illustration whose iris follows the cursor.
+ * `condition` draws a problem (dry & tired, red, allergic); `healed` fades it into a clear, glossy eye.
+ */
+const EyeIllustration = forwardRef<EyeHandle, { className?: string; condition?: EyeCondition; healed?: boolean }>(function EyeIllustration({ className = "", condition = null, healed = false }, ref) {
+  const sick = !!condition && !healed;
   const reduce = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
   const lx = useMotionValue(0), ly = useMotionValue(0);
@@ -56,10 +62,19 @@ const EyeIllustration = forwardRef<EyeHandle, { className?: string }>(function E
     [],
   );
 
+  const rest = useRef(1);
   const blink = () => {
     if (reduce) return;
-    animate(lid, [1, 0.06, 1], { duration: 0.32, times: [0, 0.45, 1], ease: "easeInOut" });
+    const r = rest.current;
+    animate(lid, [r, 0.06, r], { duration: 0.32, times: [0, 0.45, 1], ease: "easeInOut" });
   };
+  // a dry, tired eye rests half-closed; it opens fully once healed
+  useEffect(() => {
+    rest.current = sick && condition === "dry" ? 0.74 : 1;
+    if (reduce) { lid.set(rest.current); return; }
+    animate(lid, rest.current, { duration: 0.9, ease: "easeInOut" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sick, condition, reduce]);
 
   // follow the cursor; wander gently on touch devices
   useEffect(() => {
@@ -117,17 +132,28 @@ const EyeIllustration = forwardRef<EyeHandle, { className?: string }>(function E
       <motion.g style={{ scaleY: lid, transformOrigin: `${CX}px ${CY}px` }}>
         {/* sclera + iris, clipped to the eye opening */}
         <g clipPath="url(#eye-clip)">
-          <path d={EYE} fill="#fff" />
+          <path d={EYE} fill={sick ? (condition === "dry" ? "#f3eee6" : "#fdeff1") : "#fff"} style={{ transition: "fill 1.2s ease" }} />
+          {/* redness: vessels from both corners */}
+          <g fill="none" stroke="hsl(355 68% 56%)" strokeWidth="1.1" strokeLinecap="round" style={{ opacity: sick && (condition === "red" || condition === "allergy") ? 0.9 : 0, transition: "opacity 1.3s ease" }}>
+            <path d="M34 120 C 54 114 70 118 92 110 M60 115 C 66 106 74 104 84 100 M38 128 C 58 134 76 128 98 136 M70 131 C 76 138 84 140 92 146 M48 112 C 60 104 72 104 82 94" />
+            <path d="M366 120 C 346 114 330 118 308 110 M340 115 C 334 106 326 104 316 100 M362 128 C 342 134 324 128 302 136 M330 131 C 324 138 316 140 308 146 M352 112 C 340 104 328 104 318 94" />
+          </g>
+          {/* dryness: fine dry lines */}
+          <g fill="none" stroke="hsl(30 14% 62%)" strokeWidth="1" strokeLinecap="round" style={{ opacity: sick && condition === "dry" ? 0.9 : 0, transition: "opacity 1.2s ease" }}>
+            <path d="M74 108 l7 4 l-4 5 l7 4 M300 110 l-7 4 l4 5 l-7 4 M96 146 l6 -3 l3 5 l6 -2 M296 146 l-6 -3 l-3 5 l-6 -2" />
+          </g>
           <motion.g style={{ x, y }}>
             <g transform={`translate(${CX} ${CY})`}>
               <circle r="62" fill="hsl(var(--aqua-soft))" />
-              <path d={fibers} stroke="hsl(var(--aqua))" strokeWidth="1" strokeLinecap="round" opacity=".55" />
+              <path d={fibers} stroke="hsl(var(--aqua))" strokeWidth="1" strokeLinecap="round" style={{ opacity: sick && condition === "dry" ? 0.22 : 0.55, transition: "opacity 1.2s ease" }} />
               <circle r="62" fill="none" stroke="hsl(var(--brand))" strokeWidth="1.6" />
               <circle r="44" fill="none" stroke="hsl(var(--aqua))" strokeWidth=".8" strokeDasharray="2 4" opacity=".7" />
               <motion.circle r="23" fill="hsl(343 30% 18%)" style={{ scale: pupilScale }} />
               <circle cx="-15" cy="-16" r="7" fill="#fff" />
               <circle cx="12" cy="10" r="2.6" fill="#fff" opacity=".9" />
               <g ref={rippleGroup} />
+              {/* healthy tear film: a glossy arc across the iris */}
+              <path d="M-40 -34 C -20 -50 20 -50 40 -34" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" style={{ opacity: healed && condition ? 0.95 : 0, transition: "opacity 1s ease .3s" }} />
             </g>
           </motion.g>
           {/* soft lid shadow */}
@@ -137,6 +163,15 @@ const EyeIllustration = forwardRef<EyeHandle, { className?: string }>(function E
         <path d={EYE} fill="none" stroke="hsl(var(--brand))" strokeWidth="2" strokeLinejoin="round" />
         <path d={lashes} stroke="hsl(var(--brand))" strokeWidth="1.8" strokeLinecap="round" fill="none" />
       </motion.g>
+      {/* allergy: puffy lower lid and itch marks */}
+      <g fill="none" strokeLinecap="round" style={{ opacity: sick && condition === "allergy" ? 1 : 0, transition: "opacity 1.2s ease" }}>
+        <path d="M60 178 C 140 226, 260 226, 340 178" stroke="hsl(355 60% 70%)" strokeWidth="2" />
+        <path d="M6 70 l7 -7 l7 7 l7 -7 M374 70 l7 -7 l7 7 l7 -7 M14 176 l6 -6 l6 6 l6 -6 M366 176 l6 -6 l6 6 l6 -6" stroke="hsl(355 68% 56%)" strokeWidth="1.6" />
+      </g>
+      {/* sparkles once healed */}
+      <g fill="none" stroke="hsl(var(--aqua))" strokeWidth="1.6" strokeLinecap="round" style={{ opacity: healed && condition ? 1 : 0, transition: "opacity .8s ease .5s" }}>
+        <path d="M352 40 v14 M345 47 h14 M48 46 v10 M43 51 h10 M372 150 v8 M368 154 h8" />
+      </g>
       <path d="M70 84 C 140 12, 262 12, 332 84" fill="none" stroke="hsl(var(--brand))" strokeWidth="1.2" strokeLinecap="round" opacity=".35" />
       <path d="M120 200 C 170 222, 232 222, 282 200" fill="none" stroke="hsl(var(--brand))" strokeWidth="1" strokeLinecap="round" opacity=".25" />
     </svg>

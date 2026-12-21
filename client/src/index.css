@@ -455,10 +455,12 @@ html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
 .animate-drip { animation: drip 2.4s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .animate-float { animation: float-y 6s ease-in-out infinite; }
+@keyframes flow-dash { to { stroke-dashoffset: -32; } }
+.animate-flow { animation: flow-dash 1.1s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-wave, .animate-wave-slow, .animate-marquee, .animate-drip, .animate-float { animation: none !important; }
+  .animate-wave, .animate-wave-slow, .animate-marquee, .animate-drip, .animate-float, .animate-flow { animation: none !important; }
   .liquid-hover::before { transition: none; }
 }
 
