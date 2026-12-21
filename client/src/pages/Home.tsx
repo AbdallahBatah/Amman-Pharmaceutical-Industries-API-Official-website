@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import WorldMap from "@/components/WorldMap";
 import HomeHero from "@/components/home/HomeHero";
+import ScrollLogoIntro from "@/components/home/ScrollLogoIntro";
 import LiquidStat from "@/components/liquid/LiquidStat";
 import LiquidDrop from "@/components/liquid/LiquidDrop";
 import DropReveal from "@/components/liquid/DropReveal";
@@ -53,6 +54,7 @@ export default function Home() {
     <div>
       <SEOHead description="Amman Pharmaceutical Industries (API) — Leading MENA pharmaceutical manufacturer since 1989. Ophthalmic, dermatological, respiratory, and personal care products." />
 
+      <ScrollLogoIntro />
       <HomeHero backgroundImage={pageImages?.["home"] ?? null} />
 
       {/* ── Liquid stats ── */}

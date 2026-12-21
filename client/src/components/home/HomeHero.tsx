@@ -7,13 +7,11 @@ import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
 import { DROP_RIPPLE } from "@/components/liquid/BackgroundIcons";
 import ProductStudio from "@/components/studio/ProductStudio";
-import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 
 /**
  * Home hero (eye-care theme, flat drawn style).
- * - On the first visit of a session, LogoIntro assembles the API logo full-screen, then flies it
- *   into the header while the logo drop flies into the chat button (a drop) in the corner.
- *   No logo stays on the page: the header logo is the only one.
+ * - On the first visit of a session, ScrollLogoIntro (rendered above this hero in Home) assembles the
+ *   logo letter by letter as the visitor scrolls, then flies it into the header.
  * - ProductStudio: a turntable of real products per category (eye, nose, hair, lashes). The front
  *   product is applied to a drawn illustration that shows the problem and then the result; each
  *   application ripples the page-wide drop field behind it.
@@ -23,8 +21,6 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
   const ar = lang === "ar";
   const reduce = useReducedMotion();
   const ArrowIcon = ar ? ArrowLeft : ArrowRight;
-  const [intro, setIntro] = useState<"pending" | "playing" | "done">("pending");
-  const phase = intro === "done" ? 3 : 0;
   const [coarse, setCoarse] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -33,8 +29,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
 
   useEffect(() => {
     setCoarse(window.matchMedia("(pointer: coarse)").matches);
-    setIntro(shouldPlayIntro(reduce) ? "playing" : "done");
-  }, [reduce]);
+  }, []);
 
   // ripple the dot field wherever the visitor clicks in the hero
   const onHeroClick = (e: React.MouseEvent) => ripple(e.clientX, e.clientY, 0.8);
@@ -47,11 +42,10 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
   }, []);
 
   const reveal = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: phase >= 3 ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] } };
+    reduce ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.3 }, transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] } };
 
   return (
     <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden" data-testid="hero-section-home">
-      {intro === "playing" && <LogoIntro onDone={() => setIntro("done")} />}
       {backgroundImage && (
         <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: `url(${backgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }} />
       )}
@@ -101,11 +95,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
           transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
           onClick={(e) => e.stopPropagation()}
         >
-          {phase >= 3 || reduce ? (
-            <ProductStudio variant="hero" onSplash={(x, y) => ripple(x, y, 1)} />
-          ) : (
-            <div className="aspect-[1/1.15] w-full" />
-          )}
+          <ProductStudio variant="hero" onSplash={(x, y) => ripple(x, y, 1)} />
           <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <MoveHorizontal className="h-3.5 w-3.5" />
             {coarse ? (ar ? "اسحب لتلفّ المنتجات، واضغط على أي منتج لتشوف تأثيره" : "Swipe to turn the products, tap one to see what it does") : ar ? "اسحب أو استخدم الأسهم لتلفّ المنتجات، واختر أي منتج لتشوف تأثيره" : "Drag or use the arrows to turn the products, pick one to see what it does"}
