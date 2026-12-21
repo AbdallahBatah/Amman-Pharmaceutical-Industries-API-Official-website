@@ -164,6 +164,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   const go = (delta: number) => { lastUser.current = performance.now(); settle(Math.round(rot.get()) + delta); };
   const pick = (i: number) => {
     lastUser.current = performance.now();
+    if (i === active) { apply(i); return; }
     const cur = rot.get();
     const d = norm(i - cur);
     settle(Math.round(cur + d));
@@ -178,21 +179,22 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   // apply the first product whenever the category changes
   useEffect(() => { apply(0); return clearTimers; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [catKey]);
 
-  // gentle autoplay: next product, then the next category
+  // slider autoplay: the ring turns on its own (next product, then the next category);
+  // any drag, click or arrow pauses it for a few seconds
   useEffect(() => {
     if (!autoplay || reduce) return;
     let visible = true;
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.3 });
     if (rootRef.current) io.observe(rootRef.current);
     const id = setInterval(() => {
-      if (!visible || document.hidden || performance.now() - lastUser.current < 10000 || drag.current) return;
+      if (!visible || document.hidden || performance.now() - lastUser.current < 5000 || drag.current) return;
       if (wrap || active < n - 1) settle(Math.round(rot.get()) + 1);
       else {
         const i = STUDIO.findIndex((c) => c.key === catKey);
         const next = STUDIO[(i + 1) % STUDIO.length].key;
         clearTimers(); setFx([]); setPhase("before"); rot.set(0); setActive(0); setCatKey(next);
       }
-    }, 6200);
+    }, 4000);
     return () => { clearInterval(id); io.disconnect(); };
   }, [autoplay, reduce, wrap, active, n, catKey, rot, settle]);
 
@@ -304,6 +306,26 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
           {catKey === "lash" && <LashArt className="h-full w-full" condition={product.condition} healed={healed} />}
         </motion.div>
       </AnimatePresence>
+      {variant === "hero" && (
+        <AnimatePresence>
+          {healed && (
+            <motion.span
+              key={product.key}
+              className="glass pointer-events-none absolute left-1/2 top-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-wine shadow-sm"
+              style={{ x: "-50%" }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.4 }}
+              data-testid="studio-effect-label"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              {L(product.effect)}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      )}
+      <span className="sr-only" aria-live="polite">{healed ? `${ar ? product.nameAr : product.name}: ${L(product.effect)}` : ""}</span>
     </div>
   );
 
@@ -319,7 +341,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
               <span className="h-1.5 w-1.5 rounded-full bg-[hsl(355_68%_56%)]" />{L(states.before)}
             </span>
             <BrowseIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-aqua-soft text-[hsl(190_60%_28%)] ring-1 ring-aqua/40" : "bg-muted text-muted-foreground"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-muted text-muted-foreground"}`}>
               <span className="h-1.5 w-1.5 rounded-full bg-aqua" />{L(states.after)}
             </span>
             <button type="button" onClick={() => { lastUser.current = performance.now(); apply(active); }} className="ms-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-primary transition hover:bg-accent" data-testid="studio-replay">
@@ -372,7 +394,6 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
         <>
           {ring}
           {art}
-          <div className="mt-2">{caption}</div>
         </>
       )}
 
@@ -400,7 +421,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
           ) : (
             <motion.span
               key={f.id}
-              className="absolute left-0 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[hsl(190_58%_46%)] bg-aqua-soft"
+              className="absolute left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[hsl(var(--liquid))]"
               initial={{ x: f.x0, y: f.y0, opacity: 0, scale: 0.4 }}
               animate={{ x: f.x1, y: f.y1, opacity: [0, 1, 0.9, 0], scale: [0.4, 1, 1.3, 0.6] }}
               transition={{ duration: f.d, delay: f.delay, ease: "easeOut" }}

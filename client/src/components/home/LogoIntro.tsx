@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { LOGO_VIEWBOX, PATH_A, PATH_P, PATH_I, PATH_IPLAIN, PATH_DROP, PATH_WORD_EN, PATH_WORD_AR } from "@/components/brand/logoPaths";
-import LiquidDrop from "@/components/liquid/LiquidDrop";
+import { LOGO_VIEWBOX, PATH_A, PATH_P, PATH_I, PATH_IPLAIN, PATH_WORD_EN, PATH_WORD_AR } from "@/components/brand/logoPaths";
+import LiquidDrop, { DropDots } from "@/components/liquid/LiquidDrop";
 
 const SESSION_KEY = "api-logo-intro";
 const spring = { type: "spring", stiffness: 110, damping: 14, mass: 0.9 } as const;
@@ -121,16 +121,14 @@ export default function LogoIntro({ onDone }: { onDone: () => void }) {
               </motion.g>
             </g>
             {phase >= 1 && (
-              <motion.path
-                d={PATH_DROP}
-                fill="hsl(var(--aqua-soft))"
-                stroke="hsl(var(--brand))"
-                strokeWidth="2"
+              <motion.g
                 style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
                 initial={{ y: -220, scaleY: 1.2, scaleX: 0.92 }}
                 animate={phase === 1 ? { y: [-220, 0, 0], scaleY: [1.2, 0.84, 1], scaleX: [0.92, 1.12, 1] } : { opacity: 0 }}
                 transition={phase === 1 ? { duration: 0.55, times: [0, 0.75, 1], ease: "easeIn" } : { duration: 0.35 }}
-              />
+              >
+                <DropDots />
+              </motion.g>
             )}
             {phase >= 2 && (
               <motion.ellipse cx="272" cy="8" rx="34" ry="8" fill="none" stroke="hsl(var(--aqua))" strokeWidth="1.6"

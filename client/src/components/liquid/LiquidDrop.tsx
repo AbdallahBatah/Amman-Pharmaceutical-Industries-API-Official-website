@@ -1,24 +1,46 @@
+import { useId } from "react";
 import { PATH_DROP } from "@/components/brand/logoPaths";
 
-/** The drop from the API logo, drawn as a clear liquid drop (fine outline, light tint, highlight). */
+/** The drop from the API logo, drawn as a pixel-like grid of red dots. viewBox is cropped to the drop. */
 export const DROP_VIEWBOX = "246 -2 53 78";
+
+// dot grid inside the drop's bounding box (logo coordinates); dots grow toward the bottom like a halftone
+const DOTS: { x: number; y: number; r: number }[] = [];
+for (let y = 2; y <= 74; y += 4.6) {
+  const row = Math.round((y - 2) / 4.6);
+  for (let x = 249 + (row % 2) * 2.3; x <= 297; x += 4.6) {
+    DOTS.push({ x, y, r: 1 + (y / 74) * 1.15 });
+  }
+}
+
+const DOT_COLOR = "hsl(var(--liquid))";
+
+/** Dots clipped to the drop shape. Use inside any <svg> that shares the logo coordinate space. */
+export function DropDots({ color = DOT_COLOR }: { color?: string }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <g>
+      <defs>
+        <clipPath id={`dd-${id}`}><path d={PATH_DROP} /></clipPath>
+      </defs>
+      <g clipPath={`url(#dd-${id})`} fill={color}>
+        {DOTS.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={d.r} />)}
+      </g>
+    </g>
+  );
+}
 
 interface LiquidDropProps {
   className?: string;
-  /** "clear" = drawn eye-drop (default) · "light" = white line drawing for dark backgrounds */
-  variant?: "clear" | "light";
+  /** "red" = brand red dots (default) · "light" = white dots for dark backgrounds */
+  variant?: "red" | "light";
   style?: React.CSSProperties;
 }
 
-export default function LiquidDrop({ className, variant = "clear", style }: LiquidDropProps) {
-  const light = variant === "light";
-  const line = light ? "#fff" : "hsl(var(--brand))";
+export default function LiquidDrop({ className, variant = "red", style }: LiquidDropProps) {
   return (
-    <svg viewBox={DROP_VIEWBOX} className={className} style={style} aria-hidden="true" overflow="visible">
-      <path d={PATH_DROP} fill={light ? "rgba(255,255,255,.08)" : "hsl(var(--aqua-soft))"} stroke={line} strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      {/* inner liquid line + highlight, drawn by hand */}
-      <path d="M257 52 q4 9 16 9" fill="none" stroke={light ? "#fff" : "hsl(var(--aqua))"} strokeWidth={1.4} strokeLinecap="round" opacity={0.8} vectorEffect="non-scaling-stroke" />
-      <path d="M263 31 q-5 7 -5 14" fill="none" stroke={line} strokeWidth={1.4} strokeLinecap="round" opacity={0.55} vectorEffect="non-scaling-stroke" />
+    <svg viewBox={DROP_VIEWBOX} className={className} style={style} aria-hidden="true">
+      <DropDots color={variant === "light" ? "#fff" : DOT_COLOR} />
     </svg>
   );
 }

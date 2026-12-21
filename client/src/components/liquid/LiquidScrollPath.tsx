@@ -143,7 +143,7 @@ export default function LiquidScrollPath() {
       for (let r = 0; r < 2; r++) {
         const el = document.createElement("span");
         const size = window.innerWidth < 768 ? 70 : 120;
-        el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 4}px;width:${size}px;height:${size / 2}px;border-radius:50%;border:1.5px solid hsl(190 58% 46% / .55);animation:ripple-out 1.3s ${r * 0.22}s cubic-bezier(.2,.7,.3,1) forwards;opacity:0;pointer-events:none;`;
+        el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 4}px;width:${size}px;height:${size / 2}px;border-radius:50%;border:1.5px solid hsl(348 72% 44% / .5);animation:ripple-out 1.3s ${r * 0.22}s cubic-bezier(.2,.7,.3,1) forwards;opacity:0;pointer-events:none;`;
         layer.appendChild(el);
         setTimeout(() => el.remove(), 1800);
       }
@@ -173,7 +173,7 @@ export default function LiquidScrollPath() {
       const angle = (Math.atan2(b.x - a.x, b.y - a.y) * -180) / Math.PI;
       const hide = pos.hidden && handoff.current;
       drop.style.opacity = hide ? "0" : "1";
-      drop.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${angle * 0.8}deg) scale(${1 / Math.sqrt(stretch)}, ${stretch})`;
+      drop.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${Math.max(-22, Math.min(22, angle * 0.6))}deg) scale(${1 / Math.sqrt(stretch)}, ${stretch})`;
       trailRef.current?.setAttribute("stroke-dasharray", `${pos.hidden ? 0 : pos.len} ${total.current + 10}`);
 
       // ripples when passing a section boundary

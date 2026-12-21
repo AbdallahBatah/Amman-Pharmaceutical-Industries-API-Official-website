@@ -78,8 +78,8 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
           }
         }
         const g = Math.min(1, glow);
-        // calm dots are faint maroon; disturbed dots turn clear-aqua and grow slightly
-        ctx.fillStyle = g > 0.05 ? `hsla(190, 58%, 44%, ${0.22 + g * 0.6})` : "hsla(343, 45%, 40%, 0.22)";
+        // calm dots are faint maroon; disturbed dots turn brand red and grow slightly
+        ctx.fillStyle = g > 0.05 ? `hsla(348, 72%, 46%, ${0.25 + g * 0.6})` : "hsla(343, 45%, 40%, 0.22)";
         ctx.beginPath();
         ctx.arc(d.x + dx, d.y + dy, 1.25 + g * 1.4, 0, Math.PI * 2);
         ctx.fill();

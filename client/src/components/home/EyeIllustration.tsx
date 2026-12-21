@@ -113,7 +113,7 @@ const EyeIllustration = forwardRef<EyeHandle, { className?: string; condition?: 
         for (let i = 0; i < 3; i++) {
           const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
           c.setAttribute("cx", "0"); c.setAttribute("cy", "0"); c.setAttribute("r", "8");
-          c.setAttribute("fill", "none"); c.setAttribute("stroke", "hsl(190 58% 46%)"); c.setAttribute("stroke-width", "1.4");
+          c.setAttribute("fill", "none"); c.setAttribute("stroke", "hsl(348 72% 44%)"); c.setAttribute("stroke-width", "1.4");
           c.style.transformBox = "fill-box"; c.style.transformOrigin = "center";
           c.animate([{ transform: "scale(1)", opacity: 0.8 }, { transform: "scale(9)", opacity: 0 }], { duration: 1300, delay: i * 180, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
           g.appendChild(c);
@@ -144,10 +144,10 @@ const EyeIllustration = forwardRef<EyeHandle, { className?: string; condition?: 
           </g>
           <motion.g style={{ x, y }}>
             <g transform={`translate(${CX} ${CY})`}>
-              <circle r="62" fill="hsl(var(--aqua-soft))" />
-              <path d={fibers} stroke="hsl(var(--aqua))" strokeWidth="1" strokeLinecap="round" style={{ opacity: sick && condition === "dry" ? 0.22 : 0.55, transition: "opacity 1.2s ease" }} />
+              <circle r="62" fill="hsl(var(--blush))" />
+              <path d={fibers} stroke="hsl(var(--brand))" strokeWidth="1" strokeLinecap="round" style={{ opacity: sick && condition === "dry" ? 0.15 : 0.38, transition: "opacity 1.2s ease" }} />
               <circle r="62" fill="none" stroke="hsl(var(--brand))" strokeWidth="1.6" />
-              <circle r="44" fill="none" stroke="hsl(var(--aqua))" strokeWidth=".8" strokeDasharray="2 4" opacity=".7" />
+              <circle r="44" fill="none" stroke="hsl(var(--brand))" strokeWidth=".8" strokeDasharray="2 4" opacity=".4" />
               <motion.circle r="23" fill="hsl(343 30% 18%)" style={{ scale: pupilScale }} />
               <circle cx="-15" cy="-16" r="7" fill="#fff" />
               <circle cx="12" cy="10" r="2.6" fill="#fff" opacity=".9" />

@@ -48,9 +48,10 @@
   --wine: 343 72% 15%;
   --blush: 345 60% 96%;
   --brand: 343 69% 32%;
-  /* clear liquid (eye drops / sprays) — used only for liquid, never for UI chrome */
-  --aqua: 190 58% 46%;
-  --aqua-soft: 190 70% 95%;
+  /* liquid accent (drops, ripples, sprays) — brand red, drawn as dots; the "aqua" names are kept for compatibility */
+  --liquid: 348 72% 44%;
+  --aqua: 348 72% 44%;
+  --aqua-soft: 350 75% 95%;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
   --radius: .75rem;
