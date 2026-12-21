@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { LOGO_VIEWBOX, PATH_A, PATH_P, PATH_I, PATH_IPLAIN, PATH_WORD_EN, PATH_WORD_AR } from "@/components/brand/logoPaths";
@@ -30,7 +31,7 @@ function useLetter(p: MotionValue<number>, from: number, to: number, x0: number,
  * Scroll-driven opening for the home page (first visit of a session). A tall section with a sticky,
  * full-screen stage: as the visitor scrolls, the separate letters A · P · I drift in from where they are
  * scattered and lock together, the dotted drop falls into the "i", the company name slides in, and finally
- * the whole logo shrinks up into its place in the header. Scrolling back up plays it in reverse.
+ * the whole logo shrinks up into the header logo (which stays visible throughout) and melts into it. Scrolling back up plays it in reverse.
  * Then the hero and the rest of the site carry on underneath. Skip button jumps straight to the hero.
  */
 export default function ScrollLogoIntro() {
@@ -67,17 +68,10 @@ function Stage({ ar }: { ar: boolean }) {
     return () => { window.removeEventListener("resize", measure); clearTimeout(t); };
   }, [ar]);
 
-  // hide the header logo while the intro logo owns the stage; remember the visit once it's been seen
+  // remember the visit once the intro has been seen to the end
   useMotionValueEvent(p, "change", (v) => {
-    const html = document.documentElement;
-    if (v < 0.985) html.setAttribute("data-intro", "playing");
-    else html.removeAttribute("data-intro");
     if (v > 0.98) { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* ignore */ } }
   });
-  useEffect(() => {
-    document.documentElement.setAttribute("data-intro", "playing");
-    return () => document.documentElement.removeAttribute("data-intro");
-  }, []);
 
   // ── timeline (0 → 1 over the section's scroll) ──
   const A = useLetter(p, 0.02, 0.36, -300, 170, -38);
@@ -97,11 +91,30 @@ function Stage({ ar }: { ar: boolean }) {
   const lx = useTransform(flyE, (v) => dock.dx * v);
   const ly = useTransform(flyE, (v) => dock.dy * v);
   const ls = useTransform(flyE, (v) => 1 + (dock.s - 1) * v);
-  const hintOpacity = useTransform(p, [0, 0.06], [1, 0]);
+  // the header logo stays put the whole time: the big logo melts into it as it arrives
+  const logoOpacity = useTransform(p, [0.93, 0.99], [1, 0]);
+  const layerVis = useTransform(p, (v) => (v >= 0.995 ? "hidden" : "visible"));
+  const hintOpacity = useTransform(p, [0, 0.14], [1, 0]);
+  const hintY = useTransform(p, [0, 0.14], [0, 30]);
   const tagOpacity = useTransform(p, [0.66, 0.74, 0.82, 0.88], [0, 1, 1, 0]);
   const tagY = useTransform(p, [0.66, 0.74], [16, 0]);
   const skipOpacity = useTransform(p, [0.9, 0.97], [1, 0]);
   const bar = useTransform(p, [0, 0.99], [0, 1]);
+
+  // the arrow plays the intro for you: a slow scroll to the point where the logo is complete
+  const playThrough = () => {
+    const el = track.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const to = top + (el.offsetHeight - window.innerHeight) * 0.78;
+    const from = window.scrollY, t0 = performance.now(), dur = 2600;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   const skip = () => {
     const el = track.current;
@@ -113,10 +126,14 @@ function Stage({ ar }: { ar: boolean }) {
   return (
     <section ref={track} className="relative -mb-[45svh] h-[280svh]" aria-label={ar ? "شعار شركة عمّان للصناعات الدوائية" : "Amman Pharmaceutical Industries"} data-testid="scroll-intro">
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden px-6">
-        {/* where the assembled logo sits (measured to work out the flight into the header) */}
+        {/* the logo layer sits above the header so it can fly right into the header logo */}
+        {createPortal(
+          <motion.div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center px-6" style={{ visibility: layerVis }} aria-hidden="true">
+            {/* where the assembled logo sits (measured to work out the flight into the header) */}
         <div ref={place} className="pointer-events-none absolute w-[min(720px,86vw)]" style={{ aspectRatio: "962 / 192" }} aria-hidden="true" />
 
-        <motion.div className="relative w-[min(720px,86vw)]" style={{ x: lx, y: ly, scale: ls, originX: 0.5, originY: 0.5 }}>
+        <motion.div className="relative w-[min(720px,86vw)]" style={{ x: lx, y: ly, scale: ls, opacity: logoOpacity, originX: 0.5, originY: 0.5 }}>
+          <motion.div animate={{ y: [-5, 5, -5] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>
           <svg viewBox={LOGO_VIEWBOX} className="w-full overflow-visible" role="img" aria-hidden="true">
             <g fill="hsl(var(--brand))" fillRule="evenodd">
               <motion.path d={PATH_A} style={{ ...A, transformBox: "fill-box", transformOrigin: "50% 50%" }} />
@@ -137,7 +154,12 @@ function Stage({ ar }: { ar: boolean }) {
             <motion.ellipse cx="272" cy="8" rx="34" ry="8" fill="none" stroke="hsl(var(--liquid))" strokeWidth="1.6"
               style={{ scale: splashScale, opacity: splashOpacity, transformBox: "fill-box", transformOrigin: "50% 50%" }} />
           </svg>
+          </motion.div>
         </motion.div>
+
+          </motion.div>,
+          document.body,
+        )}
 
         {/* a line under the logo once it's complete */}
         <div className="pointer-events-none absolute inset-x-0 top-[calc(50%+min(100px,12vw))] flex justify-center px-6">
@@ -146,17 +168,26 @@ function Stage({ ar }: { ar: boolean }) {
           </motion.p>
         </div>
 
-        {/* scroll hint */}
-        <motion.div style={{ opacity: hintOpacity }} className="pointer-events-none absolute inset-x-0 bottom-10 flex flex-col items-center gap-2 text-sm text-muted-foreground">
-          <span>{ar ? "مرّر للأسفل" : "Scroll to begin"}</span>
-          <span className="flex h-9 w-6 justify-center rounded-full border-2 border-wine/30 pt-1.5">
-            <motion.span className="h-2 w-1 rounded-full bg-wine/60" animate={{ y: [0, 10, 0], opacity: [1, 0.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
-          </span>
+        {/* scroll hint: makes it obvious the page is alive and waiting for a scroll */}
+        <motion.div style={{ opacity: hintOpacity, y: hintY }} className="absolute inset-x-0 bottom-[max(4.5rem,12svh)] flex flex-col items-center gap-3 px-6 text-center">
+          <p className="font-display text-base font-medium text-wine sm:text-lg">
+            {ar ? "مرّر للأسفل لتكتمل الصورة" : "Scroll down to bring it together"}
+          </p>
+          <button type="button" onClick={playThrough}
+            className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+            aria-label={ar ? "مرّر للأسفل" : "Scroll down"} data-testid="button-intro-scroll">
+            <span className="absolute inset-0 animate-ping rounded-full bg-primary/30" />
+            <motion.span className="relative flex flex-col items-center" animate={{ y: [-3, 5, -3] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>
+              <ChevronDown className="h-6 w-6" strokeWidth={2.5} />
+              <ChevronDown className="-mt-3.5 h-6 w-6 opacity-50" strokeWidth={2.5} />
+            </motion.span>
+          </button>
+          <span className="text-xs text-muted-foreground">{ar ? "أو اضغط على السهم" : "or tap the arrow"}</span>
         </motion.div>
 
         {/* skip + progress */}
         <motion.button type="button" onClick={skip} style={{ opacity: skipOpacity }}
-          className="absolute bottom-8 end-6 inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-4 py-2 text-sm text-foreground/70 backdrop-blur transition-colors hover:text-primary sm:end-10"
+          className="absolute bottom-8 start-6 inline-flex items-center gap-1 rounded-full border border-border bg-white/80 px-4 py-2 text-sm text-foreground/70 backdrop-blur transition-colors hover:text-primary sm:start-10"
           data-testid="button-skip-intro">
           {ar ? "تخطَّ" : "Skip"} <ChevronDown className="h-4 w-4" />
         </motion.button>
