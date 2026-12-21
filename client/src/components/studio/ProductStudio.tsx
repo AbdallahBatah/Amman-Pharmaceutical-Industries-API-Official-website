@@ -37,7 +37,7 @@ interface ProductStudioProps {
 }
 
 /**
- * Product studio: the products of a category stand on a turntable that the visitor can drag,
+ * Product studio: the products of a category turn in a ring that the visitor can drag,
  * swipe or step through. The product at the front is "applied" to a drawn illustration
  * (eye, nose, hair, lashes) which shows the problem it treats and then the result.
  */
@@ -251,11 +251,6 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
       aria-label={ar ? "منتجات الفئة — اسحب أو استخدم الأسهم" : "Products in this category — drag or use the arrow keys"}
       data-testid="studio-ring"
     >
-      {/* turntable */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-        <ellipse cx={W / 2} cy={cy} rx={Rx + itemW * 0.42} ry={Ry + 12} fill="hsl(var(--blush) / .7)" stroke="hsl(var(--brand) / .28)" strokeWidth="1.2" />
-        <ellipse cx={W / 2} cy={cy} rx={Rx * 0.7} ry={Ry * 0.6 + 4} fill="none" stroke="hsl(var(--brand) / .18)" strokeDasharray="3 6" />
-      </svg>
       {products.map((p, i) => {
         const s = place(i);
         const front = i === active;
