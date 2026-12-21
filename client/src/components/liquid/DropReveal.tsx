@@ -28,7 +28,7 @@ export default function DropReveal({ children, index = 0, className = "" }: { ch
       </motion.div>
       {/* splash ring */}
       <motion.span
-        className="pointer-events-none absolute left-1/2 top-0 z-10 h-6 w-24 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-primary/40"
+        className="pointer-events-none absolute left-1/2 top-0 z-10 h-6 w-24 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-[1.5px] border-aqua/60"
         initial={{ scale: 0.2, opacity: 0 }}
         animate={inView ? { scale: [0.2, 1.6], opacity: [0.7, 0] } : undefined}
         transition={{ duration: 0.9, delay: delay + fall, ease: "easeOut" }}

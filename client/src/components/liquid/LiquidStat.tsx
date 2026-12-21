@@ -12,7 +12,7 @@ interface LiquidStatProps {
   delay?: number;
 }
 
-/** A logo-drop vessel that fills with maroon liquid while the number counts up. */
+/** The logo drop drawn as a vessel that fills up (light tint + drawn wave line) while the number counts up. */
 export default function LiquidStat({ value, suffix = "+", label, level = 0.8, delay = 0 }: LiquidStatProps) {
   const id = useId().replace(/:/g, "");
   const ref = useRef<HTMLDivElement>(null);
@@ -35,27 +35,24 @@ export default function LiquidStat({ value, suffix = "+", label, level = 0.8, de
     }
     return `${d} V80 H202 Z`;
   };
-  const top = 74 - level * 72; // y of the liquid surface when full
+  const top = 72 - level * 62; // y of the liquid surface when full
 
   return (
     <div ref={ref} className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:gap-5 sm:p-6 sm:text-start" data-testid={`stat-${label.toLowerCase().replace(/\s/g, "-")}`}>
       <svg viewBox={DROP_VIEWBOX} className="h-16 w-auto shrink-0 overflow-visible sm:h-24" aria-hidden="true">
         <defs>
           <clipPath id={`cl-${id}`}><path d={PATH_DROP} /></clipPath>
-          <linearGradient id={`lg-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="hsl(345 72% 50%)" />
-            <stop offset="1" stopColor="hsl(343 72% 24%)" />
-          </linearGradient>
         </defs>
-        <path d={PATH_DROP} fill="hsl(var(--blush))" />
+        <path d={PATH_DROP} fill="#fff" />
         <g clipPath={`url(#cl-${id})`}>
           <motion.g initial={{ y: 74 - top + 6 }} animate={inView || reduce ? { y: 0 } : undefined} transition={{ duration: 2.1, delay, ease: [0.2, 0.7, 0.2, 1] }}>
-            <path d={wave(top + 2, 3)} fill="hsl(345 70% 60% / .45)" className="animate-wave-slow" style={{ transformBox: "fill-box" }} />
-            <path d={wave(top + 4, 2.4)} fill={`url(#lg-${id})`} className="animate-wave" style={{ transformBox: "fill-box" }} />
+            <path d={wave(top + 2, 2.4)} fill="hsl(var(--aqua) / .12)" className="animate-wave-slow" style={{ transformBox: "fill-box" }} />
+            <path d={wave(top + 3, 2)} fill="hsl(var(--aqua) / .22)" stroke="hsl(var(--aqua))" strokeWidth="1.3" vectorEffect="non-scaling-stroke" className="animate-wave" style={{ transformBox: "fill-box" }} />
           </motion.g>
-          <ellipse cx="262" cy="42" rx="4" ry="9" fill="#fff" opacity=".35" transform="rotate(18 262 42)" />
         </g>
-        <path d={PATH_DROP} fill="none" stroke="hsl(var(--brand) / .35)" strokeWidth="1.2" />
+        {/* drawn outline + highlight */}
+        <path d={PATH_DROP} fill="none" stroke="hsl(var(--brand))" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d="M263 31 q-5 7 -5 14" fill="none" stroke="hsl(var(--brand))" strokeWidth="1.4" strokeLinecap="round" opacity=".5" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="min-w-0">
         <div className="font-display text-3xl font-bold leading-none text-wine tabular-nums sm:text-5xl">

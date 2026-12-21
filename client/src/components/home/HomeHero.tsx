@@ -1,210 +1,230 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, MousePointer2, Hand } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
-import { LOGO_VIEWBOX, PATH_A, PATH_P, PATH_I, PATH_IPLAIN, PATH_DROP, PATH_WORD_EN, PATH_WORD_AR } from "@/components/brand/logoPaths";
 import LiquidDrop from "@/components/liquid/LiquidDrop";
-import HeroLiquid3D from "@/components/liquid/HeroLiquid3D";
+import DotField, { type DotFieldHandle } from "@/components/liquid/DotField";
+import EyeIllustration, { type EyeHandle } from "./EyeIllustration";
+import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 
-const spring = { type: "spring", stiffness: 110, damping: 14, mass: 0.9 } as const;
+/** Eye-drop packshots shown above the eye (cut out from the product photos in attached_assets). */
+const PRODUCTS = [
+  { key: "iviva", name: "i ViVA", ar: "آي ڤيڤا", pos: { left: "1%", top: "10%" }, bob: "0s" },
+  { key: "isotears", name: "ISOTEARS", ar: "آيزوتيرز", pos: { left: "27%", top: "1%" }, bob: "-1.5s" },
+  { key: "dott-clear", name: "DOTT Clear Eyes", ar: "دوت كلير آيز", pos: { left: "53%", top: "1%" }, bob: "-3s" },
+  { key: "hydreye", name: "hydrEYE", ar: "هايدر آي", pos: { left: "79%", top: "10%" }, bob: "-4.5s" },
+];
+
+type Drop = { id: number; x0: number; y0: number; x1: number; y1: number; tx: number; ty: number };
 
 /**
- * Home hero.
- * 1) A, P and the i fly in and assemble   2) a drop falls into the i and becomes the logo drop
- * 3) the company name and headline appear  4) on scroll, the drop detaches and falls to the
- *    bottom of the hero, where the page's liquid path takes over (data-liquid-start).
+ * Home hero (eye-care theme, flat drawn style).
+ * - On the first visit of a session, LogoIntro assembles the API logo full-screen, then flies it
+ *   into the header and drops the logo drop to the bottom of the hero (start of the liquid path).
+ *   No logo stays on the page: the header logo is the only one.
+ * - Interactive stage: hover (or tap) a real eye-drop product and a drawn drop falls into the eye;
+ *   the eye follows the cursor, its pupil reacts, and the dot field behind ripples like a tear film.
  */
 export default function HomeHero({ backgroundImage }: { backgroundImage?: string | null }) {
   const { t, lang } = useI18n();
+  const ar = lang === "ar";
   const reduce = useReducedMotion();
-  const ArrowIcon = lang === "ar" ? ArrowLeft : ArrowRight;
-  const [phase, setPhase] = useState(reduce ? 3 : 0);
+  const ArrowIcon = ar ? ArrowLeft : ArrowRight;
+  const [intro, setIntro] = useState<"pending" | "playing" | "done">("pending");
+  const phase = intro === "done" ? 3 : 0;
+  const [drops, setDrops] = useState<Drop[]>([]);
+  const [active, setActive] = useState<number | null>(null);
+  const [coarse, setCoarse] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const dropAnchorRef = useRef<SVGRectElement>(null);
-  const fallRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const productRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const eyeRef = useRef<EyeHandle>(null);
+  const dotsRef = useRef<DotFieldHandle>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const lastUser = useRef(0);
+  const lastDrop = useRef<number[]>([]);
+  const nextId = useRef(1);
 
-  // intro timeline
   useEffect(() => {
-    if (reduce) { setPhase(3); return; }
-    const timers = [setTimeout(() => setPhase(1), 900), setTimeout(() => setPhase(2), 1450), setTimeout(() => setPhase(3), 1750)];
-    return () => timers.forEach(clearTimeout);
+    setCoarse(window.matchMedia("(pointer: coarse)").matches);
+    setIntro(shouldPlayIntro(reduce) ? "playing" : "done");
   }, [reduce]);
 
-  // scroll-driven fall of the detached drop
+  const release = useCallback((i: number, byUser: boolean) => {
+    if (reduce) return;
+    const now = performance.now();
+    if (now - (lastDrop.current[i] || 0) < 900) return;
+    lastDrop.current[i] = now;
+    if (byUser) lastUser.current = now;
+    const stage = stageRef.current, btn = productRefs.current[i], eye = eyeRef.current;
+    if (!stage || !btn || !eye) return;
+    const s = stage.getBoundingClientRect(), b = btn.getBoundingClientRect(), p = eye.pupil();
+    setActive(i);
+    setDrops((d) => [...d.slice(-3), {
+      id: nextId.current++,
+      x0: b.left + b.width / 2 - s.left, y0: b.bottom - s.top - b.height * 0.08,
+      x1: p.x - s.left, y1: p.y - s.top, tx: p.x, ty: p.y,
+    }]);
+  }, [reduce]);
+
+  const landed = (d: Drop) => {
+    setDrops((all) => all.filter((x) => x.id !== d.id));
+    eyeRef.current?.land();
+    dotsRef.current?.ripple(d.tx, d.ty, 1);
+    setActive(null);
+  };
+
+  // gentle autoplay while nobody is interacting and the hero is on screen
   useEffect(() => {
     if (reduce || phase < 3) return;
-    const section = sectionRef.current, anchor = dropAnchorRef.current, el = fallRef.current;
-    if (!section || !anchor || !el) return;
-    let geo = { sx: 0, sy: 0, h: 40, ex: 0, ey: 0, range: 1 };
-    const measure = () => {
-      const s = section.getBoundingClientRect();
-      const a = anchor.getBoundingClientRect();
-      const top = s.top + window.scrollY;
-      const target = window.innerWidth < 768 ? 28 : 36;
-      geo = {
-        sx: a.left + a.width / 2 - s.left,
-        sy: a.bottom - s.top,
-        h: a.height,
-        ex: s.width / 2,
-        ey: s.height,
-        range: Math.max(200, top + s.height - window.innerHeight * 0.44),
-      };
-      el.style.height = `${geo.h}px`;
-      el.dataset.target = String(target / geo.h);
-      update();
-    };
-    const update = () => {
-      const p = Math.min(1, Math.max(0, window.scrollY / geo.range));
-      const ex = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-      const x = geo.sx + (geo.ex - geo.sx) * ex(p);
-      const y = geo.sy + (geo.ey - geo.sy) * Math.pow(p, 1.35);
-      const k = 1 + (Number(el.dataset.target || 1) - 1) * p;
-      const stretch = p > 0.03 && p < 0.97 ? 1.12 : 1;
-      el.style.opacity = p < 0.015 || p > 0.995 ? "0" : String(Math.min(1, (p - 0.015) / 0.05));
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%) scale(${k / Math.sqrt(stretch)}, ${k * stretch})`;
-      if (hintRef.current) hintRef.current.style.opacity = String(Math.max(0, 1 - p * 6));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(section);
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => { ro.disconnect(); window.removeEventListener("scroll", update); window.removeEventListener("resize", measure); };
-  }, [phase, reduce]);
+    let i = 0, visible = true;
+    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; });
+    if (sectionRef.current) io.observe(sectionRef.current);
+    const first = setTimeout(() => release(1, false), 600);
+    const id = setInterval(() => {
+      if (!visible || document.hidden || performance.now() - lastUser.current < 6000) return;
+      i = (i + 1) % PRODUCTS.length;
+      release(i, false);
+    }, 4200);
+    return () => { clearTimeout(first); clearInterval(id); io.disconnect(); };
+  }, [phase, reduce, release]);
 
-  const enter = (x: number, y: number, r: number, delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { x, y, rotate: r, opacity: 0, filter: "blur(6px)" },
-          animate: { x: 0, y: 0, rotate: 0, opacity: 1, filter: "blur(0px)" },
-          transition: { ...spring, delay, opacity: { duration: 0.4, delay }, filter: { duration: 0.6, delay } },
-        };
+  // ripple the dot field wherever the visitor clicks in the hero
+  const onHeroClick = (e: React.MouseEvent) => dotsRef.current?.ripple(e.clientX, e.clientY, 0.8);
+
+  // fade the scroll hint once the visitor scrolls
+  useEffect(() => {
+    const f = () => { if (hintRef.current) hintRef.current.style.opacity = String(Math.max(0, 1 - window.scrollY / 120)); };
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
 
   const reveal = (delay: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: phase >= 3 ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] } };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative overflow-hidden liquid-bg"
-      data-testid="hero-section-home"
-      data-liquid-start
-      data-liquid-handoff
-    >
-      {/* soft liquid light */}
-      <div className="pointer-events-none absolute -top-40 end-[-10%] h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,hsl(345_70%_92%),transparent_65%)]" />
+    <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden liquid-bg" data-testid="hero-section-home" data-liquid-start>
+      {intro === "playing" && <LogoIntro onDone={() => setIntro("done")} />}
+      <DotField ref={dotsRef} className="absolute inset-0" />
       {backgroundImage && (
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: `url(${backgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: `url(${backgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }} />
       )}
 
-      <div className="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-6 px-4 pb-24 pt-10 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-28">
-        {/* text column */}
+      <div className="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-4 px-4 pb-24 pt-8 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-28">
+        {/* ── text ── */}
         <div className="relative z-10 order-2 text-center lg:order-1 lg:text-start">
-          {/* assembling logo lockup */}
-          <div className="mx-auto mb-8 w-full max-w-[520px] lg:mx-0">
-            <svg viewBox={LOGO_VIEWBOX} className="w-full overflow-visible" role="img" aria-label={t("hero.title")} data-testid="img-hero-logo">
-              <g fill="hsl(var(--brand))" fillRule="evenodd">
-                <motion.path d={PATH_A} {...enter(-120, 50, -16, 0)} />
-                <motion.path d={PATH_P} {...enter(10, -150, 12, 0.12)} />
-                <motion.path d={phase >= 2 ? PATH_I : PATH_IPLAIN} {...enter(140, 40, 18, 0.24)} />
-                {/* the drop that falls into the i */}
-                {!reduce && phase >= 1 && (
-                  <motion.path
-                    d={PATH_DROP}
-                    style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
-                    initial={{ y: -190, scaleY: 1.25, scaleX: 0.9, opacity: 1 }}
-                    animate={
-                      phase === 1
-                        ? { y: [-190, 0, 0], scaleY: [1.25, 0.82, 1], scaleX: [0.9, 1.15, 1] }
-                        : { opacity: 0 }
-                    }
-                    transition={phase === 1 ? { duration: 0.55, times: [0, 0.75, 1], ease: "easeIn" } : { duration: 0.45 }}
-                  />
-                )}
-                {/* invisible anchor for where the logo drop sits */}
-                <rect ref={dropAnchorRef} x="250.5" y="1" width="44" height="71" fill="transparent" />
-                <motion.g
-                  initial={reduce ? false : { opacity: 0, x: -20 }}
-                  animate={phase >= 3 ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-                >
-                  <path d={PATH_WORD_EN} />
-                  <path d={PATH_WORD_AR} />
-                </motion.g>
-              </g>
-              {/* splash on landing */}
-              {!reduce && phase >= 2 && (
-                <motion.ellipse
-                  cx="272" cy="8" rx="34" ry="8" fill="none" stroke="hsl(var(--brand))" strokeWidth="2"
-                  initial={{ scale: 0.3, opacity: 0.7 }} animate={{ scale: 1.8, opacity: 0 }} transition={{ duration: 0.8 }}
-                  style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}
-                />
-              )}
-            </svg>
-          </div>
-
+          <motion.p {...reveal(0)} className="mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-medium text-primary lg:justify-start">
+            {(ar ? ["قطرات العيون", "بخاخات الأنف", "الأذن والجلد"] : ["Eye drops", "Nasal sprays", "Ear & skin care"]).map((x, i) => (
+              <span key={x} className="inline-flex items-center gap-3">
+                {i > 0 && <span className="h-1 w-1 rounded-full bg-aqua" />}
+                {x}
+              </span>
+            ))}
+          </motion.p>
           <h1 className="font-display" data-testid="text-hero-title">
             <span className="sr-only">{t("hero.title")} — </span>
-            <motion.span {...reveal(0)} className="block text-balance text-[2.1rem] font-semibold leading-[1.12] text-wine sm:text-5xl lg:text-[3.35rem]">
-              {lang === "ar" ? (
-                <>رائدون في <span className="text-primary">التميّز الدوائي</span> منذ 1989</>
-              ) : (
-                <>Pioneering <span className="text-primary">pharmaceutical excellence</span> since 1989</>
-              )}
+            <motion.span {...reveal(0.06)} className="block text-balance text-[2.5rem] font-semibold leading-[1.08] text-wine sm:text-6xl lg:text-[4.1rem]">
+              {ar ? <>رعاية صافية،<br /><span className="text-primary">قطرةً بعد قطرة</span></> : <>Clear care,<br /><span className="text-primary">drop by drop.</span></>}
             </motion.span>
           </h1>
-          <motion.p {...reveal(0.12)} className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground lg:mx-0" data-testid="text-hero-subtitle">
-            {lang === "ar"
-              ? "نصنع أدوية العيون والأنف والأذن والجلد والعناية الشخصية في عمّان، ونوصلها إلى أكثر من 30 سوقاً حول العالم."
-              : "We develop and manufacture ophthalmic, ENT, dermatological and personal-care medicines in Amman — trusted in more than 30 markets."}
+          <motion.p {...reveal(0.14)} className="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground lg:mx-0" data-testid="text-hero-subtitle">
+            {ar
+              ? "منذ عام 1989 نطوّر ونصنع في الأردن قطرات العيون وبخاخات الأنف ومنتجات العناية بالأذن والجلد، لتصل إلى المرضى في أكثر من 30 سوقاً."
+              : "Since 1989 we have developed and manufactured eye drops, nasal sprays, ear and skin care in Jordan — reaching patients in more than 30 markets."}
           </motion.p>
-          <motion.div {...reveal(0.24)} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Link href={localePath("products", lang)}>
-              <Button size="lg" className="h-12 gap-2 rounded-full px-7 text-base shadow-lg shadow-primary/25" data-testid="button-hero-products">
-                {t("hero.cta")}
+          <motion.div {...reveal(0.22)} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Link href={`${localePath("products", lang)}?category=${encodeURIComponent("Eye Care")}`}>
+              <Button size="lg" className="h-12 gap-2 rounded-full px-7 text-base shadow-lg shadow-primary/20" data-testid="button-hero-products">
+                {ar ? "منتجات العناية بالعيون" : "Explore eye care"}
                 <ArrowIcon className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href={localePath("about", lang)}>
-              <Button size="lg" variant="outline" className="h-12 rounded-full border-primary/25 bg-white/70 px-7 text-base backdrop-blur" data-testid="button-hero-about">
-                {t("hero.cta2")}
+            <Link href={localePath("products", lang)}>
+              <Button size="lg" variant="outline" className="h-12 rounded-full border-primary/25 bg-white/80 px-7 text-base backdrop-blur" data-testid="button-hero-about">
+                {t("hero.cta")}
               </Button>
             </Link>
           </motion.div>
         </div>
 
-        {/* liquid visual */}
-        <div className="relative order-1 mx-auto aspect-square w-[62vw] max-w-[260px] sm:max-w-[320px] lg:order-2 lg:w-full lg:max-w-[600px]">
-          <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,hsl(345_60%_93%),transparent_70%)]" />
-          <motion.div
-            className="absolute inset-0"
-            initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.4, delay: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-          >
-            <HeroLiquid3D className="h-full w-full" />
-          </motion.div>
-        </div>
+        {/* ── interactive stage ── */}
+        <motion.div
+          className="relative order-1 mx-auto w-full max-w-[380px] sm:max-w-[460px] lg:order-2 lg:max-w-[580px]"
+          initial={reduce ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
+        >
+          <div ref={stageRef} className="relative aspect-[1/0.96] w-full">
+            {PRODUCTS.map((p, i) => (
+              <button
+                key={p.key}
+                ref={(el) => { productRefs.current[i] = el; }}
+                type="button"
+                onPointerEnter={(e) => e.pointerType === "mouse" && release(i, true)}
+                onClick={(e) => { e.stopPropagation(); release(i, true); }}
+                onFocus={() => release(i, true)}
+                className="group absolute w-[19%] cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                style={p.pos}
+                aria-label={ar ? `${p.ar} — أنزل قطرة` : `${p.name} — release a drop`}
+                data-testid={`hero-product-${p.key}`}
+              >
+                <div className="animate-float" style={{ animationDelay: p.bob }}>
+                  <img
+                    src={`/hero/${p.key}.webp`}
+                    alt={p.name}
+                    width={480}
+                    height={400}
+                    className={`w-full drop-shadow-[0_14px_14px_hsl(343_30%_30%/0.16)] transition-transform duration-500 group-hover:-translate-y-1.5 ${active === i ? "-translate-y-1.5" : ""}`}
+                  />
+                  <span className="mx-auto mt-1 block h-1.5 w-2/3 rounded-full bg-[radial-gradient(closest-side,hsl(343_30%_30%/0.14),transparent)]" />
+                </div>
+                <span className={`glass absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium text-wine transition-opacity duration-300 ${active === i ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                  {p.name}
+                </span>
+              </button>
+            ))}
+
+            <div className="absolute inset-x-[3%] bottom-0">
+              <EyeIllustration ref={eyeRef} className="w-full overflow-visible" />
+            </div>
+
+            {/* falling drops */}
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              {drops.map((d) => (
+                <motion.div
+                  key={d.id}
+                  className="absolute left-0 top-0"
+                  style={{ transformOrigin: "50% 100%" }}
+                  initial={{ x: d.x0, y: d.y0, opacity: 0, scale: 0.3 }}
+                  animate={{ x: [d.x0, d.x0, d.x1], y: [d.y0, d.y0 + 8, d.y1], opacity: [0, 1, 1], scale: [0.3, 1, 1], scaleY: [1, 1, 1.25] }}
+                  transition={{ duration: 1.05, times: [0, 0.3, 1], ease: ["easeOut", "easeIn"] }}
+                  onAnimationComplete={() => landed(d)}
+                >
+                  <LiquidDrop className="h-7 w-auto -translate-x-1/2 -translate-y-full sm:h-8" />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            {coarse ? <Hand className="h-3.5 w-3.5" /> : <MousePointer2 className="h-3.5 w-3.5" />}
+            {coarse ? (ar ? "اضغط على أي منتج لتنزل منه قطرة" : "Tap a product to release a drop") : ar ? "مرّر على أي منتج لتنزل منه قطرة" : "Hover a product to release a drop"}
+          </p>
+        </motion.div>
       </div>
 
+      {/* thread where the liquid scroll path (and its drop) begins */}
+      <div className="pointer-events-none absolute bottom-0 left-1/2 h-12 w-px -translate-x-1/2 bg-gradient-to-b from-transparent to-primary/45" aria-hidden="true" />
+
       {/* scroll hint */}
-      <div ref={hintRef} className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
-        <span>{lang === "ar" ? "مرّر للأسفل" : "Scroll"}</span>
+      <div ref={hintRef} className="pointer-events-none absolute bottom-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
+        <span>{ar ? "مرّر للأسفل" : "Scroll"}</span>
         <ChevronDown className="h-4 w-4 animate-bounce" />
       </div>
 
-      {/* the detached drop that falls with scroll */}
-      {!reduce && (
-        <div ref={fallRef} className="pointer-events-none absolute left-0 top-0 z-20 will-change-transform" style={{ opacity: 0, transformOrigin: "50% 100%" }} aria-hidden="true">
-          <LiquidDrop className="h-full w-auto drop-shadow-[0_8px_14px_hsl(343_69%_25%/0.35)]" />
-        </div>
-      )}
     </section>
   );
 }

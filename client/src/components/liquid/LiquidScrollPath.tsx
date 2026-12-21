@@ -143,7 +143,7 @@ export default function LiquidScrollPath() {
       for (let r = 0; r < 2; r++) {
         const el = document.createElement("span");
         const size = window.innerWidth < 768 ? 70 : 120;
-        el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 4}px;width:${size}px;height:${size / 2}px;border-radius:50%;border:1.5px solid hsl(343 69% 40% / .5);animation:ripple-out 1.3s ${r * 0.22}s cubic-bezier(.2,.7,.3,1) forwards;opacity:0;pointer-events:none;`;
+        el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 4}px;width:${size}px;height:${size / 2}px;border-radius:50%;border:1.5px solid hsl(190 58% 46% / .55);animation:ripple-out 1.3s ${r * 0.22}s cubic-bezier(.2,.7,.3,1) forwards;opacity:0;pointer-events:none;`;
         layer.appendChild(el);
         setTimeout(() => el.remove(), 1800);
       }
@@ -221,7 +221,7 @@ export default function LiquidScrollPath() {
       </svg>
       <div ref={rippleLayerRef} className="absolute inset-0" />
       <div ref={dropRef} className="absolute left-0 top-0 will-change-transform" style={{ opacity: 0, transformOrigin: "0 0" }}>
-        <div className="-translate-x-1/2 -translate-y-[88%] drop-shadow-[0_6px_10px_hsl(343_69%_25%/0.35)]">
+        <div className="-translate-x-1/2 -translate-y-[88%]">
           <LiquidDrop className="h-7 w-auto md:h-9" />
         </div>
       </div>

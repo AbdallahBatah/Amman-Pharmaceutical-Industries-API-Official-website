@@ -83,6 +83,7 @@ export default {
         },
         wine: "hsl(var(--wine) / <alpha-value>)",
         blush: "hsl(var(--blush) / <alpha-value>)",
+        aqua: { DEFAULT: "hsl(var(--aqua) / <alpha-value>)", soft: "hsl(var(--aqua-soft) / <alpha-value>)" },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
