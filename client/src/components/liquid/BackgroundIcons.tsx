@@ -6,9 +6,9 @@ import { PATH_DROP } from "@/components/brand/logoPaths";
 export const DROP_RIPPLE = "api:drop-ripple";
 
 const STROKE = [139, 26, 58]; // wine
-const BASE_ALPHA = 0.085; // outline at rest: barely there
-const HOT_ALPHA = 0.26; // outline when the cursor is near
-const FILL = "rgba(194, 31, 69, 0.08)"; // soft blush fill when near
+const BASE_ALPHA = 0.17; // outline at rest: soft but visible
+const HOT_ALPHA = 0.42; // outline when the cursor is near
+const FILL = "rgba(194, 31, 69, 0.12)"; // soft blush fill when near
 
 /** Fine line icons on a 24×24 grid. `closed` icons get a soft fill when the cursor comes near. */
 const ICONS: { d: string; closed?: boolean; logo?: boolean }[] = [
@@ -56,14 +56,14 @@ export default function BackgroundIcons({ className = "" }: { className?: string
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       const small = W < 640;
       // the content column is max-w-7xl (1280px) with 16–24px padding: icons live outside it
-      gutter = Math.max(small ? 14 : 28, (W - 1280) / 2 + (small ? 8 : 20));
+      gutter = Math.max(small ? 14 : 96, (W - 1280) / 2 + (small ? 8 : 20));
       V = Math.max(H * 2.2, 1500); // virtual band the icons wrap around in, taller than the viewport
-      const perSide = small ? 3 : Math.round(V / 330);
+      const perSide = small ? 4 : Math.round(V / 260);
       const rand = rng(small ? 7 : 11);
       items = [];
       for (const side of [0, 1] as const) {
         for (let k = 0; k < perSide; k++) {
-          const size = small ? 20 + rand() * 6 : 26 + rand() * 16;
+          const size = small ? 22 + rand() * 6 : 30 + rand() * 16;
           const wide = gutter > size * 1.8;
           items.push({
             icon: (k * 3 + side * 5 + Math.floor(rand() * 2)) % ICONS.length,
@@ -113,7 +113,7 @@ export default function BackgroundIcons({ className = "" }: { className?: string
         if (icon.closed && it.hot > 0.02) { ctx.globalAlpha = it.hot; ctx.fillStyle = FILL; ctx.fill(paths[it.icon]); ctx.globalAlpha = 1; }
         const a = BASE_ALPHA + (HOT_ALPHA - BASE_ALPHA) * it.hot;
         ctx.strokeStyle = `rgba(${STROKE[0]}, ${STROKE[1]}, ${STROKE[2]}, ${a})`;
-        ctx.lineWidth = 1.2 * unit;
+        ctx.lineWidth = 1.4 * unit;
         ctx.lineCap = "round"; ctx.lineJoin = "round";
         ctx.stroke(paths[it.icon]);
       }

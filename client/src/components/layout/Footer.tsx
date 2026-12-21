@@ -4,7 +4,6 @@ import { localePath } from "@/lib/routes";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { SiInstagram, SiLinkedin, SiX, SiFacebook } from "react-icons/si";
 import BrandLogo from "@/components/brand/BrandLogo";
-import WaveDivider from "@/components/liquid/WaveDivider";
 
 const socialLinks = [
   { icon: SiInstagram, href: "https://www.instagram.com/amman_pharma/", label: "Instagram" },
@@ -23,11 +22,10 @@ export default function Footer() {
 
   return (
     <footer className="relative z-[1] overflow-hidden bg-wine text-white" data-testid="footer">
-      <WaveDivider flip color="hsl(var(--background))" height={60} />
       {/* watermark mark */}
       <BrandLogo markOnly tone="light" className="pointer-events-none absolute -bottom-16 end-[-4rem] h-80 w-auto opacity-[0.04]" title="" />
       <div className="pointer-events-none absolute -top-40 start-[-10%] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,hsl(345_70%_40%/0.35),transparent_65%)]" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-28 pb-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
             <div data-testid="img-footer-logo">
