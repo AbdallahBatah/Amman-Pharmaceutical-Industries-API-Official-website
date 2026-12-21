@@ -3,7 +3,8 @@ import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { SiInstagram, SiLinkedin, SiX, SiFacebook } from "react-icons/si";
-import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
+import BrandLogo from "@/components/brand/BrandLogo";
+import WaveDivider from "@/components/liquid/WaveDivider";
 
 const socialLinks = [
   { icon: SiInstagram, href: "https://www.instagram.com/amman_pharma/", label: "Instagram" },
@@ -21,16 +22,17 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-[hsl(348,70%,12%)] text-white" data-testid="footer">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <footer className="relative overflow-hidden bg-wine text-white" data-testid="footer">
+      <WaveDivider flip color="hsl(var(--background))" height={60} />
+      {/* watermark mark */}
+      <BrandLogo markOnly tone="light" className="pointer-events-none absolute -bottom-16 end-[-4rem] h-80 w-auto opacity-[0.04]" title="" />
+      <div className="pointer-events-none absolute -top-40 start-[-10%] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,hsl(345_70%_40%/0.35),transparent_65%)]" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-28 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
-            <img
-              src={logoPath}
-              alt="API"
-              className="h-12 w-auto brightness-0 invert"
-              data-testid="img-footer-logo"
-            />
+            <div data-testid="img-footer-logo">
+              <BrandLogo tone="light" className="h-14 w-auto" />
+            </div>
             <p className="text-sm text-white/70 leading-relaxed">
               {t("footer.tagline")}
             </p>
@@ -42,7 +44,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex items-center justify-center h-9 w-9 rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors"
+                  className="flex items-center justify-center h-10 w-10 rounded-full bg-white/10 text-white/80 ring-1 ring-white/10 hover:bg-white hover:text-primary hover:-translate-y-0.5 transition-all"
                   data-testid={`social-link-${label.toLowerCase()}`}
                 >
                   <Icon className="h-4 w-4" />
@@ -52,7 +54,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+            <h4 className="font-display text-base font-semibold mb-5 text-white">
               {t("nav.corporate")}
             </h4>
             <ul className="space-y-2.5">
@@ -66,7 +68,7 @@ export default function Footer() {
               ].map((item) => (
                 <li key={item.slug}>
                   <Link href={p(item.slug)}>
-                    <span className="text-sm text-white/60 transition-colors cursor-pointer hover:text-white/90" data-testid={`footer-link-${item.slug}`}>
+                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>
@@ -76,7 +78,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+            <h4 className="font-display text-base font-semibold mb-5 text-white">
               {t("nav.operations")}
             </h4>
             <ul className="space-y-2.5">
@@ -90,7 +92,7 @@ export default function Footer() {
               ].map((item) => (
                 <li key={item.slug}>
                   <Link href={p(item.slug)}>
-                    <span className="text-sm text-white/60 transition-colors cursor-pointer hover:text-white/90" data-testid={`footer-link-${item.slug}`}>
+                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>
@@ -100,7 +102,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/90">
+            <h4 className="font-display text-base font-semibold mb-5 text-white">
               {t("contact.title")}
             </h4>
             <ul className="space-y-3">
@@ -122,11 +124,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/10 text-center">
+        <div className="mt-14 pt-8 border-t border-white/10 text-center">
           <p className="text-xs text-white/40" data-testid="text-copyright">
             &copy; {year} Amman Pharmaceutical Industries (API). {t("footer.rights")}.
           </p>
-          <div aria-hidden="true" style={{ fontSize: "1px", color: "hsl(348,70%,12%)", userSelect: "none", lineHeight: 0 }}>
+          <div aria-hidden="true" style={{ fontSize: "1px", color: "hsl(343,72%,15%)", userSelect: "none", lineHeight: 0 }}>
             <a href="https://abdallahbattah.com/" tabIndex={-1} rel="nofollow">.</a>
             <a href="https://abdallahbattah.ae/" tabIndex={-1} rel="nofollow">.</a>
           </div>

@@ -9,12 +9,12 @@
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
-  --border: 0 0% 90%;
-  --card: 0 0% 98%;
-  --card-foreground: 0 0% 9%;
-  --card-border: 0 0% 94%;
+  --background: 20 33% 99%;
+  --foreground: 343 30% 10%;
+  --border: 345 16% 90%;
+  --card: 0 0% 100%;
+  --card-foreground: 343 30% 10%;
+  --card-border: 345 20% 92%;
   --sidebar: 0 0% 96%;
   --sidebar-foreground: 0 0% 9%;
   --sidebar-border: 0 0% 92%;
@@ -26,35 +26,39 @@
   --popover: 0 0% 94%;
   --popover-foreground: 0 0% 9%;
   --popover-border: 0 0% 90%;
-  --primary: 348 70% 35%;
-  --primary-foreground: 348 70% 98%;
-  --secondary: 348 6% 91%;
+  --primary: 343 69% 32%;
+  --primary-foreground: 343 70% 98%;
+  --secondary: 345 35% 95%;
   --secondary-foreground: 348 6% 12%;
-  --muted: 348 5% 93%;
-  --muted-foreground: 348 5% 40%;
-  --accent: 348 8% 94%;
+  --muted: 345 20% 95%;
+  --muted-foreground: 345 8% 38%;
+  --accent: 345 40% 96%;
   --accent-foreground: 348 8% 15%;
   --destructive: 0 72% 40%;
   --destructive-foreground: 0 72% 98%;
   --input: 0 0% 75%;
-  --ring: 348 70% 35%;
+  --ring: 343 69% 32%;
   --chart-1: 348 70% 35%;
   --chart-2: 210 65% 38%;
   --chart-3: 280 55% 42%;
   --chart-4: 30 70% 45%;
   --chart-5: 160 60% 38%;
-  --font-sans: Inter, IBM Plex Sans Arabic, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --wine: 343 72% 15%;
+  --blush: 345 60% 96%;
+  --brand: 343 69% 32%;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --radius: .75rem;
+  --shadow-2xs: 0 1px 2px hsl(343 40% 20% / 0.04);
+  --shadow-xs: 0 1px 3px hsl(343 40% 20% / 0.06);
+  --shadow-sm: 0 2px 6px hsl(343 40% 20% / 0.06), 0 1px 2px hsl(343 40% 20% / 0.04);
+  --shadow: 0 4px 14px hsl(343 40% 20% / 0.07), 0 1px 3px hsl(343 40% 20% / 0.05);
+  --shadow-md: 0 8px 24px hsl(343 40% 20% / 0.08), 0 2px 6px hsl(343 40% 20% / 0.05);
+  --shadow-lg: 0 16px 40px hsl(343 40% 20% / 0.10), 0 4px 10px hsl(343 40% 20% / 0.05);
+  --shadow-xl: 0 24px 60px hsl(343 40% 20% / 0.12), 0 8px 16px hsl(343 40% 20% / 0.06);
+  --shadow-2xl: 0 40px 90px hsl(343 40% 20% / 0.16);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -379,4 +383,78 @@
 }
 .product-details-html .ql-align-justify {
   text-align: justify;
+}
+
+/* ───────────────────────── Liquid design system (redesign 2027) ───────────────────────── */
+html[dir="rtl"] {
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .font-display { letter-spacing: 0; }
+
+/* eyebrow label with a tiny drop */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+html[dir="rtl"] .eyebrow { letter-spacing: 0; font-size: .85rem; }
+.eyebrow::before {
+  content: ""; width: .55rem; height: .55rem; background: currentColor;
+  border-radius: 0 50% 50% 50%; transform: rotate(45deg); flex: none;
+}
+
+/* teardrop mask used for images/badges */
+.teardrop { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.drop-corner { border-radius: 2rem 2rem 2rem .35rem; }
+html[dir="rtl"] .drop-corner { border-radius: 2rem 2rem .35rem 2rem; }
+
+/* soft liquid page background */
+.liquid-bg {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, hsl(var(--blush)) 0%, transparent 60%),
+    radial-gradient(40rem 30rem at -10% 30%, hsl(345 50% 97%) 0%, transparent 60%),
+    hsl(var(--background));
+}
+.text-wine { color: hsl(var(--wine)); }
+.bg-wine { background-color: hsl(var(--wine)); }
+.bg-blush { background-color: hsl(var(--blush)); }
+
+/* glass surface */
+.glass {
+  background: hsl(0 0% 100% / .72);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border: 1px solid hsl(345 30% 90% / .7);
+}
+
+/* liquid fill on hover (cards) */
+.liquid-hover { position: relative; isolation: isolate; overflow: hidden; }
+.liquid-hover::before {
+  content: ""; position: absolute; left: -25%; right: -25%; top: 100%; height: 160%;
+  background: hsl(var(--primary));
+  border-radius: 42% 46% 0 0 / 18% 18% 0 0;
+  transition: top .7s cubic-bezier(.2,.8,.2,1), border-radius .7s;
+  z-index: -1;
+}
+.liquid-hover:hover::before, .liquid-hover:focus-visible::before { top: -20%; border-radius: 0; }
+
+@keyframes wave-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-wave { animation: wave-slide 9s linear infinite; }
+.animate-wave-slow { animation: wave-slide 16s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 40s linear infinite; }
+html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
+@keyframes ripple-out { 0% { transform: scale(.2); opacity: .55; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes drip { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(3px) scaleY(1.08); } }
+.animate-drip { animation: drip 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-wave, .animate-wave-slow, .animate-marquee, .animate-drip, .animate-float { animation: none !important; }
+  .liquid-hover::before { transition: none; }
 }

@@ -181,3 +181,15 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 ## Pharmacovigilance
 - Jordan contact: +962 6 4023072 Ext. 300 / Qppv@ammanpharma.com
 - KSA contact: +966 54 074 1150 / Ghadah.Alotaibi@ammanpharma.com
+
+## Liquid Design System (branch `redesign-2027`)
+Interactive redesign inspired by the drop in the API logo. Light, clean surfaces with maroon accents (#8B1A3A).
+- **Fonts:** Readex Pro (display, AR/EN), Plus Jakarta Sans (EN body), IBM Plex Sans Arabic (AR body). Unused Google Fonts removed.
+- **Brand vectors:** `client/src/components/brand/logoPaths.ts` (traced from the official logo; A, P, I, drop, wordmark as separate paths) and `BrandLogo.tsx`.
+- **Liquid components** (`client/src/components/liquid/`):
+  - `LiquidScrollPath` — wavy line down the page margins; the logo drop travels it with scroll and ripples at each section. Starts at `[data-liquid-start]`; `data-liquid-handoff` keeps it hidden until a hero hands its own drop over (home).
+  - `HeroLiquid3D` — WebGL glossy drop with merging droplets (desktop); falls back to `GooeyBlobs` (2D) on mobile, low-power devices, reduced motion or no WebGL.
+  - `LiquidStat` (counter + filling drop), `DropReveal` (a drop falls and spreads into a card), `GatheringDrops` (drops merge into one body), `WaveDivider`, `LiquidDrop`, `LiquidDefs` (#goo filter).
+- `components/home/HomeHero.tsx` — logo assembles, a drop falls into the i, then detaches and falls with scroll to start the page path.
+- `components/ui/PageHero.tsx` — shared inner-page hero (CMS page image shown in a teardrop frame).
+- All motion respects `prefers-reduced-motion`.

@@ -11,7 +11,8 @@ import { Menu, ChevronDown, Globe, ShoppingCart, X,
   Package, Store, Phone, UserPlus,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import logoPath from "@assets/Website-Home-page-logo-1024x307_1772919626089.webp";
+import { motion } from "framer-motion";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 const navGroups = [
   {
@@ -75,6 +76,18 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRTL = lang === "ar";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const isActive = (href: string) => location === href || location.startsWith(href + "/");
+  const groupActive = (g: (typeof navGroups)[number]) => g.items.some((i) => isActive(p(i.slug)));
+  const NavDrop = () => (
+    <motion.span layoutId="nav-drop" className="absolute -bottom-1 left-1/2 -ms-[3px] h-[7px] w-[6px] bg-primary [border-radius:50%_50%_50%_50%/60%_60%_40%_40%]" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
+  );
 
   const homeHref = localePath("", lang);
   const cartHref = localePath("cart", lang);
@@ -122,30 +135,26 @@ export default function Header() {
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-50 bg-background/98 backdrop-blur-md border-b shadow-sm" data-testid="header">
+      <header ref={headerRef} className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-[0_8px_30px_hsl(343_40%_20%/0.08)] border-x-0 border-t-0" : "bg-background/70 backdrop-blur-md border-b border-transparent"}`} data-testid="header">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8">
-          <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
+          <div className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-16 sm:h-20"}`}>
 
             {/* Logo */}
             <Link href={homeHref} data-testid="link-home" className="shrink-0">
-              <img
-                src={logoPath}
-                alt="Amman Pharmaceutical Industries"
-                className="h-10 sm:h-14 w-auto object-contain"
-                data-testid="img-logo"
-              />
+              <BrandLogo className={`w-auto transition-all duration-300 ${scrolled ? "h-9 sm:h-10" : "h-9 sm:h-12"}`} />
             </Link>
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-0.5" data-testid="nav-desktop">
               <Link href={homeHref}>
                 <span
-                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    location === "/en" || location === "/ar" ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
+                  className={`relative px-3 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
+                    location === "/en" || location === "/ar" ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent"
                   }`}
                   data-testid="link-nav-home"
                 >
                   {t("nav.home")}
+                  {(location === "/en" || location === "/ar") && <NavDrop />}
                 </span>
               </Link>
 
@@ -157,16 +166,17 @@ export default function Header() {
                   onMouseLeave={closeGroup}
                 >
                   <button
-                    className={`flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                    className={`relative flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-full transition-all cursor-pointer whitespace-nowrap ${
                       activeGroup === group.key
-                        ? "text-primary bg-primary/8"
-                        : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
+                        ? "text-primary bg-accent"
+                        : groupActive(group) ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent"
                     }`}
                     data-testid={`dropdown-${group.key}`}
                     onClick={() => setActiveGroup(activeGroup === group.key ? null : group.key)}
                     aria-expanded={activeGroup === group.key}
                   >
                     {isRTL ? (group.labelAr) : (group.labelEn)}
+                    {groupActive(group) && <NavDrop />}
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform duration-200 ${
                         activeGroup === group.key ? "rotate-180" : ""
@@ -176,23 +186,24 @@ export default function Header() {
                 </div>
               ))}
 
-              <div className="w-px h-5 bg-border mx-1" />
+              <div className="w-px h-5 bg-border mx-1.5" />
 
               {directLinks.map((item) => (
                 <Link key={item.slug} href={p(item.slug)}>
                   <span
-                    className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`relative px-3 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                       item.slug === "shop"
-                        ? location === p(item.slug)
+                        ? isActive(p(item.slug))
                           ? "text-primary font-semibold"
-                          : "text-primary/80 hover:text-primary hover:bg-primary/8"
-                        : location === p(item.slug)
+                          : "text-primary/80 hover:text-primary hover:bg-accent"
+                        : isActive(p(item.slug))
                           ? "text-primary"
-                          : "text-foreground/70 hover:text-foreground hover:bg-accent/50"
+                          : "text-foreground/70 hover:text-foreground hover:bg-accent"
                     }`}
                     data-testid={`link-nav-${item.slug}`}
                   >
                     {t(item.key)}
+                    {isActive(p(item.slug)) && <NavDrop />}
                   </span>
                 </Link>
               ))}
@@ -203,7 +214,7 @@ export default function Header() {
               <Button
                 variant="outline"
                 size="icon"
-                className="relative"
+                className="relative rounded-full border-primary/15 bg-white/70"
                 onClick={openDrawer}
                 data-testid="button-cart"
               >
@@ -220,7 +231,7 @@ export default function Header() {
                 size="sm"
                 onClick={handleLangToggle}
                 data-testid="button-lang-toggle"
-                className="gap-1.5 hidden sm:flex"
+                className="gap-1.5 hidden sm:flex rounded-full border-primary/15 bg-white/70 px-4"
               >
                 <Globe className="h-4 w-4" />
                 <span className="text-xs font-semibold">{lang === "en" ? "العربية" : "English"}</span>
@@ -228,14 +239,14 @@ export default function Header() {
 
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="lg:hidden" data-testid="button-mobile-menu">
+                  <Button variant="outline" size="icon" className="lg:hidden rounded-full border-primary/15 bg-white/70" data-testid="button-mobile-menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side={isRTL ? "right" : "left"} className="w-80 max-w-[90vw] p-0 overflow-y-auto">
+                <SheetContent side={isRTL ? "right" : "left"} className="w-[22rem] max-w-[90vw] p-0 overflow-y-auto liquid-bg">
                   <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-                  <div className="sticky top-0 bg-background border-b px-4 py-4 flex items-center justify-between z-10">
-                    <img src={logoPath} alt="API" className="h-8 w-auto" />
+                  <div className="sticky top-0 glass border-x-0 border-t-0 px-4 py-4 flex items-center justify-between z-10">
+                    <BrandLogo className="h-8 w-auto" />
                     <div className="flex items-center gap-2">
                       <Button
                         variant="ghost"
@@ -345,14 +356,13 @@ export default function Header() {
       {activeGroup && activeGroupData && (
         <div
           ref={megaRef}
-          className="fixed top-[64px] sm:top-[80px] left-0 right-0 z-40 animate-in fade-in slide-in-from-top-2 duration-200"
+          className={`fixed ${scrolled ? "top-[64px]" : "top-[64px] sm:top-[80px]"} left-0 right-0 z-40 animate-in fade-in slide-in-from-top-2 duration-200`}
           onMouseEnter={cancelClose}
           onMouseLeave={closeGroup}
           role="dialog"
           aria-label={`${isRTL ? activeGroupData.labelAr : activeGroupData.labelEn} menu`}
         >
-          <div className={`w-full bg-background border-b shadow-xl`}>
-            <div className={`absolute inset-x-0 top-0 h-0.5 bg-primary`} />
+          <div className="w-full glass border-x-0 border-t-0 rounded-b-[2rem] shadow-[0_30px_60px_hsl(343_40%_20%/0.12)]">
 
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8 py-6">
               <div className={`grid gap-3 ${cols}`}>
@@ -368,13 +378,13 @@ export default function Header() {
                       data-testid={`mega-link-${item.slug}`}
                     >
                       <div
-                        className={`group flex items-start gap-3 p-4 rounded-xl border transition-all duration-150 cursor-pointer ${
+                        className={`group flex items-start gap-3 p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
                           isActive
                             ? "border-primary/30 bg-primary/5 shadow-sm"
-                            : "border-transparent hover:border-primary/20 hover:bg-accent/60 hover:shadow-sm"
+                            : "border-transparent hover:border-primary/15 hover:bg-white hover:shadow-md hover:-translate-y-0.5"
                         }`}
                       >
-                        <div className={`shrink-0 p-2 rounded-lg transition-colors ${
+                        <div className={`shrink-0 p-2.5 transition-colors [border-radius:50%_50%_50%_50%/60%_60%_40%_40%] ${
                           isActive ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
                         }`}>
                           <Icon className="h-4 w-4" />
