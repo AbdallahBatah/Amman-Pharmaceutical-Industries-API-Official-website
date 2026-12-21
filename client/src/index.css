@@ -470,3 +470,7 @@ html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
 header [data-testid="img-logo"] { transition: opacity .35s ease; }
 html[data-intro="playing"] header [data-testid="img-logo"], html[data-intro="playing"] .scroll-drop { opacity: 0; }
 .scroll-drop { transition: opacity .35s ease, transform .3s ease; }
+
+/* world map: drops fall onto each market country when the map appears */
+@keyframes map-drop-in { 0% { transform: translateY(-14px); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+.map-drop { animation: map-drop-in .7s cubic-bezier(.3,.6,.3,1) both; }

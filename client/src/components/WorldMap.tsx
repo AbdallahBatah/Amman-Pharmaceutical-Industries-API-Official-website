@@ -1,5 +1,9 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useId } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
+import { geoCentroid } from "d3-geo";
+import { useReducedMotion } from "framer-motion";
+import { PATH_DROP } from "@/components/brand/logoPaths";
+import { DropDots } from "@/components/liquid/LiquidDrop";
 import type { Market } from "@shared/schema";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -13,12 +17,38 @@ const ISO_NUMERIC_MAP: Record<number, string> = {
   268: "GE",  31: "AZ", 795: "TM", 660: "AI",
 };
 
-const MAROON   = "#8B1A3A";
-const MAROON_H = "#6B1230";
-const GOLD     = "#C9A84C";
-const BASE     = "#E8ECF0";
-const BASE_H   = "#D4DAE1";
+const RED      = "#C21F45";   // countries where API is present
+const RED_H    = "#9E1838";
+const SELECTED = "#5C1026";
+const BASE     = "#EDE7E8";   // other countries (warm grey)
+const BASE_H   = "#E2D9DB";
 const BORDER   = "#FFFFFF";
+
+// nudge drop positions where the geometric centre falls awkwardly
+const CENTROID_FIX: Record<string, [number, number]> = { PS: [35.25, 31.9], LB: [35.9, 33.9], QA: [51.2, 25.3], KW: [47.7, 29.3], AE: [54.2, 24.0] };
+
+/** a very small logo drop that fills with red dots when its country is hovered */
+function MapDrop({ filled, reduce }: { filled: boolean; reduce: boolean | null }) {
+  const id = useId().replace(/:/g, "");
+  const s = 0.13;
+  return (
+    <g transform={`translate(${-272 * s} ${-74 * s}) scale(${s})`}>
+      <defs>
+        <clipPath id={`md-${id}`}>
+          <rect x="240" y="2" width="70" height="90" style={{ transform: `translateY(${filled ? 0 : 74}px)`, transition: reduce ? "none" : "transform .45s cubic-bezier(.2,.7,.2,1)" }} />
+        </clipPath>
+      </defs>
+      <path d={PATH_DROP} fill="#fff" />
+      <g clipPath={`url(#md-${id})`}>
+        <DropDots shine={false} />
+      </g>
+      <path d={PATH_DROP} fill="none" stroke={RED} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+    </g>
+  );
+}
+
+/** the parts of a react-simple-maps geography feature used here */
+type GeoFeature = { id: string | number; rsmKey: string; [k: string]: unknown };
 
 interface TooltipState {
   x: number;
@@ -35,6 +65,8 @@ interface WorldMapProps {
 export default function WorldMap({ markets, lang = "en", onCountryClick }: WorldMapProps) {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const reduce = useReducedMotion();
   const mapRef = useRef<HTMLDivElement>(null);
 
   const marketMap = new Map<string, Market>();
@@ -52,14 +84,17 @@ export default function WorldMap({ markets, lang = "en", onCountryClick }: World
     if (!mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
     setTooltip({ x: e.clientX - rect.left, y: e.clientY - rect.top, market });
+    setHovered(market.isoCode);
   }, []);
 
   const handleGeoLeave = useCallback(() => {
     setTooltip(null);
+    setHovered(null);
   }, []);
 
   const handleClick = useCallback((market: Market) => {
     setSelected(prev => prev === market.isoCode ? null : market.isoCode);
+    setHovered(market.isoCode);
     onCountryClick?.(market);
   }, [onCountryClick]);
 
@@ -89,21 +124,21 @@ export default function WorldMap({ markets, lang = "en", onCountryClick }: World
                   data-testid={isActive ? `map-country-${isoA2}` : undefined}
                   style={{
                     default: {
-                      fill: isSelected ? GOLD : isActive ? MAROON : BASE,
+                      fill: isSelected ? SELECTED : isActive ? (hovered === isoA2 ? RED_H : RED) : BASE,
                       stroke: BORDER,
                       strokeWidth: 0.4,
                       outline: "none",
                       transition: "fill 0.15s ease",
                     },
                     hover: {
-                      fill: isSelected ? GOLD : isActive ? MAROON_H : BASE_H,
+                      fill: isSelected ? SELECTED : isActive ? RED_H : BASE_H,
                       stroke: BORDER,
                       strokeWidth: 0.4,
                       outline: "none",
                       cursor: isActive ? "pointer" : "default",
                     },
                     pressed: {
-                      fill: isActive ? GOLD : BASE_H,
+                      fill: isActive ? SELECTED : BASE_H,
                       outline: "none",
                     },
                   }}
@@ -116,11 +151,39 @@ export default function WorldMap({ markets, lang = "en", onCountryClick }: World
           }
         </Geographies>
 
+        {/* a tiny drop on every country where API is present */}
+        <Geographies geography={GEO_URL}>
+          {({ geographies }: { geographies: GeoFeature[] }) =>
+            geographies
+              .map((geo: GeoFeature) => ({ geo, iso: ISO_NUMERIC_MAP[Number(geo.id)] }))
+              .filter(({ iso }: { iso?: string }) => !!iso && marketMap.has(iso))
+              .map(({ geo, iso }: { geo: GeoFeature; iso: string }, i: number) => {
+                const market = marketMap.get(iso)!;
+                const at = CENTROID_FIX[iso] ?? (geoCentroid(geo) as [number, number]);
+                return (
+                  <Marker key={`drop-${geo.rsmKey}`} coordinates={at}>
+                    <g
+                      className={reduce ? undefined : "map-drop"}
+                      style={{ cursor: "pointer", animationDelay: `${i * 70}ms` }}
+                      onMouseEnter={(e: React.MouseEvent) => handleGeoEnter(e, market)}
+                      onMouseLeave={handleGeoLeave}
+                      onClick={() => handleClick(market)}
+                      data-testid={`map-drop-${iso}`}
+                    >
+                      <circle r={7} fill="transparent" />
+                      <MapDrop filled={hovered === iso || selected === iso} reduce={reduce} />
+                    </g>
+                  </Marker>
+                );
+              })
+          }
+        </Geographies>
+
         {anguilla && (
           <Marker coordinates={[-63.0686, 18.2206]}>
             <circle
               r={5}
-              fill={selected === "AI" ? GOLD : MAROON}
+              fill={selected === "AI" ? SELECTED : RED}
               stroke={BORDER}
               strokeWidth={1}
               style={{ cursor: "pointer" }}

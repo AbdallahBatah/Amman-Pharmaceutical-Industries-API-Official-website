@@ -218,7 +218,7 @@ export default function Home() {
                 </Link>
               </motion.div>
               <motion.div {...rise(0.1)} className="w-full min-w-0 flex-1">
-                <div className="relative overflow-hidden rounded-[1.75rem] border border-card-border bg-[#EEF2F7] shadow-lg">
+                <div className="relative overflow-hidden rounded-[1.75rem] border border-card-border bg-[#FBF6F7] shadow-lg">
                   {markets.length > 0 ? (
                     <WorldMap markets={markets} lang={lang as "en" | "ar"} />
                   ) : (
@@ -227,8 +227,8 @@ export default function Home() {
                     </div>
                   )}
                   <div className="glass absolute bottom-3 start-3 flex items-center gap-3 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full bg-primary" />{ar ? "سوق API" : "API market"}</span>
-                    <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full border border-gray-300 bg-[#E8ECF0]" />{ar ? "أخرى" : "Other"}</span>
+                    <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full bg-[#C21F45]" />{ar ? "سوق API" : "API market"}</span>
+                    <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full border border-gray-300 bg-[#EDE7E8]" />{ar ? "أخرى" : "Other"}</span>
                   </div>
                 </div>
               </motion.div>

@@ -99,7 +99,7 @@ export default function Markets() {
             </p>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-xl bg-[#EEF2F7]">
+          <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-xl bg-[#FBF6F7]">
             {isLoading ? (
               <div className="h-[420px] flex items-center justify-center">
                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -123,7 +123,7 @@ export default function Markets() {
                 {lang === "en" ? "Selected" : "مختار"}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#E8ECF0] border border-gray-300 inline-block" />
+                <span className="w-3 h-3 rounded-sm bg-[#EDE7E8] border border-gray-300 inline-block" />
                 {lang === "en" ? "Other" : "أخرى"}
               </span>
             </div>

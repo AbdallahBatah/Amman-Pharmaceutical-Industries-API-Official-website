@@ -135,7 +135,7 @@ export default function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-[0_8px_30px_hsl(343_40%_20%/0.08)] border-x-0 border-t-0" : "bg-background/70 backdrop-blur-md border-b border-transparent"}`} data-testid="header">
+      <header ref={headerRef} className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${scrolled || activeGroup ? "border-b border-card-border shadow-[0_8px_30px_hsl(343_40%_20%/0.08)]" : "border-b border-transparent"}`} data-testid="header">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8">
           <div className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-16 sm:h-20"}`}>
 
@@ -243,9 +243,9 @@ export default function Header() {
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side={isRTL ? "right" : "left"} className="w-[22rem] max-w-[90vw] p-0 overflow-y-auto liquid-bg">
+                <SheetContent side={isRTL ? "right" : "left"} className="w-[22rem] max-w-[90vw] p-0 overflow-y-auto bg-white">
                   <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-                  <div className="sticky top-0 glass border-x-0 border-t-0 px-4 py-4 flex items-center justify-between z-10">
+                  <div className="sticky top-0 bg-white border-b border-card-border px-4 py-4 flex items-center justify-between z-10">
                     <BrandLogo className="h-8 w-auto" />
                     <div className="flex items-center gap-2">
                       <Button
@@ -362,7 +362,7 @@ export default function Header() {
           role="dialog"
           aria-label={`${isRTL ? activeGroupData.labelAr : activeGroupData.labelEn} menu`}
         >
-          <div className="w-full glass border-x-0 border-t-0 rounded-b-[2rem] shadow-[0_30px_60px_hsl(343_40%_20%/0.12)]">
+          <div className="w-full bg-white border-b border-card-border rounded-b-[2rem] shadow-[0_30px_60px_hsl(343_40%_20%/0.14)]">
 
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8 py-6">
               <div className={`grid gap-3 ${cols}`}>
@@ -425,7 +425,7 @@ export default function Header() {
 
           {/* Backdrop */}
           <div
-            className="fixed inset-0 -z-10 bg-foreground/10 backdrop-blur-[2px]"
+            className="fixed inset-0 -z-10 bg-foreground/25"
             onClick={() => setActiveGroup(null)}
           />
         </div>

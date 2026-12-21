@@ -354,7 +354,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   );
 
   return (
-    <div ref={rootRef} className="relative w-full" data-testid={`product-studio-${variant}`}>
+    <div ref={rootRef} className="relative isolate w-full" data-testid={`product-studio-${variant}`}>
       {/* category tabs */}
       <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:justify-center" role="tablist" aria-label={ar ? "فئات المنتجات" : "Product categories"}>
         {STUDIO.map((c) => {
