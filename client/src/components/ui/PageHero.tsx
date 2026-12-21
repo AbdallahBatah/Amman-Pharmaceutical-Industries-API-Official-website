@@ -11,8 +11,8 @@ interface PageHeroProps {
 }
 
 /**
- * Shared inner-page hero: light liquid background and display title. A CMS page image (Admin → Page
- * Images) is shown inside a teardrop frame.
+ * Shared inner-page hero: a quiet mist band with a left-aligned editorial title. A CMS page image
+ * (Admin → Page Images) is shown as a black-and-white photo that turns to colour on hover.
  */
 export default function PageHero({ title, subtitle, pageKey, eyebrow, aside }: PageHeroProps) {
   const reduce = useReducedMotion();
@@ -25,16 +25,15 @@ export default function PageHero({ title, subtitle, pageKey, eyebrow, aside }: P
   const rise = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay: d, ease: [0.2, 0.7, 0.2, 1] } });
 
   return (
-    <section className="relative overflow-hidden" data-testid={`hero-section-${pageKey ?? "default"}`}>
-      <div className="pointer-events-none absolute -top-32 end-[-8%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,hsl(345_70%_92%),transparent_65%)]" />
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-20 ${hasAside ? "lg:grid-cols-[1.2fr_1fr]" : ""}`}>
-        <div className={hasAside ? "text-center lg:text-start" : "mx-auto max-w-3xl text-center"}>
+    <section className="relative overflow-hidden border-b border-border bg-mist" data-testid={`hero-section-${pageKey ?? "default"}`}>
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 ${hasAside ? "lg:grid-cols-[1.2fr_1fr]" : ""}`}>
+        <div className="max-w-3xl text-start">
           {eyebrow && <motion.p {...rise(0)} className="eyebrow mb-4">{eyebrow}</motion.p>}
-          <motion.h1 {...rise(0.05)} className="text-balance text-4xl font-semibold leading-tight text-wine sm:text-5xl lg:text-6xl" data-testid="text-page-title">
+          <motion.h1 {...rise(0.05)} className="text-balance text-4xl font-extrabold leading-[1.1] text-ink sm:text-5xl lg:text-[3.4rem]" data-testid="text-page-title">
             {title}
           </motion.h1>
           {subtitle && (
-            <motion.p {...rise(0.15)} className={`mt-5 text-lg leading-relaxed text-muted-foreground ${hasAside ? "mx-auto max-w-xl lg:mx-0" : "mx-auto max-w-2xl"}`} data-testid="text-page-subtitle">
+            <motion.p {...rise(0.15)} className="mt-5 max-w-2xl text-lg leading-relaxed text-slate sm:text-xl" data-testid="text-page-subtitle">
               {subtitle}
             </motion.p>
           )}
@@ -47,9 +46,8 @@ export default function PageHero({ title, subtitle, pageKey, eyebrow, aside }: P
             className="mx-auto flex w-full max-w-md justify-center"
           >
             {aside ?? (
-              <div className="relative aspect-[4/5] w-full max-w-[340px] overflow-hidden shadow-2xl shadow-primary/20 [border-radius:50%_50%_46%_46%/38%_38%_62%_62%]">
+              <div className="photo-bw relative aspect-[4/3] w-full overflow-hidden rounded-md shadow-[0_28px_54px_-30px_hsl(330_12%_12%/0.6)]">
                 <img src={image!} alt="" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/30 to-transparent" />
               </div>
             )}
           </motion.div>

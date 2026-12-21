@@ -35,8 +35,8 @@ export function NoseArt({ condition, healed, className = "" }: { condition: Cond
       <path d="M128 50 C 140 40 158 40 172 48" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" opacity=".35" />
 
       {/* nasal tissue + airway */}
-      <path d={AIRWAY} fill="none" stroke="hsl(345 50% 94%)" strokeWidth="38" strokeLinecap="round" />
-      <path d={AIRWAY} fill="none" stroke={congested ? "hsl(355 60% 88%)" : "hsl(345 40% 90%)"} strokeWidth="38" strokeLinecap="round" opacity=".6" style={{ transition: "stroke 1.2s ease" }} />
+      <path d={AIRWAY} fill="none" stroke="hsl(30 8% 93%)" strokeWidth="38" strokeLinecap="round" />
+      <path d={AIRWAY} fill="none" stroke={congested ? "hsl(355 60% 88%)" : "hsl(30 6% 88%)"} strokeWidth="38" strokeLinecap="round" opacity=".6" style={{ transition: "stroke 1.2s ease" }} />
       <path d={AIRWAY} fill="none" stroke="#fff" strokeWidth={congested ? 5 : 20} strokeLinecap="round" style={{ transition: "stroke-width 1.4s cubic-bezier(.2,.7,.2,1)" }} />
       {/* swelling */}
       <g fill="hsl(355 62% 84%)" style={fade(congested)}>
@@ -109,7 +109,7 @@ export function HairArt({ healed, className = "" }: { condition: Condition; heal
   );
   return (
     <svg viewBox="0 0 400 260" className={className} role="img" aria-label="Hair illustration" data-testid="art-hair">
-      <path d="M70 250 C 70 96, 330 96, 330 250" fill="hsl(345 50% 97%)" stroke={INK} strokeWidth="2.2" />
+      <path d="M70 250 C 70 96, 330 96, 330 250" fill="hsl(30 8% 97%)" stroke={INK} strokeWidth="2.2" />
       <path d="M200 96 L200 112" stroke={INK} strokeWidth="1.2" opacity=".3" />
       {strands.map((s, i) => {
         const visible = healed || s.sparse;

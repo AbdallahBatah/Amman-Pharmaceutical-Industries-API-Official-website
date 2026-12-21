@@ -241,7 +241,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   const ring = (
     <div
       ref={ringRef}
-      className="relative w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-3xl"
+      className="relative w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-md"
       style={{ height: ringH }}
       onPointerDown={onDown}
       onPointerMove={onMove}
@@ -276,14 +276,14 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
             }}
             data-testid={`studio-product-${p.key}`}
           >
-            <img src={img(p.key)} alt={ar ? p.nameAr : p.name} draggable={false} className="pointer-events-none mx-auto block w-full object-contain object-bottom drop-shadow-[0_12px_12px_hsl(343_30%_30%/0.16)]" style={{ height: itemW * 1.1 }} />
+            <img src={img(p.key)} alt={ar ? p.nameAr : p.name} draggable={false} className="pointer-events-none mx-auto block w-full object-contain object-bottom drop-shadow-[0_14px_14px_hsl(330_12%_12%/0.16)]" style={{ height: itemW * 1.1 }} />
           </button>
         );
       })}
-      <button type="button" onClick={() => go(-1)} className="glass absolute start-0 top-[42%] z-[200] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-primary shadow-sm transition hover:bg-white" aria-label={ar ? "المنتج السابق" : "Previous product"} data-testid="studio-prev">
+      <button type="button" onClick={() => go(-1)} className="absolute start-0 top-[42%] z-[200] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-ink/20 bg-white text-ink transition hover:border-primary hover:bg-primary hover:text-white" aria-label={ar ? "المنتج السابق" : "Previous product"} data-testid="studio-prev">
         <PrevIcon className="h-5 w-5" />
       </button>
-      <button type="button" onClick={() => go(1)} className="glass absolute end-0 top-[42%] z-[200] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-primary shadow-sm transition hover:bg-white" aria-label={ar ? "المنتج التالي" : "Next product"} data-testid="studio-next">
+      <button type="button" onClick={() => go(1)} className="absolute end-0 top-[42%] z-[200] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-ink/20 bg-white text-ink transition hover:border-primary hover:bg-primary hover:text-white" aria-label={ar ? "المنتج التالي" : "Next product"} data-testid="studio-next">
         <NextIcon className="h-5 w-5" />
       </button>
     </div>
@@ -311,7 +311,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
           {healed && (
             <motion.span
               key={product.key}
-              className="glass pointer-events-none absolute left-1/2 top-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-wine shadow-sm"
+              className="glass pointer-events-none absolute left-1/2 top-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border-s-[3px] border-primary px-3.5 py-1.5 font-display text-sm font-bold text-ink shadow-sm"
               style={{ x: "-50%" }}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -330,21 +330,21 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   );
 
   const caption = (
-    <div className="glass rounded-[1.75rem] p-4 shadow-sm sm:p-5" aria-live="polite" data-testid="studio-caption">
+    <div className="glass rounded-md border-t-[3px] !border-t-primary p-4 sm:p-5" aria-live="polite" data-testid="studio-caption">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={product.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
           <p className="text-xs font-semibold text-primary">{ar ? product.nameAr : product.name}</p>
-          <h3 className="mt-1 text-lg font-semibold leading-snug text-wine sm:text-xl">{L(product.effect)}</h3>
+          <h3 className="mt-1 text-lg font-bold leading-snug text-ink sm:text-xl">{L(product.effect)}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{L(product.detail)}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-muted text-muted-foreground line-through decoration-1" : "bg-[hsl(355_70%_95%)] text-[hsl(355_55%_42%)]"}`}>
-              <span className="h-1.5 w-1.5 rounded-full bg-[hsl(355_68%_56%)]" />{L(states.before)}
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-muted text-muted-foreground line-through decoration-1" : "bg-mist text-ink"}`}>
+              <span className="h-1.5 w-1.5 rounded-full bg-ink/50" />{L(states.before)}
             </span>
             <BrowseIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-muted text-muted-foreground"}`}>
-              <span className="h-1.5 w-1.5 rounded-full bg-aqua" />{L(states.after)}
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-700 ${healed ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />{L(states.after)}
             </span>
-            <button type="button" onClick={() => { lastUser.current = performance.now(); apply(active); }} className="ms-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-primary transition hover:bg-accent" data-testid="studio-replay">
+            <button type="button" onClick={() => { lastUser.current = performance.now(); apply(active); }} className="ms-auto inline-flex h-9 items-center gap-1.5 rounded-md px-3 font-display text-sm font-bold text-primary transition hover:bg-mist" data-testid="studio-replay">
               <RotateCcw className="h-3.5 w-3.5" />{ar ? "شوف التأثير" : "See it again"}
             </button>
           </div>
@@ -356,7 +356,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
   return (
     <div ref={rootRef} className="relative isolate w-full" data-testid={`product-studio-${variant}`}>
       {/* category tabs */}
-      <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:justify-center" role="tablist" aria-label={ar ? "فئات المنتجات" : "Product categories"}>
+      <div className="-mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-border px-1 sm:justify-center" role="tablist" aria-label={ar ? "فئات المنتجات" : "Product categories"}>
         {STUDIO.map((c) => {
           const on = c.key === catKey;
           return (
@@ -365,10 +365,10 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
               role="tab"
               aria-selected={on}
               onClick={() => switchCat(c.key)}
-              className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors ${on ? "text-primary-foreground" : "bg-white/80 text-foreground/70 ring-1 ring-card-border hover:text-primary"}`}
+              className={`relative inline-flex h-11 shrink-0 items-center gap-1.5 px-3.5 font-display text-sm font-bold transition-colors ${on ? "text-ink" : "text-ink/55 hover:text-ink"}`}
               data-testid={`studio-tab-${c.key}`}
             >
-              {on && <motion.span layoutId={`studio-tab-pill-${variant}`} className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+              {on && <motion.span layoutId={`studio-tab-pill-${variant}`} className="absolute inset-x-3 bottom-0 h-[3px] bg-primary" transition={{ type: "spring", stiffness: 380, damping: 34 }} />}
               <span className="relative"><CatIcon k={c.key} /></span>
               <span className="relative">{L(c.label)}</span>
             </button>
@@ -383,7 +383,7 @@ export default function ProductStudio({ variant = "hero", onSplash, autoplay = t
             {caption}
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
               {products.map((p, i) => (
-                <button key={p.key} onClick={() => pick(i)} className={`rounded-2xl border bg-white p-1.5 transition ${i === active ? "border-primary/40 shadow-md" : "border-card-border hover:border-primary/20"}`} aria-label={ar ? p.nameAr : p.name}>
+                <button key={p.key} onClick={() => pick(i)} className={`rounded-md border bg-white p-1.5 transition ${i === active ? "border-ink shadow-md" : "border-card-border hover:border-ink/40"}`} aria-label={ar ? p.nameAr : p.name}>
                   <img src={img(p.key)} alt="" className="mx-auto h-14 w-full object-contain" />
                 </button>
               ))}

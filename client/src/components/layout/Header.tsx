@@ -86,7 +86,7 @@ export default function Header() {
   const isActive = (href: string) => location === href || location.startsWith(href + "/");
   const groupActive = (g: (typeof navGroups)[number]) => g.items.some((i) => isActive(p(i.slug)));
   const NavDrop = () => (
-    <motion.span layoutId="nav-drop" className="absolute -bottom-1 left-1/2 -ms-[3px] h-[7px] w-[6px] bg-primary [border-radius:50%_50%_50%_50%/60%_60%_40%_40%]" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
+    <motion.span layoutId="nav-drop" className="absolute inset-x-3 -bottom-[3px] h-[3px] bg-primary" transition={{ type: "spring", stiffness: 420, damping: 36 }} />
   );
 
   const homeHref = localePath("", lang);
@@ -135,7 +135,7 @@ export default function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${scrolled || activeGroup ? "border-b border-card-border shadow-[0_8px_30px_hsl(343_40%_20%/0.08)]" : "border-b border-transparent"}`} data-testid="header">
+      <header ref={headerRef} className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${scrolled || activeGroup ? "border-b border-card-border shadow-[0_8px_30px_hsl(330_12%_12%/0.08)]" : "border-b border-transparent"}`} data-testid="header">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8">
           <div className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-16 sm:h-20"}`}>
 
@@ -148,8 +148,8 @@ export default function Header() {
             <nav className="hidden lg:flex items-center gap-0.5" data-testid="nav-desktop">
               <Link href={homeHref}>
                 <span
-                  className={`relative px-3 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
-                    location === "/en" || location === "/ar" ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                  className={`relative px-3 py-2 font-display text-[0.92rem] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    location === "/en" || location === "/ar" ? "text-primary" : "text-ink/75 hover:text-foreground"
                   }`}
                   data-testid="link-nav-home"
                 >
@@ -166,10 +166,10 @@ export default function Header() {
                   onMouseLeave={closeGroup}
                 >
                   <button
-                    className={`relative flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                    className={`relative flex items-center gap-1 px-3 py-2 font-display text-[0.92rem] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                       activeGroup === group.key
-                        ? "text-primary bg-accent"
-                        : groupActive(group) ? "text-primary" : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                        ? "text-primary"
+                        : groupActive(group) ? "text-primary" : "text-ink/75 hover:text-foreground"
                     }`}
                     data-testid={`dropdown-${group.key}`}
                     onClick={() => setActiveGroup(activeGroup === group.key ? null : group.key)}
@@ -191,14 +191,14 @@ export default function Header() {
               {directLinks.map((item) => (
                 <Link key={item.slug} href={p(item.slug)}>
                   <span
-                    className={`relative px-3 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`relative px-3 py-2 font-display text-[0.92rem] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       item.slug === "shop"
                         ? isActive(p(item.slug))
                           ? "text-primary font-semibold"
-                          : "text-primary/80 hover:text-primary hover:bg-accent"
+                          : "text-primary/80 hover:text-primary"
                         : isActive(p(item.slug))
                           ? "text-primary"
-                          : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                          : "text-ink/75 hover:text-foreground"
                     }`}
                     data-testid={`link-nav-${item.slug}`}
                   >
@@ -214,7 +214,7 @@ export default function Header() {
               <Button
                 variant="outline"
                 size="icon"
-                className="relative rounded-full border-primary/15 bg-white/70"
+                className="relative rounded-md border-ink/20 bg-white"
                 onClick={openDrawer}
                 data-testid="button-cart"
               >
@@ -231,7 +231,7 @@ export default function Header() {
                 size="sm"
                 onClick={handleLangToggle}
                 data-testid="button-lang-toggle"
-                className="gap-1.5 hidden sm:flex rounded-full border-primary/15 bg-white/70 px-4"
+                className="gap-1.5 hidden sm:flex rounded-md border-ink/20 bg-white px-4"
               >
                 <Globe className="h-4 w-4" />
                 <span className="text-xs font-semibold">{lang === "en" ? "العربية" : "English"}</span>
@@ -239,7 +239,7 @@ export default function Header() {
 
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="lg:hidden rounded-full border-primary/15 bg-white/70" data-testid="button-mobile-menu">
+                  <Button variant="outline" size="icon" className="lg:hidden rounded-md border-ink/20 bg-white" data-testid="button-mobile-menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
@@ -294,7 +294,7 @@ export default function Header() {
                                 <Link key={item.slug} href={href} onClick={() => setMobileOpen(false)}>
                                   <span
                                     className={`flex items-center gap-3 px-6 py-2.5 text-sm transition-colors hover:bg-accent/50 ${
-                                      location === href ? "text-primary font-medium" : "text-foreground/70"
+                                      location === href ? "text-primary font-medium" : "text-ink/75"
                                     }`}
                                     data-testid={`mobile-link-${item.slug}`}
                                   >
@@ -362,7 +362,7 @@ export default function Header() {
           role="dialog"
           aria-label={`${isRTL ? activeGroupData.labelAr : activeGroupData.labelEn} menu`}
         >
-          <div className="w-full bg-white border-b border-card-border rounded-b-[2rem] shadow-[0_30px_60px_hsl(343_40%_20%/0.14)]">
+          <div className="w-full bg-white border-b border-card-border shadow-[0_30px_60px_hsl(330_12%_12%/0.14)]">
 
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 xl:px-8 py-6">
               <div className={`grid gap-3 ${cols}`}>
@@ -378,14 +378,14 @@ export default function Header() {
                       data-testid={`mega-link-${item.slug}`}
                     >
                       <div
-                        className={`group flex items-start gap-3 p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                        className={`group flex items-start gap-3 p-4 rounded-md border transition-all duration-200 cursor-pointer ${
                           isActive
-                            ? "border-primary/30 bg-primary/5 shadow-sm"
-                            : "border-transparent hover:border-primary/15 hover:bg-white hover:shadow-md hover:-translate-y-0.5"
+                            ? "border-ink/30 bg-mist"
+                            : "border-transparent hover:border-ink/25 hover:bg-white hover:shadow-md hover:-translate-y-0.5"
                         }`}
                       >
-                        <div className={`shrink-0 p-2.5 transition-colors [border-radius:50%_50%_50%_50%/60%_60%_40%_40%] ${
-                          isActive ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                        <div className={`shrink-0 p-2.5 rounded-md transition-colors ${
+                          isActive ? "bg-ink text-white" : "bg-mist text-ink group-hover:bg-ink group-hover:text-white"
                         }`}>
                           <Icon className="h-4 w-4" />
                         </div>
@@ -425,7 +425,7 @@ export default function Header() {
 
           {/* Backdrop */}
           <div
-            className="fixed inset-0 -z-10 bg-foreground/25"
+            className="fixed inset-0 -z-10 bg-ink/30"
             onClick={() => setActiveGroup(null)}
           />
         </div>

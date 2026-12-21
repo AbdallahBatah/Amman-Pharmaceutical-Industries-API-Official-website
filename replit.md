@@ -182,17 +182,10 @@ Primary: HSL 348 70% 35% (Deep Maroon/Burgundy matching API logo)
 - Jordan contact: +962 6 4023072 Ext. 300 / Qppv@ammanpharma.com
 - KSA contact: +966 54 074 1150 / Ghadah.Alotaibi@ammanpharma.com
 
-## Liquid Design System (branch `redesign-2027`)
-Interactive redesign for an eye-drop / ENT manufacturer, inspired by the drop in the API logo. Light, clean surfaces with maroon (#8B1A3A) for UI; a soft clear-aqua (`--aqua`, `--aqua-soft`) is used only for liquid. All drops are flat line drawings (no 3D, no dark-red fills).
-- **Fonts:** Readex Pro (display, AR/EN), Plus Jakarta Sans (EN body), IBM Plex Sans Arabic (AR body). Unused Google Fonts removed.
-- **Brand vectors:** `client/src/components/brand/logoPaths.ts` (traced from the official logo; A, P, I, drop, wordmark as separate paths) and `BrandLogo.tsx` (header/footer).
-- **Home hero** (`components/home/`):
-  - `LogoIntro` — once per session: the logo assembles full-screen, a drop lands in the i, then the logo flies into the header and the drop flies into the chat button (a drop). No logo stays on the page.
-  - `HomeHero` — real eye-drop packshots (`client/public/hero/*.webp`, cut out from attached_assets) above `EyeIllustration` (fine-line eye that follows the cursor, blinks, pupil reacts). Hover/tap a product → a drawn drop falls into the eye and the page background icons ripples.
-- **Product studio** (`components/studio/`): `ProductStudio` — category tabs (eye, nose, hair, lashes & brows) and a turntable of real products (drag, swipe, arrows, keyboard). The front product is applied (drop / spray / serum) to a drawn illustration (`EyeIllustration` with dry/red/allergy states; `NoseArt`, `HairArt`, `LashArt` in `Illustrations.tsx`) that shows the problem, then the result, with a before → after caption. Used in the home hero (`variant="hero"`) and at the top of the Products page (`variant="page"`). Product cutouts: `client/public/studio/*.webp`. Benefit text: `studioData.ts` (from catalogue descriptions and packaging only; prescription-only products are excluded).
-- **Liquid components** (`components/liquid/`): `LiquidDrop` (red dot-grid drop with a white shine), `LiquidStat`, `DropReveal`, `GatheringDrops`, `BackgroundIcons` (faint side-margin page icons), `LiquidDefs` (#goo filter).
-- `components/ui/PageHero.tsx` — shared inner-page hero (CMS page image in a teardrop frame).
-- All motion respects `prefers-reduced-motion` (intro skipped, static dots, no scroll path).
+## Classic Corporate Design System (branch `redesign-2027`)
 
-- **Chat button** (`ChatWidget`): the logo drop, half full of red dots with a chat icon; fills up on hover.
-- **Page background** (`BackgroundIcons`, rendered once in `Layout`, fixed behind the content): soft line icons (logo drop, water drop, eye, dropper, nasal spray, molecule, leaf, lashes). Desktop: a loose jittered scatter over the whole page; each icon fades out wherever it would sit behind content (text, buttons, images, cards, panels — measured from the DOM, see `SOLID`). Mobile: a few icons hugging the screen edges. Slow scroll parallax; icons softly fill/darken near the mouse or on a splash (`window.dispatchEvent(new CustomEvent(DROP_RIPPLE, { detail: { x, y } }))`). Static under reduced motion.
+White editorial pages; charcoal ink (`--ink`) carries weight; deep wine (`--primary`, 343 68% 25%) is used only for actions and emphasis; warm mist (`--mist`) for quiet bands. Fonts: Raleway (display) + Source Sans 3 (body), IBM Plex Sans Arabic for Arabic. Near-square corners (`--radius` 6px).
+- **Interaction**: sections rise into view (framer `whileInView`, `components/ui/Reveal.tsx`); cards use `.card-rise` (lift, darker border, a top rule that grows from the start edge), `.card-ico` (icon tile inverts to ink), `.card-go` (round arrow fills wine), `.link-grow` (underline grows); photos `.photo-bw` (black and white, colour on hover); `StatTile` numbers count up.
+- **Kept interactive pieces**: `ProductStudio` (category tabs with underline, ring carousel, effect illustrations) and `BackgroundIcons` (faint ink line icons fixed behind the page, fading behind content).
+- **Removed**: logo assembly intros, dotted drops, gooey/liquid shapes, map drops, wave divider.
+- Header: underline active state; Footer: charcoal with a wine top rule; PageHero: mist band, left aligned; chat: wine pill button "Ask API".

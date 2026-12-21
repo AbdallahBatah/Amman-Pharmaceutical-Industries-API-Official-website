@@ -21,10 +21,9 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative z-[1] overflow-hidden bg-wine text-white" data-testid="footer">
+    <footer className="relative z-[1] overflow-hidden border-t-4 border-primary bg-ink text-white" data-testid="footer">
       {/* watermark mark */}
       <BrandLogo markOnly tone="light" className="pointer-events-none absolute -bottom-16 end-[-4rem] h-80 w-auto opacity-[0.04]" title="" />
-      <div className="pointer-events-none absolute -top-40 start-[-10%] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,hsl(345_70%_40%/0.35),transparent_65%)]" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
@@ -42,7 +41,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex items-center justify-center h-10 w-10 rounded-full bg-white/10 text-white/80 ring-1 ring-white/10 hover:bg-white hover:text-primary hover:-translate-y-0.5 transition-all"
+                  className="flex items-center justify-center h-10 w-10 rounded-md bg-white/5 text-white/80 ring-1 ring-white/15 hover:bg-primary hover:ring-primary hover:text-white transition-all"
                   data-testid={`social-link-${label.toLowerCase()}`}
                 >
                   <Icon className="h-4 w-4" />
@@ -52,7 +51,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display text-base font-semibold mb-5 text-white">
+            <h4 className="font-display text-base font-bold mb-5 text-white after:mt-3 after:block after:h-[2px] after:w-8 after:bg-primary">
               {t("nav.corporate")}
             </h4>
             <ul className="space-y-2.5">
@@ -66,7 +65,7 @@ export default function Footer() {
               ].map((item) => (
                 <li key={item.slug}>
                   <Link href={p(item.slug)}>
-                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white" data-testid={`footer-link-${item.slug}`}>
+                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white hover:underline hover:decoration-primary hover:decoration-2 hover:underline-offset-4" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>
@@ -76,7 +75,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display text-base font-semibold mb-5 text-white">
+            <h4 className="font-display text-base font-bold mb-5 text-white after:mt-3 after:block after:h-[2px] after:w-8 after:bg-primary">
               {t("nav.operations")}
             </h4>
             <ul className="space-y-2.5">
@@ -90,7 +89,7 @@ export default function Footer() {
               ].map((item) => (
                 <li key={item.slug}>
                   <Link href={p(item.slug)}>
-                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white" data-testid={`footer-link-${item.slug}`}>
+                    <span className="text-sm text-white/65 transition-colors cursor-pointer hover:text-white hover:underline hover:decoration-primary hover:decoration-2 hover:underline-offset-4" data-testid={`footer-link-${item.slug}`}>
                       {t(item.key)}
                     </span>
                   </Link>
@@ -100,7 +99,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display text-base font-semibold mb-5 text-white">
+            <h4 className="font-display text-base font-bold mb-5 text-white after:mt-3 after:block after:h-[2px] after:w-8 after:bg-primary">
               {t("contact.title")}
             </h4>
             <ul className="space-y-3">

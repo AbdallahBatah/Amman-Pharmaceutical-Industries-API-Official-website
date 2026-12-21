@@ -5,10 +5,10 @@ import { PATH_DROP } from "@/components/brand/logoPaths";
 /** fire a soft "splash" on the background icons from anywhere: window.dispatchEvent(new CustomEvent(DROP_RIPPLE, { detail: { x, y } })) */
 export const DROP_RIPPLE = "api:drop-ripple";
 
-const STROKE = [139, 26, 58]; // wine
-const BASE_ALPHA = 0.17; // outline at rest: soft but visible
-const HOT_ALPHA = 0.42; // outline when the cursor is near
-const FILL = "rgba(194, 31, 69, 0.12)"; // soft blush fill when near
+const STROKE = [35, 31, 33]; // ink
+const BASE_ALPHA = 0.13; // outline at rest: soft but visible
+const HOT_ALPHA = 0.5; // outline when the cursor is near
+const FILL = "rgba(107, 20, 48, 0.12)"; // soft blush fill when near
 
 /** Fine line icons on a 24×24 grid. `closed` icons get a soft fill when the cursor comes near. */
 const ICONS: { d: string; closed?: boolean; logo?: boolean }[] = [

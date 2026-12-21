@@ -473,10 +473,10 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
       {!isShopMode && (
         <section className="relative py-14 sm:py-20" data-testid="section-product-studio">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto mb-8 max-w-2xl text-center">
-              <p className="eyebrow mb-3">{isAr ? "ستوديو المنتجات" : "Product studio"}</p>
-              <h2 className="text-3xl font-semibold text-wine sm:text-4xl">{isAr ? "شوف كيف يعمل كل منتج" : "See what each product does"}</h2>
-              <p className="mt-3 text-muted-foreground">{isAr ? "اختر الفئة، لِفّ المنتجات، وشاهد تأثير كل منتج على العين أو الأنف أو الشعر أو الرموش." : "Pick a category, turn the products, and watch each one work on the eye, nose, hair or lashes."}</p>
+            <div className="mb-10 max-w-2xl">
+              <p className="eyebrow mb-4">{isAr ? "ستوديو المنتجات" : "Product studio"}</p>
+              <h2 className="text-3xl leading-[1.12] text-ink sm:text-[2.6rem]">{isAr ? "شوف كيف يعمل كل منتج" : "See what each product does"}</h2>
+              <p className="mt-4 text-lg text-slate">{isAr ? "اختر الفئة، لِفّ المنتجات، وشاهد تأثير كل منتج على العين أو الأنف أو الشعر أو الرموش." : "Pick a category, turn the products, and watch each one work on the eye, nose, hair or lashes."}</p>
             </div>
             <ProductStudio variant="page" />
           </div>

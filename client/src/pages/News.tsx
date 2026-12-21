@@ -7,8 +7,7 @@ import SEOHead from "@/components/SEOHead";
 import PageHero from "@/components/ui/PageHero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import GatheringDrops from "@/components/liquid/GatheringDrops";
-import DropReveal from "@/components/liquid/DropReveal";
+import Reveal from "@/components/ui/Reveal";
 import { NewsCard, NewsCardFeatured } from "@/components/news/NewsCard";
 import type { NewsArticle } from "@shared/schema";
 
@@ -53,12 +52,13 @@ export default function News() {
         subtitle={ar ? "ابقَ على اطّلاع بأحدث أخبار شركة عمّان للصناعات الدوائية وفعالياتها ومشاركاتها." : "Stay updated with the latest from Amman Pharmaceutical Industries — events, launches and milestones."}
         pageKey="news"
         aside={
-          <GatheringDrops
-            count={news.length || 10}
-            label={isLoading ? "…" : String(news.length)}
-            sublabel={ar ? "خبر وفعالية" : "stories"}
-            className="mx-auto w-[70vw] max-w-[320px]"
-          />
+          <div className="w-full max-w-sm rounded-md border border-border border-t-4 !border-t-primary bg-white p-8 shadow-[0_28px_54px_-30px_hsl(330_12%_12%/0.55)]" data-testid="news-count">
+            <p className="font-display text-6xl font-extrabold leading-none text-ink tabular-nums">{isLoading ? "…" : news.length}</p>
+            <p className="mt-3 font-display text-sm font-bold uppercase tracking-[0.12em] text-slate rtl:tracking-normal rtl:text-base">{ar ? "خبر وفعالية" : "stories and events"}</p>
+            {years.length > 1 && (
+              <p className="mt-6 border-t border-border pt-4 text-sm text-slate">{ar ? `من ${years[years.length - 1]} إلى ${years[0]}` : `From ${years[years.length - 1]} to ${years[0]}`}</p>
+            )}
+          </div>
         }
       />
 
@@ -66,13 +66,13 @@ export default function News() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           {/* search + year filter */}
           <div className="mb-14 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="glass relative w-full max-w-md rounded-full shadow-sm">
+            <div className="relative w-full max-w-md rounded-md border-2 border-border bg-white transition-colors focus-within:border-ink">
               <Search className="pointer-events-none absolute start-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setVisible(PAGE); }}
                 placeholder={ar ? "ابحث في الأخبار…" : "Search news…"}
-                className="h-12 w-full rounded-full bg-transparent pe-11 ps-12 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/30"
+                className="h-12 w-full rounded-md bg-transparent pe-11 ps-12 text-base outline-none placeholder:text-slate"
                 data-testid="input-news-search"
               />
               {search && (
@@ -82,7 +82,7 @@ export default function News() {
               )}
             </div>
             {years.length > 1 && (
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={ar ? "تصفية حسب السنة" : "Filter by year"}>
+              <div className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={ar ? "تصفية حسب السنة" : "Filter by year"}>
                 {[null, ...years].map((y) => {
                   const active = year === y;
                   return (
@@ -91,10 +91,10 @@ export default function News() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => { setYear(y); setVisible(PAGE); }}
-                      className={`relative h-10 shrink-0 rounded-full px-5 text-sm font-medium transition-colors ${active ? "text-primary-foreground" : "bg-card text-foreground/70 ring-1 ring-card-border hover:text-primary"}`}
+                      className={`relative h-11 shrink-0 px-4 font-display text-sm font-bold transition-colors ${active ? "text-ink" : "text-ink/55 hover:text-ink"}`}
                       data-testid={`filter-year-${y ?? "all"}`}
                     >
-                      {active && <motion.span layoutId="year-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                      {active && <motion.span layoutId="year-pill" className="absolute inset-x-2 -bottom-px h-[3px] bg-primary" transition={{ type: "spring", stiffness: 380, damping: 34 }} />}
                       <span className="relative">{y ?? (ar ? "الكل" : "All")}</span>
                     </button>
                   );
@@ -105,14 +105,14 @@ export default function News() {
 
           {isLoading ? (
             <div className="space-y-10">
-              <Skeleton className="h-[420px] w-full rounded-[2rem]" />
+              <Skeleton className="h-[420px] w-full rounded-md" />
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-80 rounded-[1.75rem]" />)}
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-80 rounded-md" />)}
               </div>
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-24 text-center">
-              <Newspaper className="mx-auto mb-4 h-14 w-14 text-primary/20" />
+              <Newspaper className="mx-auto mb-4 h-14 w-14 text-ink/20" />
               <h3 className="mb-2 text-lg font-semibold">
                 {search || year ? (ar ? "لا توجد نتائج" : "No results found") : ar ? "لا توجد مقالات" : "No articles yet"}
               </h3>
@@ -125,22 +125,22 @@ export default function News() {
           ) : (
             <div key={filtersKey} className="space-y-14">
               {featured && (
-                <DropReveal index={0}>
+                <Reveal index={0}>
                   <NewsCardFeatured article={featured} lang={lang} />
-                </DropReveal>
+                </Reveal>
               )}
               {shown.length > 0 && (
                 <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                   {shown.map((article, i) => (
-                    <DropReveal key={article.id} index={i} className="h-full">
+                    <Reveal key={article.id} index={i} className="h-full">
                       <NewsCard article={article} lang={lang} />
-                    </DropReveal>
+                    </Reveal>
                   ))}
                 </div>
               )}
               {rest.length > visible && (
                 <div className="text-center">
-                  <Button variant="outline" onClick={() => setVisible((v) => v + PAGE)} className="h-12 rounded-full border-primary/25 px-8" data-testid="button-news-more">
+                  <Button variant="outline" onClick={() => setVisible((v) => v + PAGE)} className="h-12 rounded-md border-2 border-ink bg-transparent px-8 font-display font-bold text-ink hover:bg-ink hover:text-white" data-testid="button-news-more">
                     {ar ? `عرض المزيد (${rest.length - visible})` : `Show more (${rest.length - visible})`}
                   </Button>
                 </div>
