@@ -59,10 +59,10 @@ export default function Home() {
       <section className="relative py-14 sm:py-20" data-testid="section-stats">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-2 gap-1 rounded-[2rem] border border-card-border bg-card/80 p-2 shadow-md backdrop-blur lg:grid-cols-4">
-            <LiquidStat value={200} label={t("stats.products")} level={0.85} />
-            <LiquidStat value={8} label={t("stats.lines")} level={0.55} delay={0.15} />
-            <LiquidStat value={300} label={t("stats.employees")} level={0.92} delay={0.3} />
-            <LiquidStat value={30} label={t("stats.markets")} level={0.7} delay={0.45} />
+            <LiquidStat value={200} label={t("stats.products")} level={0.85} note={ar ? "منتج مسجّل في العناية بالعيون والأنف والأذن والجلد والعناية الشخصية." : "Registered products across eye, ENT, skin and personal care."} />
+            <LiquidStat value={8} label={t("stats.lines")} level={0.55} delay={0.15} note={ar ? "خطوط إنتاج في مصنعنا في الأردن." : "Production lines at our factory in Jordan."} />
+            <LiquidStat value={300} label={t("stats.employees")} level={0.92} delay={0.3} note={ar ? "موظف في الأردن والمنطقة." : "Employees in Jordan and the region."} />
+            <LiquidStat value={30} label={t("stats.markets")} level={0.7} delay={0.45} note={ar ? "سوقاً حول العالم تصل إليها منتجاتنا." : "Markets around the world that our products reach."} />
           </div>
         </div>
       </section>

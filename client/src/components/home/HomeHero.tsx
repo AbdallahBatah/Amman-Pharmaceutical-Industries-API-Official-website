@@ -12,7 +12,7 @@ import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 /**
  * Home hero (eye-care theme, flat drawn style).
  * - On the first visit of a session, LogoIntro assembles the API logo full-screen, then flies it
- *   into the header and drops the logo drop to the bottom of the hero (start of the liquid path).
+ *   into the header while the logo drop flies into the scroll-progress drop at the edge of the screen.
  *   No logo stays on the page: the header logo is the only one.
  * - ProductStudio: a turntable of real products per category (eye, nose, hair, lashes). The front
  *   product is applied to a drawn illustration that shows the problem and then the result; each
@@ -50,7 +50,7 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
     reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: phase >= 3 ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] } };
 
   return (
-    <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden liquid-bg" data-testid="hero-section-home" data-liquid-start>
+    <section ref={sectionRef} onClick={onHeroClick} className="relative overflow-hidden liquid-bg" data-testid="hero-section-home">
       {intro === "playing" && <LogoIntro onDone={() => setIntro("done")} />}
       <DotField ref={dotsRef} className="absolute inset-0" />
       {backgroundImage && (
@@ -114,11 +114,8 @@ export default function HomeHero({ backgroundImage }: { backgroundImage?: string
         </motion.div>
       </div>
 
-      {/* thread where the liquid scroll path (and its drop) begins */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-12 w-px -translate-x-1/2 bg-gradient-to-b from-transparent to-primary/45" aria-hidden="true" />
-
       {/* scroll hint */}
-      <div ref={hintRef} className="pointer-events-none absolute bottom-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
+      <div ref={hintRef} className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium text-muted-foreground">
         <span>{ar ? "مرّر للأسفل" : "Scroll"}</span>
         <ChevronDown className="h-4 w-4 animate-bounce" />
       </div>

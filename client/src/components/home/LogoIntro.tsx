@@ -15,8 +15,8 @@ export function shouldPlayIntro(reduce: boolean | null) {
 
 /**
  * Opening animation on the home page. The API logo assembles in the centre of the screen and a
- * clear drop falls into the "i". Then the logo flies up into its place in the header while the
- * drop detaches and falls to the bottom of the hero, where the page's liquid path begins.
+ * dotted drop falls into the "i". Then the logo flies up into its place in the header while the
+ * drop detaches and flies into the scroll-progress drop at the edge of the screen.
  * Nothing stays on the page afterwards — the header logo is the only logo.
  * Click, scroll or press any key to skip.
  */
@@ -70,24 +70,24 @@ export default function LogoIntro({ onDone }: { onDone: () => void }) {
     const box = logoBox.current?.getBoundingClientRect();
     const target = document.querySelector<SVGElement>("header [data-testid=img-logo]")?.getBoundingClientRect();
     const a = anchor.current?.getBoundingClientRect();
-    const hero = document.querySelector<HTMLElement>("[data-testid=hero-section-home]")?.getBoundingClientRect();
 
-    // the drop detaches and falls to the bottom-centre of the hero
+    // the drop detaches and flies into the scroll-progress drop at the edge of the screen
+    const dock = document.querySelector<HTMLElement>("[data-testid=scroll-drop] svg")?.getBoundingClientRect();
     if (a && dripEl.current) {
-      // the drop element's box is the drop itself; x/y below are its top-left corner
       const h = a.height, w = (h * 53) / 78;
       const startX = a.left + a.width / 2 - w / 2, startY = a.bottom - h;
-      const endX = window.innerWidth / 2 - w / 2;
-      const endY = (hero ? Math.min(hero.bottom, window.innerHeight) : window.innerHeight) - h - 2;
+      const endH = dock ? dock.height : 40;
+      const endX = dock ? dock.left + dock.width / 2 - w / 2 : window.innerWidth - 40 - w / 2;
+      const endY = dock ? dock.top + dock.height / 2 - h / 2 : window.innerHeight / 2 - h / 2;
       dripEl.current.style.height = `${h}px`;
       dripEl.current.style.width = `${w}px`;
       drip.set({ x: startX, y: startY, opacity: 1, scale: 1 });
       drip.start({
         x: [startX, startX, endX],
         y: [startY, startY + 10, endY],
-        scale: [1, 1, 36 / Math.max(1, a.height)],
-        transition: { duration: 1.1, times: [0, 0.2, 1], ease: ["easeOut", "easeIn"] },
-      }).then(() => drip.start({ opacity: 0, transition: { duration: 0.3 } }));
+        scale: [1, 1, endH / Math.max(1, h)],
+        transition: { duration: 1.1, times: [0, 0.2, 1], ease: ["easeOut", "easeInOut"] },
+      }).then(() => drip.start({ opacity: 0, transition: { duration: 0.25 } }));
     }
     // the logo shrinks into the header
     if (box && target) {
@@ -139,7 +139,7 @@ export default function LogoIntro({ onDone }: { onDone: () => void }) {
         </motion.div>
       </div>
       {/* the detached drop */}
-      <motion.div ref={dripEl} animate={drip} initial={{ opacity: 0 }} className="absolute left-0 top-0" style={{ originX: 0.5, originY: 1, height: 40 }}>
+      <motion.div ref={dripEl} animate={drip} initial={{ opacity: 0 }} className="absolute left-0 top-0" style={{ originX: 0.5, originY: 0.5, height: 40 }}>
         <LiquidDrop className="h-full w-full" />
       </motion.div>
     </div>,

@@ -443,7 +443,8 @@ html[dir="rtl"] .drop-corner { border-radius: 2rem 2rem .35rem 2rem; }
   transition: top .7s cubic-bezier(.2,.8,.2,1), border-radius .7s;
   z-index: -1;
 }
-.liquid-hover:hover::before, .liquid-hover:focus-visible::before { top: -20%; border-radius: 0; }
+.liquid-hover:focus-visible::before, .liquid-hover[data-hot="true"]::before { top: -20%; border-radius: 0; }
+@media (hover: hover) { .liquid-hover:hover::before { top: -20%; border-radius: 0; } }
 
 @keyframes wave-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .animate-wave { animation: wave-slide 9s linear infinite; }
@@ -467,4 +468,5 @@ html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
 
 /* home logo intro: hide the header logo while the intro logo flies into its place */
 header [data-testid="img-logo"] { transition: opacity .35s ease; }
-html[data-intro="playing"] header [data-testid="img-logo"] { opacity: 0; }
+html[data-intro="playing"] header [data-testid="img-logo"], html[data-intro="playing"] .scroll-drop { opacity: 0; }
+.scroll-drop { transition: opacity .35s ease, transform .3s ease; }
