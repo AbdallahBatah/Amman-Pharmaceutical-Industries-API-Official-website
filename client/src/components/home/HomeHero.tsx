@@ -12,7 +12,7 @@ import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 /**
  * Home hero (eye-care theme, flat drawn style).
  * - On the first visit of a session, LogoIntro assembles the API logo full-screen, then flies it
- *   into the header while the logo drop flies into the scroll-progress drop at the edge of the screen.
+ *   into the header while the logo drop flies into the chat button (a drop) in the corner.
  *   No logo stays on the page: the header logo is the only one.
  * - ProductStudio: a turntable of real products per category (eye, nose, hair, lashes). The front
  *   product is applied to a drawn illustration that shows the problem and then the result; each

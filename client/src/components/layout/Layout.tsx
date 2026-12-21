@@ -2,7 +2,6 @@ import Header from "./Header";
 import Footer from "./Footer";
 import ChatWidget from "@/components/ChatWidget";
 import LiquidDefs from "@/components/liquid/LiquidDefs";
-import ScrollDrop from "@/components/liquid/ScrollDrop";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +9,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <LiquidDefs />
       <Header />
       <main className="relative flex-1">{children}</main>
-      <ScrollDrop />
       <Footer />
       <ChatWidget />
     </div>

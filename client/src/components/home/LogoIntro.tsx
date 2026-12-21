@@ -16,7 +16,7 @@ export function shouldPlayIntro(reduce: boolean | null) {
 /**
  * Opening animation on the home page. The API logo assembles in the centre of the screen and a
  * dotted drop falls into the "i". Then the logo flies up into its place in the header while the
- * drop detaches and flies into the scroll-progress drop at the edge of the screen.
+ * drop detaches and flies into the chat button (a drop) in the corner of the screen.
  * Nothing stays on the page afterwards — the header logo is the only logo.
  * Click, scroll or press any key to skip.
  */
@@ -71,8 +71,8 @@ export default function LogoIntro({ onDone }: { onDone: () => void }) {
     const target = document.querySelector<SVGElement>("header [data-testid=img-logo]")?.getBoundingClientRect();
     const a = anchor.current?.getBoundingClientRect();
 
-    // the drop detaches and flies into the scroll-progress drop at the edge of the screen
-    const dock = document.querySelector<HTMLElement>("[data-testid=scroll-drop] svg")?.getBoundingClientRect();
+    // the drop detaches and flies into the chat drop in the corner of the screen
+    const dock = document.querySelector<HTMLElement>("[data-testid=button-chat-open] svg")?.getBoundingClientRect();
     if (a && dripEl.current) {
       const h = a.height, w = (h * 53) / 78;
       const startX = a.left + a.width / 2 - w / 2, startY = a.bottom - h;

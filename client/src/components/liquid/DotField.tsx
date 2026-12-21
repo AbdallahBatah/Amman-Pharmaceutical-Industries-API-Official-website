@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import { PATH_DROP } from "@/components/brand/logoPaths";
 
 export interface DotFieldHandle {
   /** start a ripple at client (viewport) coordinates */
@@ -8,9 +9,13 @@ export interface DotFieldHandle {
 
 interface Ripple { x: number; y: number; t0: number; s: number }
 
+const RED = "#C21F45";
+const LINE = "rgba(139, 26, 58, 0.22)";
+
 /**
- * A calm grid of fine dots that behaves like the surface of a tear film: it ripples where a
- * drop lands and bends gently around the cursor. Canvas 2D, pauses when idle or off-screen.
+ * Background field of small outlined logo drops. A drop fills with red from the bottom up when the
+ * cursor comes near or a ripple passes over it, then slowly empties again. Canvas 2D with
+ * pre-rendered sprites; pauses when idle or off-screen.
  */
 const DotField = forwardRef<DotFieldHandle, { className?: string }>(function DotField({ className = "" }, ref) {
   const reduce = useReducedMotion();
@@ -35,56 +40,85 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let W = 0, H = 0, gap = 24;
-    let dots: { x: number; y: number }[] = [];
+    const path = new Path2D(PATH_DROP);
+    let W = 0, H = 0, gap = 34, dh = 13, dw = 9;
+    let xs = new Float32Array(0), ys = new Float32Array(0), fill = new Float32Array(0);
+    let outline: HTMLCanvasElement | null = null, solid: HTMLCanvasElement | null = null;
     const mouse = { x: -9999, y: -9999, active: false };
-    let frame = 0, running = false, visible = true, lastMove = 0;
+    let frame = 0, running = false, visible = true, lastMove = 0, last = performance.now();
+
+    // sprites: one outlined drop and one filled drop, drawn once at device resolution
+    const sprite = (kind: "line" | "fill") => {
+      const c = document.createElement("canvas");
+      c.width = Math.ceil((dw + 2) * dpr); c.height = Math.ceil((dh + 2) * dpr);
+      const g = c.getContext("2d")!;
+      const s = (dh / 74) * dpr;
+      g.translate(dpr, dpr); g.scale(s, s); g.translate(-249, 0);
+      if (kind === "fill") { g.fillStyle = RED; g.fill(path); }
+      else { g.strokeStyle = LINE; g.lineWidth = (1.1 * dpr) / s; g.stroke(path); }
+      return c;
+    };
 
     const layout = () => {
       const r = canvas.getBoundingClientRect();
       W = r.width; H = r.height;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      gap = W < 640 ? 20 : 26;
-      dots = [];
-      const ox = (W % gap) / 2, oy = (H % gap) / 2;
-      for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap) dots.push({ x, y });
+      const small = W < 640;
+      gap = small ? 28 : 36; dh = small ? 11 : 14; dw = dh * (48 / 74);
+      outline = sprite("line"); solid = sprite("fill");
+      const cols = Math.max(1, Math.floor(W / gap)), rows = Math.max(1, Math.floor(H / gap));
+      const ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2;
+      xs = new Float32Array(cols * rows); ys = new Float32Array(cols * rows); fill = new Float32Array(cols * rows);
+      let i = 0;
+      for (let rr = 0; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) {
+        const shift = rr % 2 ? gap / 2 : 0;
+        xs[i] = ox + cc * gap + (cc === cols - 1 && shift ? -gap / 2 : shift);
+        ys[i] = oy + rr * gap; i++;
+      }
       draw(performance.now());
     };
 
     const draw = (now: number) => {
-      ctx.clearRect(0, 0, W, H);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       const rs = ripples.current.filter((r) => now - r.t0 < 2600);
       ripples.current = rs;
-      for (const d of dots) {
-        let dx = 0, dy = 0, glow = 0;
+      const sw = Math.ceil((dw + 2) * dpr), sh = Math.ceil((dh + 2) * dpr);
+      let busy = rs.length > 0 || (mouse.active && now - lastMove < 900);
+      for (let i = 0; i < xs.length; i++) {
+        const x = xs[i], y = ys[i];
+        let dx = 0, dy = 0, target = 0;
         for (const r of rs) {
           const t = (now - r.t0) / 1000;
-          const front = t * 260;
-          const vx = d.x - r.x, vy = d.y - r.y;
-          const dist = Math.hypot(vx, vy) || 1;
-          const k = Math.exp(-(((dist - front) / 34) ** 2)) * Math.exp(-t * 1.25) * r.s;
-          if (k > 0.01) {
-            const push = Math.sin((dist - front) / 9) * 7 * k;
-            dx += (vx / dist) * push; dy += (vy / dist) * push; glow += k;
+          const vx = x - r.x, vy = y - r.y, dist = Math.hypot(vx, vy) || 1;
+          const k = Math.exp(-(((dist - t * 280) / 38) ** 2)) * Math.exp(-t * 1.1) * r.s;
+          if (k > 0.02) {
+            const push = Math.sin((dist - t * 280) / 10) * 5 * k;
+            dx += (vx / dist) * push; dy += (vy / dist) * push;
+            target = Math.max(target, Math.min(1, k * 1.4));
           }
         }
         if (mouse.active) {
-          const vx = d.x - mouse.x, vy = d.y - mouse.y;
-          const dist = Math.hypot(vx, vy);
-          if (dist < 110) {
-            const k = (1 - dist / 110) ** 2;
-            dx += (vx / (dist || 1)) * 9 * k; dy += (vy / (dist || 1)) * 9 * k; glow += k * 0.6;
+          const vx = x - mouse.x, vy = y - mouse.y, dist = Math.hypot(vx, vy);
+          if (dist < 95) {
+            const k = 1 - dist / 95;
+            dx += (vx / (dist || 1)) * 6 * k * k; dy += (vy / (dist || 1)) * 6 * k * k;
+            target = Math.max(target, Math.min(1, k * 1.6));
           }
         }
-        const g = Math.min(1, glow);
-        // calm dots are faint maroon; disturbed dots turn brand red and grow slightly
-        ctx.fillStyle = g > 0.05 ? `hsla(348, 72%, 46%, ${0.25 + g * 0.6})` : "hsla(343, 45%, 40%, 0.22)";
-        ctx.beginPath();
-        ctx.arc(d.x + dx, d.y + dy, 1.25 + g * 1.4, 0, Math.PI * 2);
-        ctx.fill();
+        // fill rises quickly toward the target, then drains slowly
+        const f = fill[i];
+        fill[i] = target > f ? f + (target - f) * Math.min(1, dt * 9) : Math.max(0, f - dt * 0.45);
+        if (fill[i] > 0.005) busy = true;
+        const px = Math.round((x + dx) * dpr - sw / 2), py = Math.round((y + dy) * dpr - sh / 2);
+        if (outline) ctx.drawImage(outline, px, py);
+        if (solid && fill[i] > 0.01) {
+          const h = Math.max(1, Math.round(sh * fill[i]));
+          ctx.drawImage(solid, 0, sh - h, sw, h, px, py + sh - h, sw, h);
+        }
       }
-      return rs.length > 0 || (mouse.active && now - lastMove < 900);
+      return busy;
     };
 
     const loop = () => {
@@ -95,14 +129,14 @@ const DotField = forwardRef<DotFieldHandle, { className?: string }>(function Dot
     };
     kick.current = () => {
       if (reduce || running) return;
-      running = true;
+      running = true; last = performance.now();
       frame = requestAnimationFrame(loop);
     };
 
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      mouse.active = x >= 0 && y >= 0 && x <= W && y <= H && e.pointerType !== "touch";
+      mouse.active = x >= 0 && y >= 0 && x <= W && y <= H;
       mouse.x = x; mouse.y = y; lastMove = performance.now();
       if (mouse.active) kick.current();
     };

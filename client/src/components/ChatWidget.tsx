@@ -3,6 +3,8 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageCircle, X, Send, Bot, User, Loader2 } from "lucide-react";
+import { PATH_DROP } from "@/components/brand/logoPaths";
+import { DROP_VIEWBOX, DropDots } from "@/components/liquid/LiquidDrop";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -123,11 +125,25 @@ export default function ChatWidget() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 z-50 h-14 w-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:bg-primary/90 transition-all hover:scale-105"
-          style={{ [lang === "ar" ? "left" : "right"]: "1.5rem" }}
+          className="chat-drop group fixed bottom-5 z-50 flex items-end justify-center outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary/40 rounded-full"
+          style={{ [lang === "ar" ? "left" : "right"]: "1.25rem" }}
+          aria-label={lang === "ar" ? "تحدّث مع مساعد الشركة" : "Chat with the API assistant"}
           data-testid="button-chat-open"
         >
-          <MessageCircle className="h-6 w-6" />
+          {/* the logo drop: white with a red outline, red dots fill it up on hover */}
+          <svg viewBox={DROP_VIEWBOX} className="h-[4.4rem] w-auto overflow-visible drop-shadow-[0_8px_16px_hsl(343_40%_25%/0.25)]" aria-hidden="true">
+            <defs>
+              <clipPath id="chat-drop-fill">
+                <rect x="240" y="2" width="70" height="90" className="chat-drop-level" />
+              </clipPath>
+            </defs>
+            <path d={PATH_DROP} fill="#fff" />
+            <g clipPath="url(#chat-drop-fill)"><DropDots shine={false} /></g>
+            <path d={PATH_DROP} fill="none" stroke="hsl(var(--brand))" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="absolute bottom-[18%] left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white text-primary shadow-sm ring-1 ring-primary/15">
+            <MessageCircle className="h-4 w-4" />
+          </span>
         </button>
       )}
 

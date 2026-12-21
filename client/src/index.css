@@ -468,8 +468,11 @@ html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
 
 /* home logo intro: hide the header logo while the intro logo flies into its place */
 header [data-testid="img-logo"] { transition: opacity .35s ease; }
-html[data-intro="playing"] header [data-testid="img-logo"], html[data-intro="playing"] .scroll-drop { opacity: 0; }
-.scroll-drop { transition: opacity .35s ease, transform .3s ease; }
+html[data-intro="playing"] header [data-testid="img-logo"], html[data-intro="playing"] .chat-drop { opacity: 0; }
+/* chat button: a drop that is half full and fills with red dots on hover */
+.chat-drop { transition: opacity .35s ease, transform .3s ease; }
+.chat-drop-level { transform: translateY(40px); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.chat-drop:hover .chat-drop-level, .chat-drop:focus-visible .chat-drop-level { transform: translateY(0); }
 
 /* world map: drops fall onto each market country when the map appears */
 @keyframes map-drop-in { 0% { transform: translateY(-14px); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
