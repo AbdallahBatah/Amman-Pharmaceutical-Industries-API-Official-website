@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, MoveHorizontal } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/routes";
-import { DROP_RIPPLE } from "@/components/liquid/DotField";
+import { DROP_RIPPLE } from "@/components/liquid/BackgroundIcons";
 import ProductStudio from "@/components/studio/ProductStudio";
 import LogoIntro, { shouldPlayIntro } from "./LogoIntro";
 
