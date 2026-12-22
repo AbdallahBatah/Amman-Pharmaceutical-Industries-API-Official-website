@@ -236,7 +236,7 @@ export default function Checkout() {
       <div className="space-y-3">
         {items.map((item) => (
           <div key={item.productId} className="flex items-center gap-3" data-testid={`summary-item-${item.productId}`}>
-            <div className="h-10 w-10 rounded bg-primary/5 flex items-center justify-center flex-shrink-0">
+            <div className="h-10 w-10 rounded bg-mist flex items-center justify-center flex-shrink-0">
               <Package className="h-4 w-4 text-primary/40" />
             </div>
             <div className="flex-1 min-w-0">
@@ -412,7 +412,7 @@ export default function Checkout() {
                 <div className="space-y-3">
                   <label
                     className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                      deliveryMethod === "delivery" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                      deliveryMethod === "delivery" ? "border-primary bg-mist" : "border-muted hover:border-muted-foreground/30"
                     }`}
                     data-testid="radio-delivery-method"
                   >
@@ -434,7 +434,7 @@ export default function Checkout() {
                   {shippingConfig?.methods.pickup.enabled && (
                     <label
                       className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                        deliveryMethod === "pickup" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                        deliveryMethod === "pickup" ? "border-primary bg-mist" : "border-muted hover:border-muted-foreground/30"
                       }`}
                       data-testid="radio-pickup-method"
                     >
@@ -587,7 +587,7 @@ export default function Checkout() {
                                 !available
                                   ? "border-muted opacity-60 cursor-not-allowed"
                                   : isSelected
-                                  ? "border-primary bg-primary/5 cursor-pointer"
+                                  ? "border-primary bg-mist cursor-pointer"
                                   : "border-muted hover:border-muted-foreground/30 cursor-pointer"
                               }`}
                               data-testid={`radio-speed-${speed}`}
@@ -675,7 +675,7 @@ export default function Checkout() {
                 <div className="space-y-3">
                   <label
                     className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                      paymentMethod === "cod" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                      paymentMethod === "cod" ? "border-primary bg-mist" : "border-muted hover:border-muted-foreground/30"
                     }`}
                     data-testid="radio-payment-cod"
                   >
@@ -697,7 +697,7 @@ export default function Checkout() {
 
                   <label
                     className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                      paymentMethod === "card" ? "border-primary bg-primary/5" : "border-muted hover:border-muted-foreground/30"
+                      paymentMethod === "card" ? "border-primary bg-mist" : "border-muted hover:border-muted-foreground/30"
                     }`}
                     data-testid="radio-payment-card"
                     onClick={() => { setPaymentMethod("card"); setHyperpayCheckoutId(null); setHyperpayOrderId(null); }}

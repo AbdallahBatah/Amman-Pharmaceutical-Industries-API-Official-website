@@ -105,7 +105,7 @@ function ProductDetailModal({
         <div className="p-6">
           <div className="flex flex-col md:flex-row gap-6">
             <div className="md:w-2/5 flex-shrink-0">
-              <div className="aspect-square rounded-xl bg-gradient-to-br from-primary/5 to-primary/15 flex items-center justify-center relative overflow-hidden">
+              <div className="aspect-square rounded-xl bg-mist flex items-center justify-center relative overflow-hidden">
                 {product.image ? (
                   <img
                     src={product.image}
@@ -505,7 +505,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                 <BookOpen className="h-4 w-4 shrink-0" />
                 <span>{isAr ? "كتالوج المنتجات" : "Product Catalog"}</span>
                 {!isLoading && (
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${!isShopMode ? "bg-primary/10 text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${!isShopMode ? "bg-mist text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
                     {catalogCount}
                   </span>
                 )}
@@ -518,7 +518,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                 <Store className="h-4 w-4 shrink-0" />
                 <span>{isAr ? "المتجر الإلكتروني" : "E-commerce Shop"}</span>
                 {!isLoading && (
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${isShopMode ? "bg-primary/10 text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-normal transition-colors duration-200 ${isShopMode ? "bg-mist text-primary" : "bg-muted-foreground/15 text-muted-foreground"}`}>
                     {shopCount}
                   </span>
                 )}
@@ -554,7 +554,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
           </div>
 
           {smartSearchUsed && smartResult && filtered.length > 0 && (
-            <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-primary/5 rounded-lg px-3 py-2" data-testid="text-smart-search-info">
+            <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-mist rounded-lg px-3 py-2" data-testid="text-smart-search-info">
               <Sparkles className="h-3.5 w-3.5 text-primary flex-shrink-0" />
               <span>
                 {isAr ? (
@@ -638,7 +638,7 @@ export default function Products({ mode = "catalog" }: { mode?: "catalog" | "sho
                     data-testid={`card-product-${product.id}`}
                     onClick={() => productDetailPath ? setLocation(productDetailPath) : setSelectedProduct(product)}
                   >
-                    <div className={`aspect-[4/3] bg-gradient-to-br from-primary/5 via-primary/8 to-primary/15 flex items-center justify-center relative overflow-hidden ${isOutOfStock ? "opacity-60" : ""}`}>
+                    <div className={`aspect-[4/3] bg-mist flex items-center justify-center relative overflow-hidden ${isOutOfStock ? "opacity-60" : ""}`}>
                       {product.image ? (
                         <img
                           src={product.image}

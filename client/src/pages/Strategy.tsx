@@ -61,9 +61,9 @@ export default function Strategy() {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid md:grid-cols-2 gap-8">
-            <Card className="p-8 bg-gradient-to-br from-primary/5 to-transparent border-primary/10" data-testid="card-vision">
+            <Card className="p-8 bg-white border-border" data-testid="card-vision">
               <div className="flex items-center gap-3 mb-6">
-                <div className="h-12 w-12 rounded-md bg-primary/10 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-md bg-mist flex items-center justify-center">
                   <Eye className="h-6 w-6 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("strategy.vision.title")}</h2>
@@ -71,9 +71,9 @@ export default function Strategy() {
               <p className="text-muted-foreground leading-relaxed">{t("strategy.vision.desc")}</p>
             </Card>
 
-            <Card className="p-8 bg-gradient-to-br from-primary/5 to-transparent border-primary/10" data-testid="card-mission">
+            <Card className="p-8 bg-white border-border" data-testid="card-mission">
               <div className="flex items-center gap-3 mb-6">
-                <div className="h-12 w-12 rounded-md bg-primary/10 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-md bg-mist flex items-center justify-center">
                   <Target className="h-6 w-6 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("strategy.mission.title")}</h2>
@@ -94,7 +94,7 @@ export default function Strategy() {
               const Icon = icons[i];
               return (
                 <div key={i} className="flex items-start gap-4 p-4 rounded-md bg-background" data-testid={`item-objective-${i}`}>
-                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="h-10 w-10 rounded-md bg-mist flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="h-5 w-5 text-primary" />
                   </div>
                   <p className="text-muted-foreground leading-relaxed pt-2">{obj}</p>
@@ -117,7 +117,7 @@ export default function Strategy() {
                 className="flex items-start gap-3 p-4 rounded-md bg-card border"
                 data-testid={`item-value-prop-${i}`}
               >
-                <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="h-6 w-6 rounded-full bg-mist flex items-center justify-center shrink-0 mt-0.5">
                   <span className="text-xs font-bold text-primary">{i + 1}</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item}</p>

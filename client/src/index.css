@@ -490,3 +490,24 @@ html[dir="rtl"] .animate-marquee { animation-direction: reverse; }
 }
 
 header [data-testid="img-logo"] { transition: opacity .35s ease; }
+
+/* inner pages: information cards share the home cards' hover (lift + growing top rule); form cards stay still */
+main .shadcn-card[data-testid^="card-"]:not(:has(input, textarea, select)) {
+  position: relative; isolation: isolate; overflow: hidden;
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, border-color .3s;
+}
+main .shadcn-card[data-testid^="card-"]:not(:has(input, textarea, select))::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 0; width: 100%; height: 3px; z-index: 2;
+  background: linear-gradient(90deg, hsl(var(--ink)), hsl(var(--primary)));
+  transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.7,.2,1);
+}
+html[dir="rtl"] main .shadcn-card[data-testid^="card-"]:not(:has(input, textarea, select))::before { transform-origin: right; }
+@media (hover: hover) {
+  main .shadcn-card[data-testid^="card-"]:not(:has(input, textarea, select)):hover {
+    transform: translateY(-5px); border-color: hsl(var(--ink) / .5); box-shadow: 0 26px 50px -30px hsl(330 12% 12% / .5);
+  }
+  main .shadcn-card[data-testid^="card-"]:not(:has(input, textarea, select)):hover::before { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  main .shadcn-card[data-testid^="card-"] { transition: none !important; }
+}

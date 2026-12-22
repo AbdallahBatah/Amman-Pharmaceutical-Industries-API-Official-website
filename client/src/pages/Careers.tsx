@@ -194,7 +194,7 @@ export default function Careers() {
             <div className="lg:col-span-2 space-y-6">
               <Card className="p-6" data-testid="card-hr-contact">
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-full bg-mist flex items-center justify-center">
                     <Briefcase className="h-5 w-5 text-primary" />
                   </div>
                   <h3 className="font-bold text-lg">
@@ -316,7 +316,7 @@ export default function Careers() {
                           accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           onChange={handleFileChange}
                           data-testid="input-cv"
-                          className="file:mr-3 file:ml-0 file:px-3 file:py-1 file:rounded file:border-0 file:bg-primary/10 file:text-primary file:text-sm file:font-medium"
+                          className="file:mr-3 file:ml-0 file:px-3 file:py-1 file:rounded file:border-0 file:bg-mist file:text-primary file:text-sm file:font-medium"
                         />
                         <p className="text-xs text-muted-foreground mt-1">
                           {lang === "en" ? "PDF or DOCX, max 5MB" : "PDF أو DOCX، الحد الأقصى 5 ميغابايت"}

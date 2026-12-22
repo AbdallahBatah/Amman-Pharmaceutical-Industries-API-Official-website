@@ -65,7 +65,7 @@ export default function Contact() {
             <div className="space-y-6">
               <Card className="p-6" data-testid="card-factory-contact">
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-md bg-mist flex items-center justify-center shrink-0">
                     <Building2 className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -81,7 +81,7 @@ export default function Contact() {
 
               <Card className="p-6" data-testid="card-sales-contact">
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-md bg-mist flex items-center justify-center shrink-0">
                     <MapPin className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -97,7 +97,7 @@ export default function Contact() {
 
               <Card className="p-6" data-testid="card-bd-contact">
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-md bg-mist flex items-center justify-center shrink-0">
                     <Briefcase className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -118,7 +118,7 @@ export default function Contact() {
 
               <Card className="p-6" data-testid="card-hr-contact">
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-md bg-mist flex items-center justify-center shrink-0">
                     <Users className="h-5 w-5 text-primary" />
                   </div>
                   <div>

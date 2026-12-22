@@ -69,7 +69,7 @@ export default function Markets() {
               const Icon = s.icon;
               return (
                 <div key={i} className="text-center" data-testid={`stat-markets-${i}`}>
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-3">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-mist mb-3">
                     <Icon className="w-6 h-6 text-primary" />
                   </div>
                   <p className="text-3xl font-bold text-primary mb-1">
@@ -99,7 +99,7 @@ export default function Markets() {
             </p>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-xl bg-[#FBF6F7]">
+          <div className="relative rounded-md overflow-hidden border border-gray-200 bg-mist">
             {isLoading ? (
               <div className="h-[420px] flex items-center justify-center">
                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -115,7 +115,7 @@ export default function Markets() {
             {/* Legend */}
             <div className="absolute bottom-3 start-3 flex items-center gap-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow-sm text-xs text-gray-600">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#8B1A3A] inline-block" />
+                <span className="w-3 h-3 rounded-sm bg-[#6B1430] inline-block" />
                 {lang === "en" ? "API Market" : "سوق API"}
               </span>
               <span className="flex items-center gap-1.5">
@@ -123,7 +123,7 @@ export default function Markets() {
                 {lang === "en" ? "Selected" : "مختار"}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#EDE7E8] border border-gray-300 inline-block" />
+                <span className="w-3 h-3 rounded-sm bg-[#E8E4E2] border border-gray-300 inline-block" />
                 {lang === "en" ? "Other" : "أخرى"}
               </span>
             </div>
@@ -132,7 +132,7 @@ export default function Markets() {
           {/* Selected market detail card */}
           {selectedMarket && (
             <div
-              className="mt-4 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-4"
+              className="mt-4 p-4 rounded-xl border border-border bg-mist flex items-start gap-4"
               data-testid="selected-market-card"
             >
               <span className="text-4xl leading-none">{selectedMarket.flag}</span>
@@ -269,7 +269,7 @@ export default function Markets() {
                           setActiveRegion(null);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className="w-full flex items-center gap-2 text-start hover:bg-primary/5 rounded-lg px-2 py-1.5 transition-colors"
+                        className="w-full flex items-center gap-2 text-start hover:bg-mist rounded-lg px-2 py-1.5 transition-colors"
                         data-testid={`region-market-${m.isoCode}`}
                       >
                         <span className="text-lg shrink-0 leading-none">{m.flag}</span>

@@ -80,7 +80,7 @@ export default function NotFound() {
               const href = `${localePath("products", langPrefix as "en" | "ar")}${link.href.replace("/products", "")}`;
               return (
                 <Link key={link.href} href={href}>
-                  <button className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border hover:bg-primary/5 hover:border-primary/30 transition-colors text-sm" data-testid={`link-404-category-${link.labelEn.toLowerCase().replace(/\s/g, "-")}`}>
+                  <button className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border hover:bg-mist hover:border-primary/30 transition-colors text-sm" data-testid={`link-404-category-${link.labelEn.toLowerCase().replace(/\s/g, "-")}`}>
                     <Icon className="h-4 w-4 text-primary shrink-0" />
                     <span>{lang === "ar" ? link.labelAr : link.labelEn}</span>
                   </button>

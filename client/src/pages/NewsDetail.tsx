@@ -87,7 +87,7 @@ export default function NewsDetail() {
         <Skeleton className="h-6 w-32" />
         <Skeleton className="h-10 w-3/4" />
         <Skeleton className="h-5 w-40" />
-        <Skeleton className="aspect-video w-full rounded-2xl" />
+        <Skeleton className="aspect-video w-full rounded-md" />
         <div className="space-y-3 mt-8">
           {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-4 w-full" />)}
         </div>
@@ -145,7 +145,7 @@ export default function NewsDetail() {
             </Button>
           </Link>
 
-          <article className="bg-background rounded-2xl p-6 sm:p-10 shadow-sm border border-border/50">
+          <article className="bg-background rounded-md p-6 sm:p-10 shadow-sm border border-border/50">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground mb-5">
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
@@ -226,7 +226,7 @@ export default function NewsDetail() {
                         {a.image ? (
                           <img src={a.image} alt={aTitle} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
+                          <div className="w-full h-full bg-mist flex items-center justify-center">
                             <Newspaper className="h-8 w-8 text-primary/20" />
                           </div>
                         )}

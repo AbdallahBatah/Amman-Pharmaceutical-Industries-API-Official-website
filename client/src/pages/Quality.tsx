@@ -67,7 +67,7 @@ export default function Quality() {
             {certifications.map((cert) => (
               <Card key={cert.name} className="p-6 group" data-testid={`card-cert-${cert.name.toLowerCase().replace(/[\s:]/g, "-")}`}>
                 <div className="flex items-start gap-4">
-                  <div className="h-12 w-12 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="h-12 w-12 rounded-md bg-mist flex items-center justify-center shrink-0">
                     <Shield className="h-6 w-6 text-primary" />
                   </div>
                   <div>

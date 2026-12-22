@@ -111,7 +111,7 @@ export default function Cart() {
             {items.map((item) => (
               <Card key={item.productId} className="p-4" data-testid={`cart-item-${item.productId}`}>
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-md bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center flex-shrink-0">
+                  <div className="h-16 w-16 rounded-md bg-mist flex items-center justify-center flex-shrink-0">
                     <Package className="h-6 w-6 text-primary/30" />
                   </div>
                   <div className="flex-1 min-w-0">

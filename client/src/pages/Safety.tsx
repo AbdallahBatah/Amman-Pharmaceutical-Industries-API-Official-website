@@ -133,9 +133,9 @@ export default function Safety() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-5 mb-14">
-            <Card className="p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent" data-testid="card-contact-jordan">
+            <Card className="p-6 border-border bg-white" data-testid="card-contact-jordan">
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-mist flex items-center justify-center">
                   <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
@@ -161,9 +161,9 @@ export default function Safety() {
               </div>
             </Card>
 
-            <Card className="p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent" data-testid="card-contact-ksa">
+            <Card className="p-6 border-border bg-white" data-testid="card-contact-ksa">
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-mist flex items-center justify-center">
                   <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
@@ -198,7 +198,7 @@ export default function Safety() {
               </h2>
             </div>
 
-            <Alert className="mb-6 border-primary/20 bg-primary/5" data-testid="alert-confidentiality">
+            <Alert className="mb-6 border-border bg-mist" data-testid="alert-confidentiality">
               <Lock className="h-4 w-4 text-primary" />
               <AlertDescription className="text-sm leading-relaxed">
                 {lang === "en"

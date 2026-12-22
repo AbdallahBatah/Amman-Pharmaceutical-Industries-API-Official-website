@@ -97,7 +97,7 @@ function ImageZoom({ src, alt }: { src: string; alt: string }) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-sm aspect-square rounded-2xl overflow-hidden border bg-muted/30 cursor-zoom-in select-none"
+      className="relative w-full max-w-sm aspect-square rounded-md overflow-hidden border bg-muted/30 cursor-zoom-in select-none"
       onMouseEnter={() => setZoom(true)}
       onMouseLeave={() => setZoom(false)}
       onMouseMove={handleMove}
@@ -414,7 +414,7 @@ export default function ProductDetailPage() {
                 )}
               </div>
             ) : (
-              <div className="w-full max-w-sm aspect-square rounded-2xl border bg-muted/30 flex items-center justify-center">
+              <div className="w-full max-w-sm aspect-square rounded-md border bg-muted/30 flex items-center justify-center">
                 <Package className="h-20 w-20 text-muted-foreground/40" />
               </div>
             )}

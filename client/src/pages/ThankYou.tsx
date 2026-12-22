@@ -175,7 +175,7 @@ export default function ThankYou() {
           <div className="space-y-3 mb-6">
             {items.map((item, idx) => (
               <div key={idx} className="flex items-center gap-3" data-testid={`thankyou-item-${idx}`}>
-                <div className="h-10 w-10 rounded bg-primary/5 flex items-center justify-center flex-shrink-0">
+                <div className="h-10 w-10 rounded bg-mist flex items-center justify-center flex-shrink-0">
                   <Package className="h-4 w-4 text-primary/40" />
                 </div>
                 <div className="flex-1 min-w-0">

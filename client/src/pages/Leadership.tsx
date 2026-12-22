@@ -61,7 +61,7 @@ export default function Leadership() {
                 <Card key={leader.id} className="p-8" data-testid={`card-leader-${leader.id}`}>
                   <div className="flex flex-col sm:flex-row items-start gap-6">
                     <Avatar className="h-20 w-20 shrink-0 text-xl">
-                      <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                      <AvatarFallback className="bg-mist text-primary font-bold">
                         {(lang === "ar" ? leader.nameAr : leader.nameEn)
                           .split(" ")
                           .map((n) => n[0])
@@ -95,7 +95,7 @@ export default function Leadership() {
                                     {isUni ? (
                                       <GraduationCap className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                                     ) : (
-                                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary/50 shrink-0" />
+                                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-mist0 shrink-0" />
                                     )}
                                     <span className={`text-xs leading-relaxed ${isUni ? "font-medium text-foreground" : "text-muted-foreground"}`}>
                                       {text}
